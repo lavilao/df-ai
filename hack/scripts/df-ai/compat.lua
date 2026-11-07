@@ -144,8 +144,12 @@ compat.weapon = {
     BATTLE_AXE    = { raw_id = 'ITEM_WEAPON_BATTLE_AXE' },
     SHORT_SWORD   = { raw_id = 'ITEM_WEAPON_SHORT_SWORD' },
     CROSSBOW      = { raw_id = 'ITEM_WEAPON_CROSSBOW' },
-    SWORD_TRAINING = { raw_id = 'ITEM_WEAPON_SWORD_TRAINING' },
+    -- r3.13: the raw is SHORT_SWORD training; the old id resolved to nil,
+    -- which queued a MakeWeapon order with subtype -1 and crashed DF in
+    -- every order-name lookup (start-of-game SIGSEGV)
+    SWORD_TRAINING = { raw_id = 'ITEM_WEAPON_SWORD_SHORT_TRAINING' },
     AXE_TRAINING  = { raw_id = 'ITEM_WEAPON_AXE_TRAINING' },
+    SPEAR_TRAINING = { raw_id = 'ITEM_WEAPON_SPEAR_TRAINING' },
 }
 
 function compat.weapon_subtype(name)
@@ -264,6 +268,133 @@ end
 -- Modern manager orders (workquota_handlerst in 53.16)
 -- ============================================================
 
+-- ============================================================
+-- r3.13 ORDER VALIDATION — why df-ai crashed at the start of a game
+--
+-- DF and DFHack's own UI render every manager order through
+-- interface_button_building_new_jobst::text(), which resolves the item
+-- by TYPE + SUBTYPE. Passing subtype -1 for a type that *has* subtypes
+-- indexes the raw table with -1 ("table[-1]"), reads a garbage pointer
+-- and takes the whole game down with SIGSEGV inside
+-- viewscreen_dwarfmodest::logic — every frame, forever, because the bad
+-- order stays in world.manager_orders. This was the crash at the start
+-- of a game (`ConstructMechanisms` orders carried the obsolete
+-- item_type TRAPCOMP → nil → NONE with subtype -1, plus any raw id that
+-- failed to resolve). The AI must never queue an order it cannot name.
+-- ============================================================
+
+local order_warned = {}
+
+local function order_warn(key, msg)
+    if order_warned[key] then return false end
+    order_warned[key] = true
+    dfhack.printerr('[df-ai] manager order skipped: ' .. msg)
+    return true
+end
+
+-- Does this item type carry subtypes at all? (BED does not, WEAPON does)
+function compat.item_type_has_subtypes(item_type)
+    if item_type == nil or item_type < 0 then return false end
+    local ok, n = pcall(dfhack.items.getSubtypeCount, item_type)
+    return (ok and n and n > 0) or false
+end
+
+-- Is the (item_type, subtype) pair nameable? -1 is only legal when the
+-- type has no subtypes; otherwise it must be a real index.
+function compat.subtype_ok(item_type, subtype)
+    subtype = subtype or -1
+    if subtype == -1 then
+        return not compat.item_type_has_subtypes(item_type)
+    end
+    if subtype < 0 then return false end
+    local ok, n = pcall(dfhack.items.getSubtypeCount, item_type)
+    return ok and n and subtype < n
+end
+
+-- Is a raw reaction present in the loaded world? (custom-order name lookup
+-- crashes on unknown names just like the item subtypes above)
+function compat.reaction_exists(name)
+    if not name or name == '' then return false end
+    local lists = {}
+    pcall(function() lists[#lists + 1] = df.global.world.raws.reactions.reactions end)
+    pcall(function() lists[#lists + 1] = df.global.world.raws.reactions end)
+    for _, list in ipairs(lists) do
+        for _, r in ipairs(list) do
+            local id = nil
+            pcall(function() id = r.id end)
+            if id == name then return true end
+        end
+    end
+    return false
+end
+
+-- The item type a job type is *defined* to produce (df.job_type.attrs.item)
+function compat.job_item_type(job_type)
+    local ok, attrs = pcall(function() return df.job_type.attrs[job_type] end)
+    if ok and attrs then return attrs.item end
+    return nil
+end
+
+-- Item types where a subtype is MANDATORY. These are the families
+-- df-ai builds orders for (weapons, ammo, tools, armor pieces); -1 in any
+-- of them makes the game index the raw table with -1. Other types (BED,
+-- FOOD, CLOTH, ...) accept -1 as "no particular subtype".
+local EQUIP_TYPES = {}
+for _, name in ipairs{ 'WEAPON', 'AMMO', 'TOOL', 'ARMOR', 'HELM', 'GLOVES',
+    'SHOES', 'PANTS', 'SHIELD', 'ARMORSTAND', 'WEAPONRACK' } do
+    local v = df.item_type[name]
+    if v ~= nil then EQUIP_TYPES[v] = name end
+end
+
+-- Validate an order before it reaches the game. Returns true, or
+-- false + reason. Keeps a one-time console message per problem.
+function compat.order_is_valid(opts)
+    local job_type = opts.job_type
+    if not job_type then return false, 'missing job_type' end
+
+    local reaction = opts.reaction_name
+    if reaction then
+        if job_type ~= df.job_type.CustomReaction then
+            return false, 'reaction_name on a non-CustomReaction order'
+        end
+        if not compat.reaction_exists(reaction) then
+            return false, 'unknown reaction ' .. tostring(reaction)
+        end
+    elseif job_type == df.job_type.CustomReaction then
+        return false, 'CustomReaction order without a reaction_name'
+    end
+
+    local item_type = opts.item_type
+    if item_type == nil then item_type = df.item_type.NONE end
+    local subtype = opts.item_subtype
+    if subtype == nil then subtype = -1 end
+
+    local equip_name = EQUIP_TYPES[item_type]
+    if equip_name then
+        if subtype < 0 then
+            return false, string.format('%s order with no item subtype', equip_name)
+        end
+        if not compat.subtype_ok(item_type, subtype) then
+            return false, string.format('%s subtype %s is out of range',
+                equip_name, tostring(subtype))
+        end
+    elseif subtype ~= -1 and not compat.subtype_ok(item_type, subtype) then
+        return false, string.format('item type %s cannot carry subtype %s',
+            tostring(item_type), tostring(subtype))
+    end
+
+    -- a job that produces equipment must carry that equipment's item type:
+    -- DF names the order from the JOB's item type, so NONE + subtype -1 is
+    -- the same out-of-range lookup one level up
+    local expected = compat.job_item_type(job_type)
+    if expected ~= nil and EQUIP_TYPES[expected] and item_type ~= expected then
+        return false, string.format('job %s expects item_type %s, got %s',
+            tostring(job_type), EQUIP_TYPES[expected], tostring(item_type))
+    end
+
+    return true
+end
+
 function compat.get_orders_vector()
     local handler = df.global.world.manager_orders
     if handler then return handler.all end
@@ -281,6 +412,13 @@ end
 -- CustomReaction.
 -- Returns the created order (not yet inserted) or nil.
 function compat.create_order(opts)
+    -- r3.13: never insert an order the game/DFHack cannot name
+    local ok_order, why = compat.order_is_valid(opts)
+    if not ok_order then
+        order_warn(tostring(opts.job_type) .. '/' .. tostring(opts.item_type)
+            .. '/' .. tostring(opts.item_subtype) .. '/' .. tostring(opts.reaction_name), why)
+        return nil
+    end
     local order = df.manager_order:new()
     order.job_type = opts.job_type
     order.item_type = opts.item_type or df.item_type.NONE
@@ -309,6 +447,45 @@ function compat.create_order(opts)
         order.status.active = true
     end
     return order
+end
+
+-- r3.13: drop manager orders the game cannot name. A save written by an
+-- older build still contains them, and DF renders every order's name on
+-- every frame (interface_button_building_new_jobst::text), so a poisoned
+-- save crashes on every load even after the creation bug is fixed. Runs
+-- once per fort load, before stocks queues anything new.
+function compat.sanitize_manager_orders()
+    local result = { removed = 0, kept = 0 }
+    local handler = df.global.world and df.global.world.manager_orders
+    local orders = handler and handler.all
+    if not orders then return result end
+    for i = #orders - 1, 0, -1 do
+        local o = orders[i]
+        local job_type, item_type, subtype, reaction = nil, nil, nil, nil
+        pcall(function()
+            job_type = o.job_type
+            item_type = o.item_type
+            subtype = o.item_subtype
+            reaction = o.reaction_name
+        end)
+        local ok = compat.order_is_valid({
+            job_type = job_type,
+            item_type = item_type,
+            item_subtype = subtype,
+            reaction_name = (reaction and reaction ~= '') and reaction or nil,
+        })
+        if ok then
+            result.kept = result.kept + 1
+        else
+            pcall(function() orders:erase(i) end)
+            result.removed = result.removed + 1
+        end
+    end
+    if result.removed > 0 then
+        dfhack.println('[df-ai] removed ' .. result.removed
+            .. ' unnameable manager order(s) left by an older build')
+    end
+    return result
 end
 
 -- ============================================================

@@ -188,6 +188,10 @@ function Plan:update()
     -- "the dwarves don't seem to do anything".
     self:process_tasks_generic(2)
     self:process_tasks_furniture(1)
+
+    -- r3.13: C++ Plan::start_ore_search consumer (rule 18 only set the
+    -- flag before this: the metal industry never got raw ore)
+    pcall(function() self:search_metal() end)
 end
 
 -- r3.8: dedicated time-budgeted driver for the resumable placement
@@ -3204,6 +3208,80 @@ end
 -- ============================================================
 -- Misc utilities
 -- ============================================================
+
+-- ============================================================
+-- Ore / vein search (C++ plan.cpp Plan::start_ore_search + search_metal)
+-- Priority rule 18 sets should_search_for_metal; from then on the plan
+-- designates mineral tiles near the fort so smelters/forges have ore.
+-- ============================================================
+local ORE_SEARCH_CAP = 80
+local ORE_SCAN_RADIUS = 32
+
+local function tile_is_ore(tt)
+    local ok, mat = pcall(function() return df.tiletype.attrs[tt].material end)
+    if not ok or mat == nil then return false end
+    local M = df.tiletype_material
+    return M ~= nil and M.MINERAL ~= nil and mat == M.MINERAL
+end
+
+function Plan:search_metal()
+    if not self.should_search_for_metal then return end
+    local ent = self.fort_entrance
+    if not ent or not ent.x then return end
+
+    -- bounded cube per pass; a full 65x65x12 scan is too slow to run every
+    -- update, so only one z-level slice is examined per call
+    self.ore_found = self.ore_found or 0
+    if self.ore_found >= ORE_SEARCH_CAP then return end
+    local mw, mh = 0, 0
+    pcall(function() mw, mh = dfhack.maps.getTileSize() end)
+    if not mw or mw <= 0 then return end
+
+    self.ore_slice = (self.ore_slice or 0) % 12
+    local z = ent.z - 1 - self.ore_slice
+    self.ore_slice = self.ore_slice + 1
+    if z < 0 then return end
+
+    local new = 0
+    for dx = -ORE_SCAN_RADIUS, ORE_SCAN_RADIUS do
+        for dy = -ORE_SCAN_RADIUS, ORE_SCAN_RADIUS do
+            local x, y = ent.x + dx, ent.y + dy
+            if x >= 0 and y >= 0 and x < mw and y < mh then
+                local block = dfhack.maps.getTileBlock(x, y, z)
+                if block then
+                    local tt = nil
+                    pcall(function() tt = block.tiletype[x % 16][y % 16] end)
+                    if tt ~= nil and tile_is_ore(tt) then
+                        local des = nil
+                        pcall(function()
+                            des = block.designation[x % 16][y % 16]
+                        end)
+                        if des and des.dig == df.tile_dig_designation.No then
+                            des.dig = df.tile_dig_designation.Default
+                            block.flags.designated = true
+                            new = new + 1
+                            self.ore_found = self.ore_found + 1
+                            if self.ore_found >= ORE_SEARCH_CAP then
+                                if new > 0 then
+                                    dfhack.println('[df-ai:plan] ore search: '
+                                        .. new .. ' ore tile(s) designated at z='
+                                        .. z .. ' (' .. self.ore_found .. '/'
+                                        .. ORE_SEARCH_CAP .. ')')
+                                end
+                                return
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+    if new > 0 then
+        dfhack.println('[df-ai:plan] ore search: ' .. new
+            .. ' ore tile(s) designated at z=' .. z
+            .. ' (' .. self.ore_found .. '/' .. ORE_SEARCH_CAP .. ')')
+    end
+end
 
 function Plan:dig_tile(x, y, z, dig_type)
     local dt = dig_type or df.tile_dig_designation.Default

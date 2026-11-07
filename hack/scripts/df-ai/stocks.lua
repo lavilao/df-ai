@@ -7,6 +7,12 @@ local compat = dfhack.run_script_with_env(nil, 'df-ai/compat', {module = true})
 
 local IT = df.item_type
 
+-- r3.13: DF 53.16 renamed the mechanism item type: TRAPCOMP no longer
+-- exists, TRAPPARTS does. Reading a missing enum member yields nil, which
+-- silently became item_type NONE + subtype -1 in the manager order and
+-- crashed the game in every order-name lookup.
+local ITEM_MECHANISM = IT.TRAPPARTS or IT.TRAPCOMP
+
 -- Item count keys used for watch/need tracking
 local WATCH_KEYS = {
     ammo_combat = 'ammo_combat', ammo_training = 'ammo_training',
@@ -202,7 +208,7 @@ local function classify_item(item)
         return 'armor_torso'
     end
 
-    if t == IT.TRAPCOMP then return 'mechanism' end
+    if t == ITEM_MECHANISM then return 'mechanism' end
 
     -- Tools: pick/axe/etc by raw id
     if t == IT.TOOL then
@@ -265,6 +271,9 @@ function Stocks.new(ai)
 end
 
 function Stocks:startup()
+    -- r3.13: purge manager orders DF cannot name (saves poisoned by an
+    -- older build crash on every load until they are gone)
+    pcall(function() compat.sanitize_manager_orders() end)
     self:count_stocks()
     -- C++ Stocks::startup parity (r3.10):
     --   * ban cooking booze/honey/tallow/seeds — otherwise the kitchen
@@ -693,7 +702,7 @@ function Stocks:act(item_key, amount)
     elseif item_key == 'anvil' then
         self:queue_order(df.job_type.ForgeAnvil, IT.ANVIL, -1, 1)
     elseif item_key == 'mechanism' then
-        self:queue_order(df.job_type.ConstructMechanisms, IT.TRAPCOMP, -1, amount)
+        self:queue_order(df.job_type.ConstructMechanisms, ITEM_MECHANISM, -1, amount)
     elseif item_key == 'cloth' then
         self:queue_order(df.job_type.WeaveCloth, IT.CLOTH, -1, amount)
     elseif item_key == 'thread' then

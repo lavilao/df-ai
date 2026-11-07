@@ -91,6 +91,35 @@ were found and removed:
 - New tests: test/test_qol_r311.lua (23 checks) + camera contract
   rewritten in test/unit_fixes.lua.
 
+# r3.13 (DF 53.16)
+
+## Crash at the start of a game
+
+- Fixed the start-of-game SIGSEGV (`SIGSEGV` at `0x10c5` in
+  `viewscreen_dwarfmodest::logic`). DF renders the name of every manager order
+  on every frame through `interface_button_building_new_jobst::text()`, which
+  resolves the item by type **and subtype**. An order carrying subtype `-1` for
+  an item type that has subtypes makes the game index the raw table at `-1` and
+  crash. Two stale 53.16 identifiers produced exactly those orders:
+  - `ITEM_WEAPON_SWORD_TRAINING` does not exist; the raw is
+    `ITEM_WEAPON_SWORD_SHORT_TRAINING`, so the training-weapon order was queued
+    with subtype `-1`.
+  - `df.item_type.TRAPCOMP` no longer exists (`TRAPPARTS` does), so mechanism
+    orders fell back to item type `NONE`.
+- `df-ai/compat.lua` now validates every order before inserting it
+  (`compat.order_is_valid`): reactions must exist in the loaded world, equipment
+  item types (weapon/ammo/tool/armor) must carry a valid subtype, and a job that
+  produces equipment must carry that equipment's item type. Rejected orders are
+  reported once instead of crashing the game.
+- Saves poisoned by an older build are repaired on load:
+  `compat.sanitize_manager_orders()` removes unnameable orders at fort startup.
+
+## Floor plan
+
+- Ore/vein search implemented (`Plan:search_metal`): priority rule 18 only set
+  `should_search_for_metal` before, so the metal industry never received raw ore.
+  The plan now designates mineral tiles in bounded slices around the fort.
+
 # Future
 
 - Added announcements to the lockstep movie recording log.
