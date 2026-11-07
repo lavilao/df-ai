@@ -1503,12 +1503,24 @@ function M.start_build(rooms_module, opts)
 
     builder.co = co
 
-    -- resume for up to `budget` yields (each yield ~ SLICE_MS of work)
+    -- resume for up to `budget` yields (each yield ~ SLICE_MS of work),
+    -- stopping early when the wall-clock budget (builder.time_budget, in
+    -- ms) is spent. r3.13: the budget was declared and set by callers but
+    -- never read here, so step(3) always resumed exactly 3 times no
+    -- matter how long that took.
     function builder:step(budget)
         budget = budget or 1
-        for _ = 1, budget do
+        local t0 = now_ms()
+        for i = 1, budget do
             if self.done then return end
+            -- always do the first slice, then stop as soon as the
+            -- wall-clock budget is spent
+            if i > 1 and self.time_budget
+                and (now_ms() - t0) >= self.time_budget then
+                return
+            end
             local ok, a, b, c, d, e = coroutine.resume(self.co)
+            self.resumes = (self.resumes or 0) + 1
             if not ok then
                 self.done = true
                 self.failed = true

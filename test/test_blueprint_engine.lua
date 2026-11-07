@@ -314,12 +314,41 @@ end
 local rooms, corridors, fort_entrance, stats
 do
     math.randomseed(42)
-    local ok, a, b, c, d = blueprint.build(rooms_mod, {
+
+    -- The enable-time freeze was the map read path: every placement try
+    -- re-read hundreds of tiles across the Lua/C++ boundary. Count block
+    -- lookups to prove the snapshot reads each block once (96x96x16 = 576
+    -- blocks here; the old code made >1.3M lookups for this same build).
+    local block_reads = 0
+    local orig_get_block = dfhack.maps.getTileBlock
+    dfhack.maps.getTileBlock = function(...)
+        block_reads = block_reads + 1
+        return orig_get_block(...)
+    end
+
+    local builder = blueprint.start_build(rooms_mod, {
         entrance = { x = 48, y = 48, z = SURFACE_Z },
         map = MAP,
         z_top = MAP.z - 1,
         log = function(msg) print('LOG] ' .. msg) end,
     })
+
+    -- real-time budget: with a zero budget a step must stop after ONE
+    -- coroutine resume, not after the requested 3 resumes. The builder
+    -- slices by wall clock (r3.8), so the number of placement tries in a
+    -- slice is machine-dependent and must NOT be asserted here.
+    builder.time_budget = 0
+    local resumes_before = builder.resumes or 0
+    builder:step(3)
+    check('time budget stops stepping early',
+        (builder.resumes or 0) - resumes_before == 1,
+        tostring((builder.resumes or 0) - resumes_before) .. ' resumes')
+
+    builder.time_budget = 0.010
+    local ok, a, b, c, d = builder:result()
+    dfhack.maps.getTileBlock = orig_get_block
+
+    check('block snapshot reads each block once', block_reads <= 600, block_reads)
     check('placement build succeeds', ok, b)
     rooms, corridors, fort_entrance, stats = a, b, c, d
     if ok then
