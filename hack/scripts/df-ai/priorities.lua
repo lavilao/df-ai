@@ -13,7 +13,8 @@
 -- Rule schema (JSON):
 --   { "name": "...", "action": "dig" | "dig_immediate" |
 --       "unignore_furniture" | "finish" | "past_initial_phase" |
---       "deconstruct_wagons" | "start_ore_search",
+--       "deconstruct_wagons" | "start_ore_search" |
+--       "dig_next_cavern_outpost",
 --     "continue": true,
 --     "match": { <room filter> }, "match_not": [ { ... } ],
 --     "count": { "match": {...}, "is": 0 | [min, max] } }
@@ -317,6 +318,21 @@ end
 function Actions.start_ore_search(plan)
     plan.should_search_for_metal = true
     return true
+end
+
+function Actions.dig_next_cavern_outpost(plan)
+    -- C++ do_dig_next_cavern_outpost: do not create another outpost while
+    -- an outpost/outpost-corridor dig task is already queued.
+    local types = { want_dig = true, dig_room = true, dig_room_immediate = true }
+    for _, t in ipairs(plan.tasks_generic or {}) do
+        if types[t.type] and t.room
+            and (t.room.type == 'outpost'
+                or (t.room.type == 'corridor' and t.room.corridor_type == 'outpost')) then
+            return false
+        end
+    end
+    local ok, created = pcall(function() return plan:setup_blueprint_caverns() end)
+    return ok and created == true
 end
 
 -- ============================================================

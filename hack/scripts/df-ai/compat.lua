@@ -568,6 +568,168 @@ function compat.position_holder(code)
 end
 
 -- ============================================================
+-- Map tile predicates for cavern searches
+-- ============================================================
+
+local function tile_at(x, y, z)
+    local ok, block = pcall(function() return dfhack.maps.getTileBlock(x, y, z) end)
+    if not ok or not block then return nil end
+    local tt, des, block_flags
+    ok, tt = pcall(function() return block.tiletype[x % 16][y % 16] end)
+    if not ok then return nil end
+    ok, des = pcall(function() return block.designation[x % 16][y % 16] end)
+    if not ok then return nil end
+    ok, block_flags = pcall(function() return block.flags end)
+    return tt, des, block_flags
+end
+
+local function tile_attrs(x, y, z)
+    local tt = tile_at(x, y, z)
+    if tt == nil then return nil, nil end
+    local ok, attrs = pcall(function() return df.tiletype.attrs[tt] end)
+    if not ok or not attrs then return nil, nil end
+    local shape, mat
+    local ok_s, s = pcall(function() return attrs.shape end)
+    if ok_s then shape = s end
+    local ok_m, m = pcall(function() return attrs.material end)
+    if ok_m then mat = m end
+    return shape, mat
+end
+
+function compat.tile_shape(x, y, z)
+    local shape = tile_attrs(x, y, z)
+    return shape
+end
+
+-- DFHack 53.16 does not expose df.tiletype_shape.attrs. Classify the
+-- common DF shape groups explicitly (mirrors the table in rooms.lua).
+local WALL_SHAPES, FLOOR_SHAPES
+local function ensure_shape_groups()
+    if WALL_SHAPES then return end
+    WALL_SHAPES, FLOOR_SHAPES = {}, {}
+    for _, name in ipairs({ 'WALL', 'FORTIFICATION', 'TREE', 'TWIG', 'BRANCH', 'TRUNK_BRANCH', 'ROOT' }) do
+        local v = df.tiletype_shape and df.tiletype_shape[name]
+        if v ~= nil then WALL_SHAPES[v] = true end
+    end
+    for _, name in ipairs({ 'FLOOR', 'BOULDER', 'PEBBLES', 'RAMP', 'RAMP_TOP' }) do
+        local v = df.tiletype_shape and df.tiletype_shape[name]
+        if v ~= nil then FLOOR_SHAPES[v] = true end
+    end
+end
+
+local function basic_shape_of(shape)
+    if shape == nil then return nil end
+    ensure_shape_groups()
+    if WALL_SHAPES[shape] then return 'Wall' end
+    if FLOOR_SHAPES[shape] then return 'Floor' end
+    return nil
+end
+
+function compat.tile_basic_shape(x, y, z)
+    return basic_shape_of(tile_attrs(x, y, z))
+end
+
+function compat.tile_material(x, y, z)
+    local _, mat = tile_attrs(x, y, z)
+    return mat
+end
+
+function compat.tile_designation(x, y, z)
+    local _, des = tile_at(x, y, z)
+    return des
+end
+
+local function material_in(mat, names)
+    if mat == nil then return false end
+    local mats = df.tiletype_material
+    if not mats then return false end
+    for _, name in ipairs(names) do
+        if mat == mats[name] then return true end
+    end
+    return false
+end
+
+function compat.tile_in_rock(x, y, z, allow_ice)
+    local rock_mats = { 'STONE', 'MINERAL', 'SOIL', 'ROOT' }
+    if allow_ice then rock_mats[#rock_mats + 1] = 'FROZEN_LIQUID' end
+    for dx = -1, 1 do
+        for dy = -1, 1 do
+            local sx, sy = x + dx, y + dy
+            local shape, mat = tile_attrs(sx, sy, z)
+            if shape == nil then return false end
+            if basic_shape_of(shape) ~= 'Wall' then return false end
+            if not material_in(mat, rock_mats) then return false end
+        end
+    end
+    return true
+end
+
+function compat.tile_cavern_floor(x, y, z)
+    local des = compat.tile_designation(x, y, z)
+    if not des or not des.d or not des.d.hidden then return false end
+    local flow = des.flow_size
+    if flow == nil then
+        local ok_flow, v = pcall(function() return des.d.flow_size end)
+        flow = ok_flow and v or 0
+    end
+    if flow ~= 0 then return false end
+    local shape, mat = tile_attrs(x, y, z)
+    if basic_shape_of(shape) ~= 'Floor' then return false end
+    return material_in(mat,
+        { 'STONE', 'MINERAL', 'SOIL', 'ROOT', 'GRASS_LIGHT', 'GRASS_DARK', 'PLANT' })
+end
+
+function compat.tile_undiscovered_cavern(x, y, z)
+    local des = compat.tile_designation(x, y, z)
+    if not des or not des.d or not des.d.feature_global then return false end
+    local feature_id
+    local ok, block = pcall(function() return dfhack.maps.getTileBlock(x, y, z) end)
+    if ok and block then
+        local ok_gf, gf = pcall(function() return block.global_feature end)
+        if ok_gf then feature_id = gf end
+    end
+    if feature_id == nil or feature_id < 0 then return false end
+    local ok_regions, regions = pcall(function() return df.global.world.underground_regions end)
+    if not ok_regions or not regions then return false end
+    for _, region in ipairs(regions) do
+        if region and region.id == feature_id then
+            local ok_init, init = pcall(function() return region.feature_init end)
+            if not ok_init or not init then return false end
+            local ok_disc, disc = pcall(function()
+                return init.flags.is_set(init.flags, df.feature_init_flags.Discovered)
+            end)
+            if ok_disc then return not disc end
+            local ok_flag, flag = pcall(function() return init.flags.Discovered end)
+            if ok_flag then return not flag end
+            return false
+        end
+    end
+    return false
+end
+
+function compat.spiral_search(center, radius_x, radius_y, predicate)
+    local seen = {}
+    for ring = 0, math.max(radius_x, radius_y) do
+        for dx = -ring, ring do
+            for dy = -ring, ring do
+                if math.max(math.abs(dx), math.abs(dy)) == ring then
+                    local x, y = center.x + dx, center.y + dy
+                    local key = x .. ',' .. y
+                    if not seen[key] then
+                        seen[key] = true
+                        if math.abs(dx) <= radius_x and math.abs(dy) <= radius_y then
+                            local found = predicate({ x = x, y = y, z = center.z })
+                            if found then return { x = x, y = y, z = center.z } end
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return nil
+end
+
+-- ============================================================
 -- Misc helpers
 -- ============================================================
 

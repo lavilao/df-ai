@@ -1,6 +1,8 @@
 --@module = true
 
 local json = require('json')
+local compat = nil
+pcall(function() compat = dfhack.run_script_with_env(nil, 'df-ai/compat', { module = true }) end)
 local rooms_module = nil
 local blueprint_module = nil
 local priorities_module = nil
@@ -80,6 +82,8 @@ function Plan.new(ai)
         plan_config = nil,
         templates = {},
         setup_done = false,
+        cavern_max_level = -1,
+        cavern_scan = nil,
         builder = nil,
         builder_started = false,
         priority_rules = {},
@@ -3281,6 +3285,182 @@ function Plan:search_metal()
             .. ' ore tile(s) designated at z=' .. z
             .. ' (' .. self.ore_found .. '/' .. ORE_SEARCH_CAP .. ')')
     end
+end
+
+function Plan:categorize_all()
+    self.room_category = self.room_category or {}
+    for _, r in ipairs(self.rooms or {}) do
+        local cat = self.room_category[r.type]
+        if not cat then
+            cat = {}
+            self.room_category[r.type] = cat
+        end
+        local present = false
+        for _, existing in ipairs(cat) do
+            if existing == r then present = true break end
+        end
+        if not present then table.insert(cat, r) end
+    end
+end
+
+function Plan:_find_room_at(x, y, z, exclude)
+    local c = { x = x, y = y, z = z }
+    for _, r in ipairs(self.rooms or {}) do
+        if r ~= exclude and r.include and r:include(c) then return r end
+    end
+    for _, r in ipairs(self.corridors or {}) do
+        if r ~= exclude and r.include and r:include(c) then return r end
+    end
+    return nil
+end
+
+-- Simplified C++ Plan::find_typed_corridor: bounded BFS through rock to an
+-- existing corridor of the requested type. When the corridor is not
+-- actually containing the tile, a new connector room is created from the
+-- first reachable tile back toward the origin, matching the C++ shape.
+function Plan:find_typed_corridor(room_type, origin, no_attach)
+    if not compat or not compat.tile_in_rock then return nil end
+    no_attach = no_attach or {}
+    local queue = { { x = origin.x, y = origin.y, z = origin.z } }
+    local source = {}
+    local seen = {}
+    seen[origin.x .. ',' .. origin.y .. ',' .. origin.z] = true
+    local head = 1
+    while head <= #queue do
+        local cur = queue[head]
+        head = head + 1
+        local found = self:_find_room_at(cur.x, cur.y, cur.z)
+        if found and not no_attach[found] then
+            if found.type == 'corridor' and found.corridor_type == room_type then
+                if found:include(origin) then return found end
+                local touches = false
+                for _, d in ipairs({ { -1, 0, 0 }, { 1, 0, 0 }, { 0, -1, 0 }, { 0, 1, 0 } }) do
+                    if found:include({ x = cur.x + d[1], y = cur.y + d[2], z = cur.z }) then
+                        touches = true
+                        break
+                    end
+                end
+                if touches then
+                    local prev = source[cur.x .. ',' .. cur.y .. ',' .. cur.z] or cur
+                    local first = cur
+                    local last = prev
+                    while prev ~= first and source[prev.x .. ',' .. prev.y .. ',' .. prev.z] do
+                        last = prev
+                        prev = source[last.x .. ',' .. last.y .. ',' .. last.z]
+                    end
+                    local connector = rooms_module.room.new('corridor',
+                        { x = math.min(first.x, last.x), y = math.min(first.y, last.y), z = math.min(first.z, last.z) },
+                        { x = math.max(first.x, last.x), y = math.max(first.y, last.y), z = math.max(first.z, last.z) },
+                        { corridor_type = room_type })
+                    connector.accesspath = { found }
+                    table.insert(self.corridors, connector)
+                    return connector
+                end
+            end
+        else
+            for _, d in ipairs({ { -1, 0, 0 }, { 1, 0, 0 }, { 0, -1, 0 }, { 0, 1, 0 }, { 0, 0, -1 }, { 0, 0, 1 } }) do
+                local nx, ny, nz = cur.x + d[1], cur.y + d[2], cur.z + d[3]
+                local key = nx .. ',' .. ny .. ',' .. nz
+                if not seen[key] and compat.tile_in_rock(nx, ny, nz, self.allow_ice) then
+                    seen[key] = true
+                    source[key] = cur
+                    queue[#queue + 1] = { x = nx, y = ny, z = nz }
+                end
+            end
+        end
+        if #queue > 30000 then break end
+    end
+    return nil
+end
+
+-- C++ Plan::setup_blueprint_caverns, made resumable: the priority action
+-- may scan a bounded slice per evaluation instead of freezing for a
+-- whole-map search. Returns true only when a new outpost was created.
+function Plan:setup_blueprint_caverns()
+    if not self.setup_done or not compat or not rooms_module then return false end
+    local mw, mh, mz = 0, 0, 0
+    local ok_size = pcall(function() mw, mh, mz = dfhack.maps.getTileSize() end)
+    if not ok_size or not mw or mw <= 0 or not mh or mh <= 0 or not mz or mz <= 0 then return false end
+    if self.cavern_max_level == nil or self.cavern_max_level < 0 then
+        self.cavern_max_level = mz - 1
+    end
+    local scan = self.cavern_scan
+    if not scan then
+        scan = { z = self.cavern_max_level, x = 0, y = 0 }
+        self.cavern_scan = scan
+    end
+    local wall, target
+    local budget = 4000
+    while budget > 0 and scan.z > 0 and not wall do
+        local x, y, z = scan.x, scan.y, scan.z
+        if compat.tile_in_rock(x, y, z, self.allow_ice) then
+            local candidate = compat.spiral_search({ x = x, y = y, z = z }, 2, 2, function(t)
+                return compat.tile_cavern_floor(t.x, t.y, t.z)
+                    and compat.tile_undiscovered_cavern(t.x, t.y, t.z)
+            end)
+            if candidate then
+                wall = { x = x, y = y, z = z }
+                target = candidate
+            end
+        end
+        budget = budget - 1
+        scan.y = scan.y + 1
+        if scan.y >= mh then
+            scan.y = 0
+            scan.x = scan.x + 1
+            if scan.x >= mw then
+                scan.x = 0
+                scan.z = scan.z - 1
+                self.cavern_max_level = scan.z
+            end
+        end
+    end
+    if not wall then
+        self.cavern_max_level = scan.z
+        return false
+    end
+    local dup = false
+    for _, r in ipairs(self.rooms or {}) do
+        if r.type == 'outpost' and r.outpost_type == 'cavern'
+            and r.min and r.min.x == target.x and r.min.y == target.y and r.min.z == target.z then
+            dup = true
+            break
+        end
+    end
+    if dup then return false end
+    local function coord(c) return { x = c.x, y = c.y, z = c.z } end
+    local outpost = rooms_module.room.new('outpost', coord(target), coord(target), { outpost_type = 'cavern' })
+    local no_attach = {}
+    if wall.x ~= target.x then
+        local cor = rooms_module.room.new('corridor',
+            { x = wall.x, y = wall.y, z = wall.z },
+            { x = target.x, y = wall.y, z = wall.z },
+            { corridor_type = 'outpost' })
+        table.insert(self.corridors, cor)
+        no_attach[cor] = true
+        table.insert(outpost.accesspath, cor)
+    end
+    if wall.y ~= target.y then
+        local cor = rooms_module.room.new('corridor',
+            { x = target.x, y = wall.y, z = wall.z },
+            { x = target.x, y = target.y, z = wall.z },
+            { corridor_type = 'outpost' })
+        table.insert(self.corridors, cor)
+        no_attach[cor] = true
+        table.insert(outpost.accesspath, cor)
+    end
+    table.insert(self.rooms, outpost)
+    self:categorize_all()
+    local up = self:find_typed_corridor('outpost', wall, no_attach)
+    if not up then
+        self:_log('cavern outpost: no existing outpost corridor reachable from ('
+            .. wall.x .. ',' .. wall.y .. ',' .. wall.z .. ')')
+        return false
+    end
+    table.insert(outpost.accesspath, up)
+    self:categorize_all()
+    self:_log('cavern outpost created at (' .. target.x .. ',' .. target.y .. ',' .. target.z .. ')')
+    return true
 end
 
 function Plan:dig_tile(x, y, z, dig_type)
