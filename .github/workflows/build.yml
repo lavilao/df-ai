@@ -55,6 +55,9 @@ jobs:
       - name: Unit tests (r3.3 fixes - entrance, announcements, title state machine)
         run: lua5.3 test/unit_fixes.lua
 
+      - name: Room dig/build pipeline tests (dig_mode, dig, is_dug, constructions_done)
+        run: lua5.3 test/test_room_dig.lua
+
       - name: Blueprint engine tests (headless placement + priorities)
         run: lua5.3 test/test_blueprint_engine.lua
 
