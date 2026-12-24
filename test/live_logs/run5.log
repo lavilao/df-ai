@@ -1,0 +1,168 @@
+== booting headless ==
+dfhack up 8s
+== enabling df-ai ==
+[0mdf-ai enabled (auto-embark on)
+[0mmap loaded 15s
+--- t=20s ---
+  Citizens: 7
+  Tasks: 1 generic, 0 furniture
+  Priority rules: 0 (67 loaded)
+  Placement: working (1348 placement tries)
+  Past initial phase: false
+  Setup done: false
+[0mPROBE units=34 idle=30 jobs=4 types=
+--- t=42s ---
+  Citizens: 7
+  Tasks: 1 generic, 0 furniture
+  Priority rules: 0 (67 loaded)
+  Placement: working (1846 placement tries)
+  Past initial phase: false
+  Setup done: false
+[0mPROBE units=34 idle=30 jobs=4 types=
+--- t=63s ---
+  Citizens: 7
+  Tasks: 1 generic, 0 furniture
+  Priority rules: 0 (67 loaded)
+  Placement: working (2755 placement tries)
+  Past initial phase: false
+  Setup done: false
+[0mPROBE units=34 idle=29 jobs=5 types=
+--- t=84s ---
+  Citizens: 7
+  Tasks: 1 generic, 0 furniture
+  Priority rules: 0 (67 loaded)
+  Placement: working (3543 placement tries)
+  Past initial phase: false
+  Setup done: false
+[0mPROBE units=34 idle=31 jobs=3 types=
+--- t=105s ---
+  Citizens: 7
+  Tasks: 1 generic, 0 furniture
+  Priority rules: 0 (67 loaded)
+  Placement: working (4255 placement tries)
+  Past initial phase: false
+  Setup done: false
+[0mPROBE units=34 idle=29 jobs=5 types=
+--- t=126s ---
+  Citizens: 7
+  Tasks: 1 generic, 0 furniture
+  Priority rules: 0 (67 loaded)
+  Placement: working (4666 placement tries)
+  Past initial phase: false
+  Setup done: false
+[0mPROBE units=34 idle=29 jobs=5 types=
+--- t=147s ---
+  Citizens: 7
+  Tasks: 1 generic, 0 furniture
+  Priority rules: 0 (67 loaded)
+  Placement: working (4970 placement tries)
+  Past initial phase: false
+  Setup done: false
+[0mPROBE units=34 idle=29 jobs=5 types=
+--- t=169s ---
+  Citizens: 7
+  Tasks: 1 generic, 0 furniture
+  Priority rules: 0 (67 loaded)
+  Placement: working (5481 placement tries)
+  Past initial phase: false
+  Setup done: false
+[0mPROBE units=34 idle=29 jobs=5 types=
+--- t=190s ---
+  Citizens: 7
+  Tasks: 1 generic, 0 furniture
+  Priority rules: 0 (67 loaded)
+  Placement: working (5596 placement tries)
+  Past initial phase: false
+  Setup done: false
+[0mPROBE units=34 idle=29 jobs=5 types=
+--- t=211s ---
+  Citizens: 7
+  Tasks: 1 generic, 0 furniture
+  Priority rules: 0 (67 loaded)
+  Placement: working (5909 placement tries)
+  Past initial phase: false
+  Setup done: false
+[0mPROBE units=34 idle=31 jobs=3 types=
+--- t=233s ---
+  Citizens: 7
+  Tasks: 1 generic, 0 furniture
+  Priority rules: 0 (67 loaded)
+  Placement: working (6037 placement tries)
+  Past initial phase: false
+  Setup done: false
+[0mPROBE units=34 idle=32 jobs=2 types=
+--- t=254s ---
+  Citizens: 7
+  Tasks: 1 generic, 0 furniture
+  Priority rules: 0 (67 loaded)
+  Placement: working (6214 placement tries)
+  Past initial phase: false
+  Setup done: false
+[0mPROBE units=34 idle=33 jobs=1 types=
+--- t=275s ---
+  Citizens: 7
+  Tasks: 1 generic, 0 furniture
+  Priority rules: 0 (67 loaded)
+  Placement: working (6640 placement tries)
+  Past initial phase: false
+  Setup done: false
+[0mPROBE units=34 idle=33 jobs=1 types=
+--- t=296s ---
+  Citizens: 7
+  Tasks: 1 generic, 0 furniture
+  Priority rules: 0 (67 loaded)
+  Placement: working (6969 placement tries)
+  Past initial phase: false
+  Setup done: false
+[0mPROBE units=34 idle=33 jobs=1 types=
+--- t=323s ---
+  Citizens: 7
+  Tasks: 1 generic, 0 furniture
+  Priority rules: 0 (67 loaded)
+  Placement: working (7104 placement tries)
+  Past initial phase: false
+  Setup done: false
+[0mPROBE units=34 idle=33 jobs=1 types=
+--- t=344s ---
+  Citizens: 7
+  Tasks: 1 generic, 0 furniture
+  Priority rules: 0 (67 loaded)
+  Placement: working (7337 placement tries)
+  Past initial phase: false
+  Setup done: false
+[0mPROBE units=34 idle=33 jobs=1 types=
+--- t=367s ---
+  Citizens: 7
+  Tasks: 1 generic, 0 furniture
+  Priority rules: 0 (67 loaded)
+  Placement: working (7450 placement tries)
+  Past initial phase: false
+  Setup done: false
+[0mPROBE units=34 idle=33 jobs=1 types=
+--- t=400s ---
+  Citizens: 7
+  Tasks: 1 generic, 0 furniture
+  Priority rules: 0 (67 loaded)
+  Placement: working (7473 placement tries)
+  Past initial phase: false
+  Setup done: false
+[0mPROBE units=34 idle=33 jobs=1 types=
+--- t=444s ---
+  Citizens: 7
+  Tasks: 1 generic, 0 furniture
+  Priority rules: 0 (67 loaded)
+  Placement: working (7473 placement tries)
+  Past initial phase: false
+  Setup done: false
+[0mPROBE units=34 idle=33 jobs=1 types=
+--- t=492s ---
+  Citizens: 7
+  Tasks: 1 generic, 0 furniture
+  Priority rules: 0 (67 loaded)
+  Placement: working (7516 placement tries)
+  Past initial phase: false
+  Setup done: false
+[0mPROBE units=34 idle=33 jobs=1 types=
+== final report ==
+[0mReport written to df-ai-report.log (and df-ai-report.json)
+[0m== AI log lines ==

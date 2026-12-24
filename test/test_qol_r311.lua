@@ -115,8 +115,10 @@ dfhack_mock.units = {
     isBaby = function() return false end,
     isChild = function() return false end,
 }
-dfhack_mock.jobs = {
+dfhack_mock.job = {
     getWorker = function(job) return job.worker end,
+    checkBuildingsNow = function() end,
+    checkDesignationsNow = function() end,
 }
 dfhack_mock.items = {
     getValue = function(item) return item.value or 0 end,
@@ -174,10 +176,29 @@ do
     local HAUL_ITEM = df.unit_labor.HAUL_ITEM
     local HAUL_WOOD = df.unit_labor.HAUL_WOOD
     local MINE = df.unit_labor.MINE
-    check(HAUL_ITEM ~= nil and MINE ~= nil, 'labor enums resolve under the mock')
+    local MASON = df.unit_labor.MASON
+    local CARPENTER = df.unit_labor.CARPENTER
+    -- HUNT is deliberately NOT in LABOR_BASIC: it exercises the
+    -- open-job -> labor matching path independently of the ready-set.
+    local HUNT = df.unit_labor.HUNT
+    local FISH = df.unit_labor.FISH
+    local TANNER = df.unit_labor.TANNER
+    check(HAUL_ITEM ~= nil and MINE ~= nil,
+        'labor enums resolve under the mock')
 
-    -- a dig job is open and unassigned; nobody has MINING
-    df_mock.job_type = { attrs = { [3] = { labor = MINE } } }
+    -- the game's job board re-scan must be requested after labor changes
+    local builds_checked, desigs_checked = 0, 0
+    dfhack_mock.job.checkBuildingsNow = function() builds_checked = builds_checked + 1 end
+    dfhack_mock.job.checkDesignationsNow = function() desigs_checked = desigs_checked + 1 end
+
+    -- an open unassigned job whose labor nobody has, an ALREADY-ASSIGNED
+    -- job (must be ignored), and a second unassigned job (must go to a
+    -- DIFFERENT idle dwarf, not the same one twice)
+    df_mock.job_type = { attrs = {
+        [3] = { labor = HUNT },
+        [4] = { labor = TANNER },
+        [5] = { labor = FISH },
+    } }
 
     local mk = function(id, job, labors)
         return {
@@ -196,6 +217,8 @@ do
         units = { active = dfvec({ u1, u2, u3 }) },
         jobs = { list = dfvec({
             { flags = { bits = { suspend = false } }, job_type = 3 },
+            { flags = { bits = { suspend = false } }, job_type = 4, worker = u2 },
+            { flags = { bits = { suspend = false } }, job_type = 5 },
         }) },
     }
 
@@ -205,11 +228,27 @@ do
 
     check(u1.status.labors[HAUL_ITEM] == true and u1.status.labors[HAUL_WOOD] == true,
         'idle dwarf missing hauling labors gets them all')
-    local mine_holders = 0
-    if u1.status.labors[MINE] == true then mine_holders = mine_holders + 1 end
-    if u3.status.labors[MINE] == true then mine_holders = mine_holders + 1 end
-    check(mine_holders == 1,
-        'the open dig job matched ONE idle dwarf to MINING (autolabor gap)')
+    check(u1.status.labors[MASON] == true and u1.status.labors[CARPENTER] == true
+        and u1.status.labors[MINE] == true,
+        'idle dwarf also gets build labors (mason/carpenter/mine) before any job exists')
+    local hunt_holders = 0
+    if u1.status.labors[HUNT] == true then hunt_holders = hunt_holders + 1 end
+    if u3.status.labors[HUNT] == true then hunt_holders = hunt_holders + 1 end
+    check(hunt_holders == 1,
+        'the open job matched ONE idle dwarf to its labor (autolabor gap)')
+    local fish_holders, tanner_holders = 0, 0
+    local hunt_on, fish_on
+    for _, u in ipairs({ u1, u3 }) do
+        if u.status.labors[FISH] == true then fish_holders = fish_holders + 1; fish_on = u.id end
+        if u.status.labors[TANNER] == true then tanner_holders = tanner_holders + 1 end
+        if u.status.labors[HUNT] == true then hunt_on = u.id end
+    end
+    check(fish_holders == 1 and hunt_on ~= fish_on,
+        'the second open job matched a DIFFERENT idle dwarf (no double-booking)')
+    check(tanner_holders == 0,
+        'an ALREADY-ASSIGNED job is skipped (dfhack.job.getWorker, not dfhack.jobs)')
+    check(builds_checked == 1 and desigs_checked == 1,
+        'labor changes ask the game to re-scan buildings and designations now')
     check(u2.status.labors[HAUL_ITEM] ~= true and u2.status.labors[HAUL_ITEM] == nil,
         'busy dwarf untouched (no haul-labor churn on workers)')
 
@@ -222,11 +261,22 @@ do
     check(ok_none and next(u4.status.labors) == nil,
         "manage_labors='none' leaves the player's labors alone")
 
+    -- '' is the documented no-automation value; it must be hands-off too
+    local u5 = mk(5, nil, {})
+    df_mock.global.world.units.active = dfvec({ u5 })
+    local pop_empty = Population.new({ config = { manage_labors = '' } })
+    local ok_empty = pcall(function() pop_empty:check_idle() end)
+    check(ok_empty and next(u5.status.labors) == nil,
+        "manage_labors='' also leaves the player's labors alone")
+
     -- nudge: 4 idlers + zero open jobs -> one early stocks audit per day
-    -- (idlers carry the FULL haul set already, otherwise the sweep would
+    -- (idlers carry the FULL ready-set already, otherwise the sweep would
     -- report haul_fixed > 0 and the queue-dry nudge stays silent)
     local nudged = 0
-    local HAUL_LABORS = {
+    local LABOR_BASIC = {
+        df.unit_labor.CARPENTER, df.unit_labor.MASON, df.unit_labor.MINE,
+        df.unit_labor.CUTWOOD, df.unit_labor.PLANT, df.unit_labor.COOK,
+        df.unit_labor.BREWER, df.unit_labor.HAUL_STONE,
         df.unit_labor.HAUL_ITEM, df.unit_labor.HAUL_WOOD,
         df.unit_labor.HAUL_FOOD, df.unit_labor.HAUL_BODY,
         df.unit_labor.HAUL_REFUSE, df.unit_labor.HAUL_FURNITURE,
@@ -236,7 +286,7 @@ do
     local idlers = {}
     for i = 10, 13 do
         local labors = {}
-        for _, labor in ipairs(HAUL_LABORS) do labors[labor] = true end
+        for _, labor in ipairs(LABOR_BASIC) do labors[labor] = true end
         idlers[#idlers + 1] = mk(i, nil, labors)
     end
     df_mock.global.world.units.active = dfvec(idlers)
@@ -249,6 +299,90 @@ do
     check(nudged == 1, 'many idlers with an empty queue poked the stocks engine once')
     pop_nudge:check_idle()
     check(nudged == 1, 'the nudge is throttled to once per in-game day')
+end
+
+-- ============================================================
+-- 1b. Population:update_labors — citizen labor sweep (r3.12)
+-- ============================================================
+print('--- r3.12 labor sweep (update_labors) ---')
+do
+    local ok_pop2, Population = pcall(dfhack_mock.run_script_with_env,
+        nil, 'df-ai/population', { module = true })
+    check(ok_pop2, 'population module reloads for labor tests')
+
+    local commands = {}
+    local old_run = dfhack_mock.run_command
+    dfhack_mock.run_command = function(cmd)
+        commands[#commands + 1] = tostring(cmd)
+    end
+
+    -- typed mocks: 4 live citizens keyed 2..5, plus one STALE uid (1)
+    -- whose df.unit.find returns nil. pairs() visits the array part in
+    -- order, so the old `break` aborted before assigning ANY live dwarf.
+    local units = {}
+    local units_by_id = {}
+    for id = 2, 5 do
+        local u = {
+            id = id, status = { labors = {} },
+            flags1 = { bits = {} },
+        }
+        units[#units + 1] = u
+        units_by_id[id] = u
+    end
+    units_by_id[1] = nil -- stale citizen: unit already gone
+
+    local old_find = df_mock.unit and df_mock.unit.find
+    df_mock.unit = { find = function(id) return units_by_id[id] end }
+
+    local pop = Population.new({ config = { manage_labors = 'autolabor' } })
+    pop.citizen = { [1] = true, [2] = true, [3] = true, [4] = true, [5] = true }
+
+    local ok_ul = pcall(function() pop:update_labors() end)
+    check(ok_ul, 'update_labors runs with a stale citizen uid')
+
+    local all_get = true
+    for _, u in ipairs(units) do
+        for _, labor in ipairs({
+            df.unit_labor.MASON, df.unit_labor.CARPENTER,
+            df.unit_labor.HAUL_ITEM, df.unit_labor.HAUL_WOOD,
+        }) do
+            if u.status.labors[labor] ~= true then all_get = false end
+        end
+    end
+    check(all_get,
+        'stale uid did NOT abort the sweep: every live dwarf got build/haul labors')
+
+    check(commands[1] and commands[1]:find('autolabor HERBALIST 1 1') ~= nil,
+        'autolabor plugin delegated with HERBALIST quota (C++ parity)')
+
+    -- manage_labors='none' is still hands-off (no plugin, no writes)
+    commands = {}
+    local handsoff = { id = 7, status = { labors = {} } }
+    df_mock.unit = { find = function(id)
+        if id == 7 then return handsoff end
+        return nil
+    end }
+    local pop_none = Population.new({ config = { manage_labors = 'none' } })
+    pop_none.citizen = { [7] = true }
+    pop_none:update_labors()
+    check(#commands == 0 and next(handsoff.status.labors) == nil,
+        "manage_labors='none': no plugin call, player labors untouched")
+
+    -- '' means no automated labor management (C++ parity)
+    commands = {}
+    local handsoff2 = { id = 8, status = { labors = {} } }
+    df_mock.unit = { find = function(id)
+        if id == 8 then return handsoff2 end
+        return nil
+    end }
+    local pop_empty = Population.new({ config = { manage_labors = '' } })
+    pop_empty.citizen = { [8] = true }
+    pop_empty:update_labors()
+    check(#commands == 0 and next(handsoff2.status.labors) == nil,
+        "manage_labors='': no plugin call, player labors untouched")
+
+    dfhack_mock.run_command = old_run
+    if old_find ~= nil then df_mock.unit.find = old_find end
 end
 
 -- ============================================================

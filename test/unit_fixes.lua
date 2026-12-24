@@ -125,6 +125,7 @@ df_mock.viewscreen_dwarfmodest = { is_instance = function(_, s) return false end
 df_mock.tiletype_shape = {
     NONE = -1, EMPTY = 0, FLOOR = 1, WALL = 2, RAMP = 3, STAIR_UP = 4,
     STAIR_DOWN = 5, STAIR_UPDOWN = 6, BROOK_TOP = 7, TREE = 8,
+    FORTIFICATION = 12, PEBBLES = 13, BOULDER = 14, SAPLING = 15, SHRUB = 16,
 }
 -- tile value == shape value for simplicity
 df_mock.tiletype = {
@@ -538,15 +539,27 @@ do
     check(p.setup_done == false, 'failed setup does not set setup_done')
     check((p.setup_attempts or 0) == 1, 'failed setup counted attempt 1')
 
-    -- update retries, counter capped at 10
+    -- update retries, then DEGRADED mode (r3.15): placement failure must
+    -- not leave setup_done=false forever, because that silences the whole
+    -- plan pipeline. After 10 failed attempts the AI stays functional and
+    -- retries the layout later with backoff.
     p.plan_setup = function() return false end
     local ok_all = true
     for _ = 1, 20 do
         if not pcall(function() p:update() end) then ok_all = false end
     end
     check(ok_all, '20 plan updates with a failing setup never crash')
-    check(p.setup_attempts == 10, 'retry attempts capped at 10, got ' .. tostring(p.setup_attempts))
-    check(p.setup_done == false, 'still not done after repeated failures')
+    check(p.degraded == true,
+        'failed placement enters degraded setup instead of dying silently')
+    check(p.setup_done == true,
+        'degraded setup keeps setup_done true so stocks/population persist')
+    local degraded_check, degraded_idle = false, false
+    for _, t in ipairs(p.tasks_generic) do
+        if t.type == 'check_rooms' then degraded_check = true end
+        if t.type == 'check_idle' then degraded_idle = true end
+    end
+    check(degraded_check and degraded_idle,
+        'degraded setup still queues the persistent plan tasks')
 
     -- r3.7: setup is ASYNC. plan_setup() starts a resumable placement
     -- builder; setup_done + the check_rooms/check_idle tasks appear
@@ -1099,6 +1112,43 @@ do
     check(block.designation[10][12].dig == TDD.UpDownStair,
         'furniture dig designation applied to wall tile')
 
+    print('--- constructions_done checks expected tile shapes ---')
+    local tile = block.tiletype[10][10]
+    local old_world = df_mock.global.world
+    df_mock.global.world = { buildings = { all = {} } }
+    df_mock.building = { find = function() return nil end }
+    local construct_room = rooms_mod.room.new('bedroom',
+        { x = 10, y = 10, z = 100 }, { x = 12, y = 12, z = 100 }, {})
+    -- NOTE: the Lua port stores furniture.pos in ABSOLUTE map coords
+    -- (blueprint.lua: rec.min + f.x), unlike the C++ room-relative pos.
+    construct_room.layout = { rooms_mod.furniture.new('bed', { x = 10, y = 10, z = 100 },
+        { construction = 'Wall' }) }
+    block.tiletype[10][10] = SHAPE.WALL
+    check(construct_room:constructions_done() == true,
+        'string construction Wall matches WALL shape')
+    block.tiletype[10][10] = SHAPE.FLOOR
+    check(construct_room:constructions_done() == false,
+        'construction mismatch is not complete')
+    construct_room.layout[1].construction = 'Floor'
+    for _, shape_name in ipairs({ 'PEBBLES', 'BOULDER', 'BROOK_TOP' }) do
+        local shape = df_mock.tiletype_shape[shape_name]
+        block.tiletype[10][10] = shape
+        check(construct_room:constructions_done() == true,
+            'Floor allows ' .. shape_name)
+    end
+    construct_room.type = 'pasture'
+    for _, shape_name in ipairs({ 'SAPLING', 'SHRUB' }) do
+        block.tiletype[10][10] = df_mock.tiletype_shape[shape_name]
+        check(construct_room:constructions_done() == true,
+            'pasture Floor allows ' .. shape_name)
+        construct_room.type = 'bedroom'
+        check(construct_room:constructions_done() == false,
+            'non-pasture Floor rejects ' .. shape_name)
+        construct_room.type = 'pasture'
+    end
+    block.tiletype[10][10] = tile
+    df_mock.global.world = old_world
+
     dfhack_mock.maps.getTileBlock = old_getTileBlock
 end
 
@@ -1605,6 +1655,38 @@ do
                 'population.lua no longer touches squad.uniform_ready')
             check(src:find('uniform_ready_ids', 1, true) ~= nil,
                 'uniform latch moved to a Lua-side table (uniform_ready_ids)')
+        end
+
+        print('--- room-value monitor task ---')
+        if ok_pl then
+            local pl = Plan.new({})
+            local r = rooms_mod.room.new('nobleroom',
+                { x = 3, y = 3, z = 100 }, { x = 5, y = 5, z = 100 },
+                { required_value = 100 })
+            r.status = 'finished'
+            r.compute_value = function() return 25 end
+            local smooth_calls = {}
+            function pl:smooth_room(room, engrave)
+                smooth_calls[#smooth_calls + 1] = engrave
+                return engrave == false -- smoothing pass complete; engraving remains
+            end
+            local keep, reason = pl:monitor_room_value(r)
+            check(keep == false and reason:find('75 too low', 1, true)
+                and reason:find('engraving', 1, true),
+                'monitor_room_value keeps task and reports value shortfall')
+            check(smooth_calls[1] == false and smooth_calls[2] == true,
+                'monitor_room_value escalates smoothing then engraving')
+            r.compute_value = function() return 100 end
+            local keep_done = pl:monitor_room_value(r)
+            check(keep_done == true, 'monitor_room_value deletes task at required value')
+            r.compute_value = function() return 25 end
+            pl.rooms = { r }
+            pl:checkroom(r)
+            local found = false
+            for _, t in ipairs(pl.tasks_generic) do
+                if t.type == 'monitor_room_value' and t.room == r then found = true end
+            end
+            check(found, 'checkroom queues monitor_room_value for low-value room')
         end
 
         dfhack_mock.maps.getTileBlock = old_getTileBlock

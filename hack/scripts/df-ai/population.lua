@@ -302,11 +302,32 @@ end
 -- ============================================================
 
 function Population:update_labors()
-    if self.ai.config.manage_labors == 'none' then return end
+    local mode = self.ai and self.ai.config
+        and self.ai.config.manage_labors or 'autolabor'
+    -- '' is the documented "no automated labor management" value
+    -- (df-ai.lua config help); treat it like 'none' as the C++ did.
+    if mode == 'none' or mode == '' then return end
 
     local total_citizens = 0
     for _ in pairs(self.citizen) do total_citizens = total_citizens + 1 end
     if total_citizens == 0 then return end
+
+    -- C++ parity (Population::update): in autolabor/labormanager mode the
+    -- old build shelled out to the DFHack plugin every population cycle
+    -- (`autolabor HERBALIST 1 citizen/4` / `labormanager max HERBALIST`).
+    -- The Lua port never did, so skill-based labors (and the HERBALIST
+    -- quota) were simply missing. Keep the manual LABOR_BASIC pass below
+    -- as the belt-and-braces fallback for every citizen.
+    local quota = math.max(1, math.floor(total_citizens / 4))
+    if dfhack.run_command then
+        if mode == 'autolabor' then
+            pcall(dfhack.run_command,
+                ('autolabor HERBALIST 1 %d'):format(quota))
+        elseif mode == 'labormanager' then
+            pcall(dfhack.run_command,
+                ('labormanager max HERBALIST %d'):format(quota))
+        end
+    end
 
     local assign_per_skill = math.max(1, math.floor(total_citizens / 8))
 
@@ -326,31 +347,35 @@ function Population:update_labors()
     -- Assign labors to units that need them
     for uid in pairs(self.citizen) do
         local unit = df.unit.find(uid)
-        if not unit or not unit.status or not unit.status.labors then break end
-
-        -- Assign all basic labors
-        for labor in pairs(LABOR_BASIC) do
-            unit.status.labors[labor] = true
-        end
-
-        -- Assign important labors if not enough workers
-        for labor in pairs(LABOR_IMPORTANT) do
-            local current = labor_counts[labor] or 0
-            if current < assign_per_skill then
+        -- r3.12 BUGFIX: this was `break`. One stale uid (unit died or the
+        -- citizen set lagged a tick) aborted labor assignment for EVERY
+        -- remaining citizen in pairs() order, leaving most dwarves with no
+        -- labors at all -> visible as idlers that never claim build jobs.
+        if unit and unit.status and unit.status.labors then
+            -- Assign all basic labors (mining/masonry/carpentry/hauling...)
+            for labor in pairs(LABOR_BASIC) do
                 unit.status.labors[labor] = true
-                labor_counts[labor] = current + 1
             end
-        end
 
-        -- Medical labors
-        local med_count = 0
-        for _, v in pairs(self.medic) do if v then med_count = med_count + 1 end end
-        if med_count < 3 then
-            unit.status.labors[df.unit_labor.DIAGNOSE] = true
-            unit.status.labors[df.unit_labor.SURGERY] = true
-            unit.status.labors[df.unit_labor.BONE_SETTING] = true
-            unit.status.labors[df.unit_labor.SUTURING] = true
-            unit.status.labors[df.unit_labor.DRESSING_WOUNDS] = true
+            -- Assign important labors if not enough workers
+            for labor in pairs(LABOR_IMPORTANT) do
+                local current = labor_counts[labor] or 0
+                if current < assign_per_skill then
+                    unit.status.labors[labor] = true
+                    labor_counts[labor] = current + 1
+                end
+            end
+
+            -- Medical labors
+            local med_count = 0
+            for _, v in pairs(self.medic) do if v then med_count = med_count + 1 end end
+            if med_count < 3 then
+                unit.status.labors[df.unit_labor.DIAGNOSE] = true
+                unit.status.labors[df.unit_labor.SURGERY] = true
+                unit.status.labors[df.unit_labor.BONE_SETTING] = true
+                unit.status.labors[df.unit_labor.SUTURING] = true
+                unit.status.labors[df.unit_labor.DRESSING_WOUNDS] = true
+            end
         end
     end
 end
@@ -1814,12 +1839,22 @@ function Population:update_jobs()
     local world = df.global.world
     if not world or not world.jobs then return end
     local unsuspended = 0
-    for _, job in ipairs(world.jobs.list) do
+    -- world.jobs.list is a job_list_link linked list (userdata), NOT a
+    -- Lua array: ipairs() yields zero items there. compat.each_job walks
+    -- the real chain and the plain-table test mocks alike.
+    compat.each_job(world, function(job)
         local ok, unsusp = pcall(function()
+            -- DF 53.16: job_flags is a BITFIELD STRUCT with FLAT fields
+            -- (job.flags.suspend), NOT job.flags.bits.suspend (reading
+            -- .bits throws "Cannot read field job_flags.bits"). The old
+            -- .bits access inside pcall silently did nothing on the real
+            -- game — the anti-idle unsuspend never ran.
             -- NOTE: 'repeat' is a Lua keyword — index it as a string!
-            if job and job.flags and job.flags.bits.suspend
-                and not job.flags.bits['repeat'] then
-                job.flags.bits.suspend = false
+            local flags = job and job.flags
+            if not flags then return false end
+            local bits = compat.bitfield(flags, 'suspend') or flags
+            if bits.suspend and not bits['repeat'] then
+                bits.suspend = false
                 return true
             end
             return false
@@ -1827,7 +1862,7 @@ function Population:update_jobs()
         if ok and unsusp then
             unsuspended = unsuspended + 1
         end
-    end
+    end)
     if unsuspended > 0 then
         -- visible but throttled: these are exactly the "why was my dwarf
         -- standing there" moments
@@ -1864,7 +1899,9 @@ local HAUL_LABORS = {
 function Population:check_idle()
     local world = df.global.world
     if not world or not world.units or not world.units.active then return end
-    if self.ai and self.ai.config and self.ai.config.manage_labors == 'none' then
+    local mode = self.ai and self.ai.config
+        and self.ai.config.manage_labors or 'autolabor'
+    if mode == 'none' or mode == '' then
         return -- the player owns labor management in that mode
     end
 
@@ -1874,7 +1911,7 @@ function Population:check_idle()
         local ok, is_idle = pcall(function()
             if not dfhack.units.isCitizen(u, true) then return false end
             if not dfhack.units.isAlive(u) then return false end
-            local f1 = u.flags1 and u.flags1.bits
+            local f1 = u.flags1 and compat.bitfield(u.flags1, 'inactive')
             if f1 and (f1.inactive or f1.sleep or f1.unconscious or f1.caged) then
                 return false
             end
@@ -1891,60 +1928,90 @@ function Population:check_idle()
         return
     end
 
-    -- 2) hauling labors on every idle dwarf that lacks them
-    local haul_fixed = 0
+    -- 2) basic labors on every idle dwarf that lacks them.
+    -- r3.12: pre-r3.12 this only enabled the HAUL_* set. A dwarf standing
+    -- idle BEFORE the first build order exists never got MASON/CARPENTER/
+    -- MINE, so the moment a construction job appeared nobody could claim
+    -- it (the live "0 jobs, plan still in setup" report). LABOR_BASIC is
+    -- the same ready-set update_labors uses: it already contains every
+    -- HAUL_* labor plus the build labors.
+    local labor_fixed = 0
     for _, u in pairs(idle) do
         if u.status and u.status.labors then
             local changed = false
+            for labor in pairs(LABOR_BASIC) do
+                if u.status.labors[labor] ~= true then
+                    u.status.labors[labor] = true
+                    changed = true
+                end
+            end
+            -- keep the explicit list too in case LABOR_BASIC ever shrinks
             for _, labor in ipairs(HAUL_LABORS) do
                 if u.status.labors[labor] ~= true then
                     u.status.labors[labor] = true
                     changed = true
                 end
             end
-            if changed then haul_fixed = haul_fixed + 1 end
+            if changed then labor_fixed = labor_fixed + 1 end
         end
     end
 
     -- 3) match idle dwarves to open unassigned jobs by labor
     local matched = 0
     local MAX_MATCH = 4 -- cap per sweep: autolabor owns the big picture
+    -- r3.12 BUGFIX: DFHack exposes the worker accessor as
+    -- dfhack.job.getWorker (SINGULAR). `dfhack.jobs.getWorker` is nil on
+    -- 53.16, so the old guard never fired: every open job looked
+    -- unassigned and the four matches could be spent on jobs somebody
+    -- was already doing. Use the real module and match DISTINCT idlers so
+    -- one dwarf cannot soak up all four matches.
+    local get_worker = dfhack.job and dfhack.job.getWorker
+    local pool = {}
+    for _, u in pairs(idle) do pool[#pool + 1] = u end
     if world.jobs and world.jobs.list then
-        for _, job in ipairs(world.jobs.list) do
-            if matched >= MAX_MATCH then break end
+        -- linked list (job_list_link), not an array: compat.each_job
+        -- stops walking once the match budget is spent.
+        compat.each_job(world, function(job)
+            if matched >= MAX_MATCH or #pool == 0 then return end
             local okj, labor = pcall(function()
-                if not job or not job.flags or job.flags.bits.suspend then
-                    return nil
-                end
-                if dfhack.jobs.getWorker and dfhack.jobs.getWorker(job) then
+                if not job or not job.flags then return nil end
+                local bits = compat.bitfield(job.flags, 'suspend') or job.flags
+                if bits.suspend then return nil end
+                if get_worker and get_worker(job) then
                     return nil -- somebody is already on it
                 end
                 local attrs = df.job_type.attrs and df.job_type.attrs[job.job_type]
                 return attrs and attrs.labor or nil
             end)
             if okj and labor and labor ~= -1 and labor ~= df.unit_labor.NONE then
-                for _, u in pairs(idle) do
+                for i, u in ipairs(pool) do
                     if u.status and u.status.labors
                         and u.status.labors[labor] ~= true then
                         u.status.labors[labor] = true
                         matched = matched + 1
+                        table.remove(pool, i)
                         break
                     end
                 end
             end
-        end
+        end)
     end
 
-    if haul_fixed > 0 or matched > 0 then
+    if labor_fixed > 0 or matched > 0 then
+        -- Re-scan buildings/designations immediately instead of waiting
+        -- for the game's own scheduler: freshly enabled labors then turn
+        -- into idle dwarves actually claiming build/haul jobs NOW.
+        pcall(function() dfhack.job.checkBuildingsNow() end)
+        pcall(function() dfhack.job.checkDesignationsNow() end)
         dfhack.println(('[df-ai] idle check: %d dwarf(s) without a job — '
-            .. 'hauling enabled for %d, work labors matched to open jobs: %d')
-            :format(count, haul_fixed, matched))
+            .. 'labors enabled for %d, work labors matched to open jobs: %d')
+            :format(count, labor_fixed, matched))
     end
 
     -- 4) many idlers and nothing open at all: nudge the order engine once
     --    per in-game day (the normal stocks cadence is 600 ticks; this
     --    only matters when the queue actually ran dry)
-    if count >= 4 and haul_fixed == 0 and matched == 0 then
+    if count >= 4 and labor_fixed == 0 and matched == 0 then
         local day = nil
         pcall(function()
             day = df.global.cur_year * 1000000
@@ -1987,7 +2054,7 @@ function Population:update_deads()
         local seen_slab = self._ghost_slabs or {}
         for _, unit in ipairs(world.units.all) do
             local ghostly = false
-            pcall(function() ghostly = unit.flags3.bits.ghostly end)
+            pcall(function() ghostly = compat.bitfield(unit.flags3, 'ghostly').ghostly end)
             if ghostly then
                 local hf = unit.hist_figure_id
                 if hf and hf >= 0 and not seen_slab[hf] and stocks

@@ -1469,7 +1469,11 @@ function M.start_build(rooms_module, opts)
                 yield_every = 250,
             })
             placer.entrance = opts.entrance
-            placer.max_tries = opts.max_tries or 8000
+            -- The 8,000 try cap is a safety valve for broken/incompatible
+            -- maps. Keep it, but allow live configuration to raise it so a
+            -- strict pass can finish the large connect phase before the
+            -- fallback starts a second whole-map pass.
+            placer.max_tries = opts.max_tries or 24000
             slice_begin()
             local ok, reason = placer:build()
             slice_end()

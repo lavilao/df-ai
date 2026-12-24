@@ -22,6 +22,21 @@ local json = require('json')
 
 local GLOBAL_KEY = 'df-ai'
 
+-- compat module (53.16 enum/struct helpers). Loaded LAZILY: calling
+-- run_script_with_env at chunk-load time nests DFHack's module loader and
+-- clears the outer moduleMode flag (the script then falls through to
+-- handle_command and prints "df-ai is not running.").
+local compat = nil
+local function get_compat()
+    if compat == nil then
+        pcall(function()
+            compat = dfhack.run_script_with_env(nil, 'df-ai/compat', {module = true})
+        end)
+        if compat == nil then compat = false end
+    end
+    return compat or nil
+end
+
 local AI = {}
 
 local function debug_log(...)
@@ -501,13 +516,13 @@ function AI:tag_enemies()
                     pcall(function()
                         if dfhack.units.isOpposedToLife(u) then
                             order_one, reason = true, 'undead'
-                        elseif u.flags1.bits.active_invader then
+                        elseif get_compat() and get_compat().bitfield(u.flags1, 'active_invader').active_invader then
                             order_one, reason = true, 'active invader'
-                        elseif u.flags1.bits.marauder then
+                        elseif get_compat() and get_compat().bitfield(u.flags1, 'marauder').marauder then
                             order_one, reason = true, 'marauder'
-                        elseif u.flags2.bits.underworld then
+                        elseif get_compat() and get_compat().bitfield(u.flags2, 'underworld').underworld then
                             order_one, reason = true, 'underworld creature'
-                        elseif u.flags2.bits.visitor_uninvited then
+                        elseif get_compat() and get_compat().bitfield(u.flags2, 'visitor_uninvited').visitor_uninvited then
                             order_one, reason = true, 'uninvited visitor'
                         end
                     end)
@@ -571,8 +586,9 @@ function AI:register_repeating_tasks()
             if self.plan then safe(function() self.plan:update() end, 'plan update') end
         end)
         -- r3.8: dedicated time-budgeted driver for the placement
-        -- builder (~8 ms of layout work every 2 ticks while a layout
-        -- is in flight — the game never blocks on placement again)
+        -- builder while a layout is in flight. r3.15: 32 ms every 2
+        -- ticks (the r3.8 value of 8 ms made a real fortress sit in
+        -- placement for minutes with no rooms, hence no orders).
         repeatutil.scheduleEvery(GLOBAL_KEY .. '-builder', 2, 'ticks', function()
             if self.plan and self.plan.builder and not self.plan.builder.done then
                 safe(function() self.plan:step_builder() end, 'builder step')
@@ -796,9 +812,16 @@ function AI:heartbeat_line()
         return h and #h.all or 0
     end)
     if ok_m then table.insert(parts, 'mgr orders ' .. tostring(orders)) end
-    -- jobs in flight
-    local ok_j, jobs = pcall(function() return #df.global.world.jobs.list end)
-    if ok_j then table.insert(parts, 'jobs ' .. tostring(jobs)) end
+    -- jobs in flight (world.jobs.list is a job_list_link linked list;
+    -- #list throws on the userdata, so count by walking it)
+    local jobs = nil
+    pcall(function()
+        local compat_mod = dfhack.run_script_with_env(nil, 'df-ai/compat', {module=true})
+        if compat_mod and compat_mod.count_jobs then
+            jobs = compat_mod.count_jobs(df.global.world)
+        end
+    end)
+    if jobs then table.insert(parts, 'jobs ' .. tostring(jobs)) end
     local ok_p, paused = pcall(function() return df.global.pause_state end)
     if ok_p and paused then table.insert(parts, 'PAUSED') end
     return '[df-ai] ' .. table.concat(parts, ' | ')
@@ -865,7 +888,11 @@ end
 function AI:announce_flags(atype)
     local ok, f = pcall(function()
         local flags = df.global.d_init.announcements.flags[atype]
-        return { pause = flags.bits.PAUSE, do_mega = flags.bits.DO_MEGA }
+        -- DF 53.16: announcement_flags is a flat bitfield struct
+        -- (flags.PAUSE), NOT flags.bits.PAUSE (reading .bits throws).
+        local cf = (get_compat() and get_compat().bitfield)
+            and get_compat().bitfield(flags, 'PAUSE') or flags
+        return { pause = cf.PAUSE, do_mega = cf.DO_MEGA }
     end)
     if ok and f then return f end
     return { pause = false, do_mega = false }

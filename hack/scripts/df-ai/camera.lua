@@ -19,6 +19,11 @@
 -- unit is still alive) following suspends for a cooldown instead of
 -- fighting the player.
 
+local compat = nil
+pcall(function()
+    compat = dfhack.run_script_with_env(nil, 'df-ai/compat', {module = true})
+end)
+
 local Camera = {}
 Camera.__index = Camera
 
@@ -108,10 +113,12 @@ end
 local function is_hostile(u)
     local yes = false
     pcall(function()
-        if u.flags1.bits.marauder or u.flags1.bits.skeleton
-            or u.flags1.bits.active_invader
-            or u.flags2.bits.underworld
-            or u.flags2.bits.visitor_uninvited then
+        -- DF 53.16: unit flags are flat bitfields (flags1.marauder),
+        -- NOT flags1.bits.marauder (reading .bits throws).
+        local f1 = compat and compat.bitfield(u.flags1, 'marauder') or u.flags1
+        local f2 = compat and compat.bitfield(u.flags2, 'underworld') or u.flags2
+        if f1.marauder or f1.skeleton or f1.active_invader
+            or f2.underworld or f2.visitor_uninvited then
             yes = true
         end
     end)
@@ -138,7 +145,7 @@ function Camera:pick_target()
             visible = true
         end)
         local inactive = false
-        pcall(function() inactive = u.flags1.bits.inactive end)
+        pcall(function() inactive = (compat and compat.bitfield(u.flags1, 'inactive') or u.flags1).inactive end)
         if visible and not inactive then
             if is_beast(u) then
                 table.insert(beasts, u)

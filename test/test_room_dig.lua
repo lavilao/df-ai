@@ -361,11 +361,24 @@ do
     check(r:constructions_done() == true and r.bld_id == 42,
         'constructions_done: stale bld_id rescanned by center')
 
-    -- Nothing at our center -> false.
+    -- No layout items at all: the C++ loop over layout finishes and
+    -- returns true (nothing to construct).
     local n = room.new('bedroom', { x = 130, y = 130, z = 10 },
         { x = 131, y = 131, z = 10 })
-    check(n:constructions_done() == false,
-        'constructions_done: no building => false')
+    check(n:constructions_done() == true,
+        'constructions_done: no layout => true (nothing to build)')
+
+    -- A layout item that wants a wall over an open floor tile => false.
+    local w = room.new('bedroom', { x = 140, y = 140, z = 10 },
+        { x = 141, y = 141, z = 10 })
+    table.insert(w.layout, furniture.new('wall',
+        { x = 140, y = 140, z = 10 }, { construction = 'wall' }))
+    set_tile(140, 140, 10, S.FLOOR, MAT.STONE)
+    check(w:constructions_done() == false,
+        'constructions_done: wall construction over floor => false')
+    set_tile(140, 140, 10, S.WALL, MAT.STONE)
+    check(w:constructions_done() == true,
+        'constructions_done: wall construction present => true')
 end
 
 -- ============================================================

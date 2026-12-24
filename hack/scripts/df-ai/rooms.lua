@@ -388,15 +388,45 @@ end
 -- dig square' spam"). The job scan runs ONCE per dig() call, not per tile.
 local function dig_job_positions()
     local positions = {}
-    local ok, jobs = pcall(function() return df.global.world.jobs.list end)
-    if not ok or not jobs then return positions end
     local JTC = df.job_type_class
     if not JTC then return positions end
-    for _, job in ipairs(jobs) do
+    -- world.jobs.list is a job_list_link linked list (userdata); the old
+    -- ipairs() scan silently yielded zero jobs, so dig() never knew a
+    -- Digging job was already enroute and re-designated the same tiles
+    -- ("Inappropriate dig square" spam / wasted miner trips).
+    local compat_mod = compat
+    if not compat_mod then
+        pcall(function()
+            compat_mod = dfhack.run_script_with_env(nil, 'df-ai/compat', {module=true})
+        end)
+    end
+    local function scan(job)
         local ok_j, jt = pcall(function()
             return df.job_type.attrs[job.job_type].type end)
         if ok_j and (jt == JTC.Digging or jt == JTC.Gathering) then
             positions[job.pos.x .. ',' .. job.pos.y .. ',' .. job.pos.z] = true
+        end
+    end
+    if compat_mod and compat_mod.each_job then
+        compat_mod.each_job(df.global.world, scan)
+    else
+        -- fallback: walk the linked list manually (and tolerate a plain
+        -- Lua array, which is what the unit-test mocks provide)
+        local ok_l, list = pcall(function() return df.global.world.jobs.list end)
+        if ok_l and list then
+            local ok_n, node = pcall(function() return list.next end)
+            if ok_n and node then
+                while node do
+                    local ok_i, job = pcall(function() return node.item end)
+                    if ok_i and job then scan(job) end
+                    local ok_nn, nxt = pcall(function() return node.next end)
+                    node = ok_nn and nxt or nil
+                end
+            elseif type(list) == 'table' then
+                for _, job in ipairs(list) do
+                    if job then scan(job) end
+                end
+            end
         end
     end
     return positions
@@ -640,7 +670,65 @@ function room:constructions_done()
             return true
         end
     end
-    return false
+    -- Construction values can arrive as DF enum values or blueprint strings.
+    -- Resolve only known names, and tolerate absent enum members in test/older
+    -- environments rather than indexing a possibly strict typed enum proxy.
+    local expected_shapes = {
+        fortification = 'FORTIFICATION', wall = 'WALL', floor = 'FLOOR',
+        upstair = 'STAIR_UP', downstair = 'STAIR_DOWN',
+        updownstair = 'STAIR_UPDOWN', ramp = 'RAMP',
+    }
+    local function construction_shape(value)
+        if value == nil then return nil, true end
+        local name = type(value) == 'string' and value or nil
+        if not name then
+            local ok, enums = pcall(function() return df.construction_type end)
+            if ok and enums then
+                for key, shape_name in pairs(expected_shapes) do
+                    local enum_name = key == 'upstair' and 'UpStair'
+                        or key == 'downstair' and 'DownStair'
+                        or key == 'updownstair' and 'UpDownStair'
+                        or key:gsub('^%l', string.upper)
+                    local got, enum_value = pcall(function() return enums[enum_name] end)
+                    if got and enum_value ~= nil and enum_value == value then
+                        name = shape_name
+                        break
+                    end
+                end
+            end
+        end
+        if name then
+            name = name:gsub('^.*[%.:]',''):gsub('_',''):lower()
+            local shape_name = expected_shapes[name]
+            if shape_name then
+                local ok, shapes = pcall(function() return df.tiletype_shape end)
+                if ok and shapes then
+                    local got, shape = pcall(function() return shapes[shape_name] end)
+                    if got and shape ~= nil then return shape, false end
+                end
+            end
+        end
+        return nil, false
+    end
+
+    for _, f in ipairs(self.layout or {}) do
+        local want, none = construction_shape(f.construction)
+        if not none then
+            if want == nil then return false end
+            -- NOTE: in the Lua port furniture.pos is ABSOLUTE map
+            -- coordinates (blueprint.lua: rec.min + f.x), unlike the
+            -- C++ where f->pos is room-relative. Adding self.min again
+            -- checked a completely different tile.
+            local p = f.pos
+            local shape = tile_shape(p.x, p.y, p.z)
+            local ts = df.tiletype_shape
+            local floor_ok = want == ts.FLOOR and shape ~= nil and (
+                shape == ts.PEBBLES or shape == ts.BOULDER or shape == ts.BROOK_TOP
+                or (self.type == 'pasture' and (shape == ts.SAPLING or shape == ts.SHRUB)))
+            if shape ~= want and not floor_ok then return false end
+        end
+    end
+    return true
 end
 
 function room:dfbuilding()

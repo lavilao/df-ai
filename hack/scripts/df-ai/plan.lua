@@ -82,6 +82,9 @@ function Plan.new(ai)
         plan_config = nil,
         templates = {},
         setup_done = false,
+        degraded = false,
+        degraded_cooldown = 0,
+        degraded_backoff = 0,
         cavern_max_level = -1,
         cavern_scan = nil,
         builder = nil,
@@ -173,14 +176,39 @@ function Plan:update()
             -- layout progress.
             return
         end
-        -- bounded retry: setup failed at startup (e.g. map not ready);
-        -- after 10 attempts the plan stays off but everything else keeps
-        -- running (stocks, population, camera)
+        -- bounded retry: setup failed at startup (e.g. map not ready).
+        -- After the last attempt we MUST still leave setup_done true
+        -- eventually: a permanent setup_done=false silences the whole
+        -- plan pipeline (no checking, no persistence, no recovery).
+        -- Enter degraded mode and keep retrying placement in the
+        -- background instead.
         self.setup_attempts = self.setup_attempts or 0
         if self.setup_attempts < 10 then
             self:startup()
+        else
+            self:_enter_degraded_setup(
+                'setup attempts exhausted (map never became placeable)')
         end
         return
+    end
+
+    -- Degraded mode (placement failed): stocks, population and camera
+    -- keep running, and we periodically retry the layout with a capped
+    -- exponential backoff. The first retry arms on entering degraded
+    -- mode; a successful builder clears the flag in _finish_setup.
+    if self.degraded and not self.builder then
+        self.degraded_cooldown = (self.degraded_cooldown or 0) - 1
+        if self.degraded_cooldown <= 0 then
+            local backoff = math.min((self.degraded_backoff or 0) + 1, 20)
+            self.degraded_backoff = backoff
+            -- updates run at 240 ticks: retry after 20..480 updates
+            self.degraded_cooldown = 20 * backoff
+            self.setup_attempts = 0
+            self:_log('degraded setup: retrying fortress placement (attempt '
+                .. backoff .. ')')
+            self:startup()
+            return
+        end
     end
 
     -- r3.5: the task queues are processed HERE, from the update loop.
@@ -206,7 +234,12 @@ end
 -- 192x192 map, freezing the game the moment df-ai was enabled).
 function Plan:step_builder()
     if not self.builder or self.builder.done then return end
-    self.builder:step_ms(8)
+    -- r3.15: 8 ms every 2 ticks spent only ~8% of one core on layout,
+    -- so a real 455-room fortress sat in "Placement: working" for many
+    -- minutes with ZERO rooms/tasks and idle dwarves. 32 ms keeps the
+    -- frame responsive (the builder yields every ~3 ms) while finishing
+    -- setup ~4x sooner.
+    self.builder:step_ms(32)
     if self.builder.done then
         self:_finish_setup()
     end
@@ -414,10 +447,16 @@ function Plan:_finish_setup()
     self.builder = nil
     if not ok then
         dfhack.printerr('[df-ai] fortress placement failed: ' .. tostring(rooms))
-        self.setup_attempts = 99 -- stop retrying; stocks/population still run
+        -- NEVER leave setup_done false forever: enter degraded mode so
+        -- the rest of the plan pipeline (and persistence) keeps running
+        -- while Plan:update retries placement with backoff.
+        self:_enter_degraded_setup('placement failed: ' .. tostring(rooms))
         return
     end
 
+    self.degraded = false
+    self.degraded_backoff = 0
+    self.degraded_cooldown = 0
     self.rooms = rooms
     self.corridors = corridors
     self.fort_entrance = fort_entrance
@@ -467,6 +506,31 @@ function Plan:_finish_setup()
     dfhack.println('[df-ai] Setup complete: ' .. #self.rooms .. ' rooms, '
         .. #self.corridors .. ' corridors, '
         .. #self.priority_rules .. ' priority rules')
+end
+
+-- Placement could not be completed. Keep the AI functional (stocks,
+-- population, camera, persistence all gate on setup_done) and retry the
+-- layout later with a capped exponential backoff from Plan:update.
+function Plan:_enter_degraded_setup(reason)
+    if self.degraded and self.setup_done and #(self.rooms or {}) == 0 then
+        return
+    end
+    self.degraded = true
+    self.setup_done = true
+    self.builder = nil
+    self.builder_started = false
+    self.setup_attempts = 0
+    self.degraded_backoff = 0
+    -- first retry after one update (240 ticks)
+    self.degraded_cooldown = 1
+    dfhack.printerr('[df-ai] setup incomplete: ' .. tostring(reason)
+        .. ' — continuing in degraded mode (retrying layout in the background)')
+    if self._log then
+        self:_log('degraded setup: ' .. tostring(reason)
+            .. '; stocks/population keep running, layout retry scheduled')
+    end
+    self:add_task(TASK_TYPE.check_rooms)
+    self:add_task(TASK_TYPE.check_idle)
 end
 
 -- Ground shapes for the surface scan. Enum-table lookups are plain table
@@ -979,6 +1043,18 @@ function Plan:_run_generic_task(t)
             del = keep
             reason = why
         end
+    elseif t.type == TASK_TYPE.monitor_room_value then
+        local ok_m, keep, why = pcall(function()
+            return self:monitor_room_value(t.room)
+        end)
+        if not ok_m then
+            dfhack.printerr('[df-ai] room-value monitor failed: '
+                .. tostring(keep))
+            del = true
+        else
+            del = keep
+            reason = why
+        end
     elseif t.type == TASK_TYPE.furnish then
         if t.room and t.furniture then
             del = self:try_furnish(t.room, t.furniture)
@@ -989,9 +1065,8 @@ function Plan:_run_generic_task(t)
             del = true
         end
     else
-        -- task types without a ported handler (monitor_room_value,
-        -- setup_farmplot, rescue_caged, ...) must not clog the queue
-        -- forever.
+        -- task types without a ported handler (setup_farmplot,
+        -- rescue_caged, ...) must not clog the queue forever.
         del = true
     end
     return del, reason
@@ -1219,11 +1294,12 @@ function Plan:checkroom(r)
         end
     end
 
-    -- Room value monitoring: queue smoothing if value too low
-    if r.status == 'finished' and r.required_value > 0 then
+    -- Room value monitoring (C++ Plan::checkroom): queue the persistent
+    -- monitor task when the room is short of its required value.
+    if r.required_value > 0 then
         local val = r:compute_value()
-        if val < r.required_value then
-            self:smooth_room(r)
+        if val ~= nil and val < r.required_value then
+            self:add_task(TASK_TYPE.monitor_room_value, r)
         end
     end
 
@@ -1236,50 +1312,127 @@ function Plan:checkroom(r)
     end
 end
 
-function Plan:smooth_room(r)
-    if not r then return end
-    -- C++ plan_smooth.cpp parity (r3.10): smooth the room interior PLUS
-    -- the 1-tile shell ring, walls and floors, stone/mineral only. Each
-    -- monitor pass upgrades every eligible tile one step
-    -- (0 -> smooth=1 -> engrave=2), which is exactly the C++ "smooth
-    -- first, then engrave" escalation for noble rooms whose computed
-    -- value is still short of required_value.
+function Plan:smooth_room(r, engrave)
+    if not r then return false end
+    -- C++ Plan::smooth_room / Plan::smooth parity. Smooth the room
+    -- interior, its shell, and furniture neighborhoods, but only wall/
+    -- floor tiles in stone/mineral that are not already designated.
+    -- Returns true only when every candidate is already smoothed (or
+    -- engraved, for the engrave pass), so monitor_room_value can
+    -- escalate from smoothing to engraving in separate passes.
     local SM_STONE = df.tiletype_material.STONE
     local SM_MINERAL = df.tiletype_material.MINERAL
+    local wanted = engrave and 2 or 1
+    local candidates, seen = {}, {}
+    local function add_candidate(x, y, z)
+        local key = x .. ',' .. y .. ',' .. z
+        if not seen[key] then
+            seen[key] = true
+            candidates[#candidates + 1] = { x = x, y = y, z = z }
+        end
+    end
+    for _, f in ipairs(r.layout or {}) do
+        if f.type ~= 'door' and f.pos then
+            for dx = -1, 1 do
+                for dy = -1, 1 do
+                    add_candidate(f.pos.x + dx, f.pos.y + dy, f.pos.z)
+                end
+            end
+        end
+    end
     for z = r.min.z, r.max.z do
         for x = r.min.x - 1, r.max.x + 1 do
             for y = r.min.y - 1, r.max.y + 1 do
-                local ok_b, block = pcall(dfhack.maps.getTileBlock, x, y, z)
-                if ok_b and block then
-                    local lx, ly = x % 16, y % 16
-                    local tt = block.tiletype[lx][ly]
-                    local des = block.designation[lx][ly]
-                    if tt ~= nil and des ~= nil then
-                        local ok_m, mat = pcall(function()
-                            return df.tiletype.attrs[tt].material end)
-                        local ok_h, hidden = pcall(function()
-                            return des.d.hidden end)
-                        local ok_d, dig = pcall(function()
-                            return des.dig end)
-                        if ok_m and (mat == SM_STONE or mat == SM_MINERAL)
-                            and not (ok_h and hidden)
-                            and not (ok_d and dig ~= df.tile_dig_designation.No) then
-                            if des.smooth == 0 or des.smooth == false then
-                                des.smooth = 1
-                                block.flags.designated = true
-                            elseif des.smooth == 1 or des.smooth == true then
-                                -- already smoothed: escalate to engraving
-                                if des.smooth == 1 then
-                                    des.smooth = 2
-                                    block.flags.designated = true
-                                end
-                            end
-                        end
+                add_candidate(x, y, z)
+            end
+        end
+    end
+    local detail_jobs = {}
+    pcall(function()
+        -- linked list (job_list_link): compat.each_job, not ipairs
+        if compat and compat.each_job then
+            compat.each_job(df.global.world, function(job)
+                local jt = job.job_type
+                if jt == df.job_type.DetailWall or jt == df.job_type.DetailFloor then
+                    detail_jobs[job.pos.x .. ',' .. job.pos.y .. ',' .. job.pos.z] = true
+                end
+            end)
+        end
+    end)
+    local all_smooth = true
+    for _, c in ipairs(candidates) do
+        local ok_b, block = pcall(dfhack.maps.getTileBlock, c.x, c.y, c.z)
+        if ok_b and block then
+            local lx, ly = c.x % 16, c.y % 16
+            local tt = block.tiletype[lx][ly]
+            local des = block.designation[lx][ly]
+            if tt ~= nil and des ~= nil then
+                local ok_m, mat = pcall(function() return df.tiletype.attrs[tt].material end)
+                local ok_s, shape = pcall(function() return df.tiletype.attrs[tt].shape end)
+                local basic = compat and compat.tile_basic_shape
+                    and compat.tile_basic_shape(c.x, c.y, c.z) or nil
+                local is_wall_floor = basic == 'Wall' or basic == 'Floor'
+                if not is_wall_floor and ok_s then
+                    is_wall_floor = shape == df.tiletype_shape.WALL
+                        or shape == df.tiletype_shape.FLOOR
+                end
+                if ok_m and (mat == SM_STONE or mat == SM_MINERAL) and is_wall_floor then
+                    local hidden = pcall(function() return des.d.hidden end)
+                    local ok_h, h = pcall(function() return des.d.hidden end)
+                    local ok_d, dig = pcall(function() return des.dig end)
+                    local smooth = des.smooth
+                    if hidden and h then
+                        all_smooth = false
+                    elseif ok_d and dig ~= df.tile_dig_designation.No and dig ~= nil then
+                        all_smooth = false
+                    elseif detail_jobs[c.x .. ',' .. c.y .. ',' .. c.z] then
+                        all_smooth = false
+                    elseif smooth == 2 and engrave then
+                        -- already engraved: counts as smooth for this pass
+                    elseif smooth == wanted then
+                        all_smooth = false
+                    elseif smooth == 0 or smooth == false then
+                        des.smooth = wanted
+                        pcall(function() block.occupancy[lx][ly].dig_marked = 0 end)
+                        block.flags.designated = true
+                    elseif engrave and smooth == 1 then
+                        des.smooth = 2
+                        pcall(function() block.occupancy[lx][ly].dig_marked = 0 end)
+                        block.flags.designated = true
+                    else
+                        all_smooth = false
                     end
                 end
             end
         end
     end
+    return all_smooth
+end
+
+-- C++ Plan::monitor_room_value. Returns (delete_task, reason).
+function Plan:monitor_room_value(r)
+    if not r or (r.required_value or 0) <= 0 then return true, '' end
+    local value = r:compute_value()
+    if value == nil or value < 0 then
+        local reason = 'cannot compute room value'
+        for _, f in ipairs(r.layout or {}) do
+            if f.makeroom then
+                reason = reason .. ' (waiting for furniture to be built)'
+                break
+            end
+        end
+        return false, reason
+    end
+    if value >= r.required_value then return true, '' end
+    local reason = 'room value is ' .. (r.required_value - value) .. ' too low'
+    if not self:smooth_room(r, false) then
+        reason = reason .. ' (smoothing)'
+    elseif not self:smooth_room(r, true) then
+        reason = reason .. ' (engraving)'
+    else
+        reason = reason .. ' (TODO: statues)'
+    end
+    return false, reason
 end
 
 -- ============================================================

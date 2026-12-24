@@ -749,4 +749,85 @@ function compat.item_in_job(item)
     return false
 end
 
+-- ============================================================
+-- Bitfield field access (DF 53.16)
+-- ============================================================
+-- In DF 53.16 EVERY bitfield struct (unit_flags1/2/3, job_flags,
+-- announcement_flags, ...) exposes its bits as FLAT fields:
+--   unit.flags1.inactive, job.flags.suspend
+-- There is NO `.bits` sub-struct: reading `.bits` THROWS
+-- "Cannot read field unit_flags1.bits: not found." Inside a pcall the
+-- throw is silent, so the old `.bits` accesses simply never did
+-- anything (threat tagging, ghost detection, pause detection, job
+-- unsuspend...). The helper returns the struct itself when it has the
+-- requested flat field, otherwise `.bits` (old 0.47 layout / test
+-- mocks), otherwise nil.
+function compat.bitfield(flags, field)
+    if not flags then return nil end
+    local ok, v = pcall(function() return flags[field] end)
+    if ok and v ~= nil then return flags end
+    local okb, bits = pcall(function() return flags.bits end)
+    if okb and bits ~= nil then
+        local ok2, v2 = pcall(function() return bits[field] end)
+        if ok2 and v2 ~= nil then return bits end
+    end
+    -- neither layout knows the field: still return flags if it looks
+    -- like a bitfield (mock structs often have the field set to false,
+    -- which is ~= nil above, so this is only the "absent" fallback)
+    return flags
+end
+
+-- ============================================================
+-- Linked-list iteration (DF 53.16)
+-- ============================================================
+-- df.global.world.jobs.list is a job_list_link USERDATA, not a Lua
+-- table: { item = job, prev = link, next = link }. DFHack scripts
+-- iterate it with utils.listpairs() (next_df_list). A plain
+-- `ipairs(world.jobs.list)` yields ZERO items (and `#` throws), which
+-- silently disabled every job scan in the port: update_jobs never
+-- un-suspended anything, check_idle never matched a single job, and
+-- dig_job_positions never saw an active Digging job.
+--
+-- for_each_in_list() walks the real linked list and still accepts the
+-- plain-table / df-vector mocks used by the unit tests (0-based when
+-- [0] exists, else 1-based).
+function compat.for_each_in_list(list, fn)
+    if not list then return end
+    local ok_next, nxt = pcall(function() return list.next end)
+    if ok_next and nxt ~= nil then
+        local node = nxt
+        while node do
+            local ok_item, item = pcall(function() return node.item end)
+            if ok_item and item then fn(item) end
+            local ok_n, n = pcall(function() return node.next end)
+            node = ok_n and n or nil
+        end
+        return
+    end
+    if type(list) == 'table' then
+        local i = 0
+        if list[0] == nil then i = 1 end
+        while true do
+            local v = list[i]
+            if v == nil then break end
+            fn(v)
+            i = i + 1
+        end
+    end
+end
+
+-- Iterate world.jobs.list (or a jobs container) with for_each_in_list.
+function compat.each_job(world, fn)
+    local jobs = world and world.jobs
+    if not jobs then return end
+    compat.for_each_in_list(jobs.list, fn)
+end
+
+-- Count jobs in world.jobs.list (0 for an empty/missing list).
+function compat.count_jobs(world)
+    local n = 0
+    compat.each_job(world, function() n = n + 1 end)
+    return n
+end
+
 return compat
