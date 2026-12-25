@@ -340,17 +340,12 @@ do
     local ok_ul = pcall(function() pop:update_labors() end)
     check(ok_ul, 'update_labors runs with a stale citizen uid')
 
-    local all_get = true
+    local labor_bits_changed = false
     for _, u in ipairs(units) do
-        for _, labor in ipairs({
-            df.unit_labor.MASON, df.unit_labor.CARPENTER,
-            df.unit_labor.HAUL_ITEM, df.unit_labor.HAUL_WOOD,
-        }) do
-            if u.status.labors[labor] ~= true then all_get = false end
-        end
+        if next(u.status.labors) ~= nil then labor_bits_changed = true end
     end
-    check(all_get,
-        'stale uid did NOT abort the sweep: every live dwarf got build/haul labors')
+    check(not labor_bits_changed,
+        'autolabor owns individual labor bits; df-ai does not overwrite its allocation')
 
     check(commands[1] and commands[1]:find('autolabor HERBALIST 1 1') ~= nil,
         'autolabor plugin delegated with HERBALIST quota (C++ parity)')

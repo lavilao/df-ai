@@ -329,6 +329,13 @@ function Population:update_labors()
         end
     end
 
+    -- autolabor/labormanager owns per-dwarf labor bits in these modes.
+    -- Writing LABOR_BASIC and medical bits below as well causes the two
+    -- controllers to fight every population cycle and defeats the plugin's
+    -- worker allocation. Keep only the quota command here; the plugin
+    -- assigns and clears individual labors itself.
+    if mode == 'autolabor' or mode == 'labormanager' then return end
+
     local assign_per_skill = math.max(1, math.floor(total_citizens / 8))
 
     -- Count how many have each labor

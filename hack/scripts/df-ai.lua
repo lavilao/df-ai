@@ -82,7 +82,9 @@ local function default_config()
         dfhack_tools = true,
         dfhack_tools_autochop = true,      -- tree cutting
         dfhack_tools_seedwatch = true,     -- keep seeds for replanting
-        dfhack_tools_autoclothing = true,  -- clothing production
+        -- Clothing orders are also managed by stocks.lua. Keep the
+        -- independent plugin off by default to avoid duplicate manager orders.
+        dfhack_tools_autoclothing = false,
         embark_options = {
             DimensionX = 3,
             DimensionY = 2,
@@ -1195,7 +1197,8 @@ Usage:
 Config file: dfhack-config/df-ai.json
   manage_labors             'autolabor' (default) | 'labormanager' | ''
   dfhack_tools              true — enable bundled DFHack automation
-                            (autochop, seedwatch, autogems, autoclothing;
+                            (autochop, seedwatch; autoclothing is off by
+                            default because stocks.lua also orders clothes;
                             each has its own dfhack_tools_<name> key)
   embark_continue_fort      true — prefer loading your latest fort save
   camera                    true — camera follows interesting events
