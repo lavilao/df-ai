@@ -226,11 +226,11 @@ do
     local ok_ci = pcall(function() pop:check_idle() end)
     check(ok_ci, 'check_idle runs without crashing')
 
-    check(u1.status.labors[HAUL_ITEM] == true and u1.status.labors[HAUL_WOOD] == true,
-        'idle dwarf missing hauling labors gets them all')
-    check(u1.status.labors[MASON] == true and u1.status.labors[CARPENTER] == true
-        and u1.status.labors[MINE] == true,
-        'idle dwarf also gets build labors (mason/carpenter/mine) before any job exists')
+    check(u1.status.labors[HAUL_ITEM] == nil and u1.status.labors[HAUL_WOOD] == nil,
+        'autolabor, not df-ai, owns routine hauling labor allocation')
+    check(u1.status.labors[MASON] == nil and u1.status.labors[CARPENTER] == nil
+        and u1.status.labors[MINE] == nil,
+        'df-ai does not blanket-enable build labors on idlers')
     local hunt_holders = 0
     if u1.status.labors[HUNT] == true then hunt_holders = hunt_holders + 1 end
     if u3.status.labors[HUNT] == true then hunt_holders = hunt_holders + 1 end

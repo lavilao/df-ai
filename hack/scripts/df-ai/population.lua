@@ -1885,8 +1885,7 @@ end
 -- The r3.9 anti-idle only un-suspended stalled jobs; the user still saw
 -- idlers. This sweep attacks every fixable cause of a dwarf standing
 -- around with no current job:
---   1. missing hauling labors (pre-r3.11 LABOR_BASIC had only
---      HAUL_STONE) — fixed on the spot for anyone idle
+--   1. preserve the configured labor manager's routine allocation
 --   2. an open, unsuspended, UNASSIGNED job whose labor nobody present
 --      has (classic autolabor gap: the mason is busy, the new migrant
 --      never got the labor) — enable that labor on an idle dwarf
@@ -1935,33 +1934,10 @@ function Population:check_idle()
         return
     end
 
-    -- 2) basic labors on every idle dwarf that lacks them.
-    -- r3.12: pre-r3.12 this only enabled the HAUL_* set. A dwarf standing
-    -- idle BEFORE the first build order exists never got MASON/CARPENTER/
-    -- MINE, so the moment a construction job appeared nobody could claim
-    -- it (the live "0 jobs, plan still in setup" report). LABOR_BASIC is
-    -- the same ready-set update_labors uses: it already contains every
-    -- HAUL_* labor plus the build labors.
-    local labor_fixed = 0
-    for _, u in pairs(idle) do
-        if u.status and u.status.labors then
-            local changed = false
-            for labor in pairs(LABOR_BASIC) do
-                if u.status.labors[labor] ~= true then
-                    u.status.labors[labor] = true
-                    changed = true
-                end
-            end
-            -- keep the explicit list too in case LABOR_BASIC ever shrinks
-            for _, labor in ipairs(HAUL_LABORS) do
-                if u.status.labors[labor] ~= true then
-                    u.status.labors[labor] = true
-                    changed = true
-                end
-            end
-            if changed then labor_fixed = labor_fixed + 1 end
-        end
-    end
+    -- 2) keep routine labor allocation with autolabor/labormanager. The
+    -- targeted open-job match below is the narrow recovery path when an
+    -- actual job has no eligible worker; blanket LABOR_BASIC writes here
+    -- would fight the plugin and churn assignments every population pass.
 
     -- 3) match idle dwarves to open unassigned jobs by labor
     local matched = 0
@@ -2004,21 +1980,21 @@ function Population:check_idle()
         end)
     end
 
-    if labor_fixed > 0 or matched > 0 then
+    if matched > 0 then
         -- Re-scan buildings/designations immediately instead of waiting
         -- for the game's own scheduler: freshly enabled labors then turn
-        -- into idle dwarves actually claiming build/haul jobs NOW.
+        -- into idle dwarves actually claiming work NOW.
         pcall(function() dfhack.job.checkBuildingsNow() end)
         pcall(function() dfhack.job.checkDesignationsNow() end)
         dfhack.println(('[df-ai] idle check: %d dwarf(s) without a job — '
-            .. 'labors enabled for %d, work labors matched to open jobs: %d')
-            :format(count, labor_fixed, matched))
+            .. 'work labors matched to open jobs: %d')
+            :format(count, matched))
     end
 
     -- 4) many idlers and nothing open at all: nudge the order engine once
     --    per in-game day (the normal stocks cadence is 600 ticks; this
     --    only matters when the queue actually ran dry)
-    if count >= 4 and labor_fixed == 0 and matched == 0 then
+    if count >= 4 and matched == 0 then
         local day = nil
         pcall(function()
             day = df.global.cur_year * 1000000

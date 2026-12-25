@@ -314,7 +314,31 @@ check(plan3.priority_rules[1].working == true
     'restore_priority_state: latches re-applied and consumed')
 
 -- ============================================================
--- 4. Empty/nil tolerance
+-- 4. Save/load adapter (DFHack persistent world data boundary)
+-- ============================================================
+
+local old_df, old_dfhack = _G.df, _G.dfhack
+local stored_world_data = {}
+_G.df = { global = { cur_year = 125, plotinfo = { site_id = 42 } } }
+_G.dfhack = {
+    persistent = {
+        saveWorldData = function(key, value) stored_world_data[key] = value end,
+        getWorldData = function(key) return stored_world_data[key] end,
+    },
+}
+local to_save = build_plan()
+to_save.setup_done = true
+local save_ok = persist.save(to_save, population)
+check(save_ok == true and stored_world_data['df-ai-plan'] ~= nil,
+    'save adapter writes the plan through persistent world data')
+local loaded = {}
+check(persist.load(loaded, rooms_module, nil) == true
+    and loaded.setup_done == true and #loaded.rooms == #to_save.rooms,
+    'load adapter restores the saved plan and prevents blueprint re-planning')
+_G.df, _G.dfhack = old_df, old_dfhack
+
+-- ============================================================
+-- 5. Empty/nil tolerance
 -- ============================================================
 
 check(persist.deserialize({}, nil, rooms_module) == false,
