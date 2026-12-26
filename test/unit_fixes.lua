@@ -644,6 +644,23 @@ do
     -- number comparison now
     local ok_cmp = pcall(function() return plant_id >= 0 end)
     check(ok_cmp and ok_cmp, 'plant_id >= 0 no longer throws (was: compare number with string)')
+    local flags = {[5]=true,[7]=true,[0]=true,[1]=true,[2]=true,[3]=true}
+    local plot = {plant_id={[0]=-1,-1,-1,-1}}
+    local room = {type='farmplot', bld_id=5, min={x=1,y=2}, pos=function() return {} end}
+    local farm = Stocks.new({plan={rooms={room}}})
+    farm.plant_edible = function() return true end
+    local old_find, old_plot, old_cmd = df_mock.building, df_mock.building_farmplotst, dfhack_mock.run_command_silent
+    df_mock.building = {find=function() return plot end}
+    df_mock.building_farmplotst = {is_instance=function() return true end}
+    df_mock.global.world.items = {all=dfvec({})}
+    df_mock.global.world.raws.plants.all = dfvec({{id='PLUMP',flags=flags}})
+    dfhack_mock.run_command_silent = function() return 'autofarm: on\n' end
+    farm:farm_setup()
+    check(plot.plant_id[0] == -1, 'autofarm retains crop control')
+    dfhack_mock.run_command_silent = function() return 'autofarm: off\n' end
+    farm:farm_setup()
+    for season=0,3 do check(plot.plant_id[season]==0, 'crop zero in season '..season) end
+    df_mock.building, df_mock.building_farmplotst, dfhack_mock.run_command_silent = old_find, old_plot, old_cmd
 end
 
 -- ============================================================
@@ -1281,6 +1298,13 @@ do
         if m:find('unsuspended 1 stalled job', 1, true) then saw_unsuspend_log = true end
     end
     check(saw_unsuspend_log, 'unsuspend is visible in the log (1 job this pass)')
+    local old_manager, old_jobs = package.loaded['plugins.suspendmanager'], df_mock.job_type
+    package.loaded['plugins.suspendmanager'] = {isEnabled=function() return true end}
+    df_mock.job_type = {ConstructBuilding=7}
+    stalled.job_type, stalled.flags.bits.suspend = 7, true
+    pop2:update_jobs()
+    check(stalled.flags.bits.suspend, 'suspendmanager retains suspended construction')
+    package.loaded['plugins.suspendmanager'], df_mock.job_type = old_manager, old_jobs
 
     -- --------------------------------------------------------
     -- 9b. citizen diff -> plan:new_citizen / plan:del_citizen
@@ -1627,15 +1651,50 @@ do
                 and type(persist_mod.save) == 'function'
                 and type(persist_mod.load) == 'function' and not persist_mod.new,
                 'persist module is a utility table (save/load, no .new)')
-            local save_calls = 0
+            local saved, old_storage = nil, dfhack_mock.persistent
+            dfhack_mock.persistent = {
+                saveWorldData = function(key, data)
+                    assert(key == 'df-ai-plan')
+                    saved = data
+                end,
+                getWorldData = function() return saved end,
+            }
+            local rm = dfhack_mock.run_script_with_env(nil, 'df-ai/rooms', {module=true})
+            local pos = {x=1, y=2, z=3}
+            local hall = rm.room.new('dininghall', pos, pos, {has_users=3})
+            hall.zone_id, hall.users = 77, {[421]=true}
+            local chair = rm.furniture.new('chair', pos, {has_users=2})
+            chair.users[421] = true
+            hall.layout = {chair}
+            local entry = rm.room.new('corridor', pos, pos)
+            hall.accesspath = {entry}
             local ai_obj = setmetatable({
-                persist = { save = function() save_calls = save_calls + 1 end },
-                plan = { setup_done = true },
-                population = {},
+                persist = persist_mod,
+                plan = {setup_done=true, rooms={entry, hall}, corridors={entry},
+                        fort_entrance=entry, tasks_generic={{type='dig_room', room=entry}}},
+                population = {military_min=30, military_max=70},
             }, { __index = AI })
             ai_obj:persist_checkpoint()
-            check(save_calls == 1,
-                'persist_checkpoint drives persist:save (persistence works again)')
+            check(saved and saved.military_min == 30,
+                'real AI checkpoint writes the plan and population, not the module table')
+            local restored = {}
+            if saved then
+                check(persist_mod.load(restored, rm) and restored.setup_done,
+                    'restore using production constructors')
+                local h, c = restored.rooms[2], restored.corridors[1]
+                check(c == restored.rooms[1] and c == restored.fort_entrance
+                    and c == h.accesspath[1] and c == restored.tasks_generic[1].room,
+                    'corridors stay aliases of rooms, not duplicate objects')
+                check(h.zone_id == 77 and h.has_users == 3 and h.users and h.users[421]
+                    and h.layout[1].users[421] and h.layout[1].has_users == 2,
+                    'zone, room and furniture assignments survive reload')
+                ai_obj.plan.degraded = true
+                ai_obj.plan.rooms = {}
+                local before = saved
+                ai_obj:persist_checkpoint()
+                check(before == saved, 'degraded setup cannot overwrite a usable plan')
+            end
+            dfhack_mock.persistent = old_storage
             -- without the module: no crash (the r3.10-r3.11 code crashed
             -- here through __index with "attempt to index a function value")
             local ai_bare = setmetatable({ persist = nil, plan = nil },

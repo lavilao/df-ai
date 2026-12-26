@@ -228,10 +228,10 @@ function room.new(room_type, min, max, kwargs)
         noblesuite = kwargs.noblesuite or -1,
         queue = kwargs.queue or 0,
         workshop = kwargs.workshop or nil,
-        stock_disable = {},
-        stock_specific1 = false,
-        stock_specific2 = false,
-        has_users = 0,
+        stock_disable = kwargs.stock_disable or {},
+        stock_specific1 = kwargs.stock_specific1 or false,
+        stock_specific2 = kwargs.stock_specific2 or false,
+        has_users = kwargs.has_users or 0,
         furnished = false,
         queue_dig = kwargs.queue_dig or false,
         temporary = kwargs.temporary or false,
@@ -446,6 +446,17 @@ end
 function room:dig()
     local designated = 0
     local cleared = 0
+    -- DF clears stair designations under the embark wagon.
+    if dfhack.buildings and dfhack.buildings.findAtTile and df.building_wagonst then
+        for _, f in ipairs(self.layout) do
+            if f.pos and not f.ignore and f.dig == df.tile_dig_designation.DownStair then
+                local b = dfhack.buildings.findAtTile(f.pos)
+                if b and df.building_wagonst:is_instance(b) and #b.jobs == 0 then
+                    dfhack.buildings.deconstruct(b)
+                end
+            end
+        end
+    end
     local jobs_at = dig_job_positions()
     for z = self.min.z, self.max.z do
         for x = self.min.x, self.max.x do
@@ -558,7 +569,19 @@ end
 -- map; the r3.6-r3.11 version used the broad basic-Wall set, which froze
 -- any surface room containing a tree.
 -- ============================================================
+function room:missing_down_stair()
+    for _, f in ipairs(self.layout) do
+        local p = f.pos
+        if p and not f.ignore and f.dig == df.tile_dig_designation.DownStair
+            and tile_shape(p.x, p.y, p.z) == TTS.FLOOR then
+            return true
+        end
+    end
+    return false
+end
+
 function room:is_dug()
+    if self:missing_down_stair() then return false, 'down stair still floor' end
     local reason = nil
     local holes = {}
     -- C++ room::is_dug first loop: every non-ignored furniture tile must
@@ -799,8 +822,8 @@ function furniture.new(layout_type, pos, kwargs)
         bld_id = kwargs.bld_id or -1,
         pos = pos,
         target = kwargs.target or nil,
-        users = {},
-        has_users = 0,
+        users = kwargs.users or {},
+        has_users = kwargs.has_users or 0,
         ignore = kwargs.ignore or false,
         makeroom = kwargs.makeroom or false,
         internal = kwargs.internal or false,

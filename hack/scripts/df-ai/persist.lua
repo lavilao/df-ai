@@ -19,7 +19,26 @@
 local M = {}
 
 local PERSIST_KEY = 'df-ai-plan'
-local FORMAT = 2
+local FORMAT = 3
+
+-- Unit IDs are sparse (and -1 is a valid coffin reservation). JSON
+-- objects stringify numeric keys; store dense ID lists instead.
+local function user_ids(users)
+    local ids = {}
+    for id, present in pairs(users or {}) do
+        if present then ids[#ids+1] = id end
+    end
+    return ids
+end
+
+local function user_set(ids, legacy)
+    local users = {}
+    for _, id in ipairs(ids or {}) do users[id] = true end
+    for key, present in pairs(legacy or {}) do
+        if present and tonumber(key) then users[tonumber(key)] = true end
+    end
+    return users
+end
 
 local function log_err(msg)
     if dfhack and dfhack.printerr then
@@ -91,7 +110,7 @@ function M.serialize(plan, population)
             dg = f.dig,
             bld = f.bld_id,
             p = f.pos and { x = f.pos.x, y = f.pos.y, z = f.pos.z } or nil,
-            us = f.users or {},
+            uids = user_ids(f.users),
             hu = f.has_users or 0,
             ig = f.ignore or false,
             mk = f.makeroom or false,
@@ -133,6 +152,7 @@ function M.serialize(plan, population)
             mn = serial_coord(r.min), mx = serial_coord(r.max),
             ap = ap, ly = ly,
             own = r.owner, bld = r.bld_id, sq = r.squad_id, lv = r.level,
+            zone = r.zone_id, uids = user_ids(r.users),
             ns = r.noblesuite, q = r.queue,
             wk = r.workshop and room_index[r.workshop] or nil,
             sd = r.stock_disable or {}, s1 = r.stock_specific1 or false,
@@ -150,7 +170,12 @@ function M.serialize(plan, population)
     out.rooms = {}
     for _, r in ipairs(rooms) do table.insert(out.rooms, serial_room_full(r)) end
     out.corridors = {}
-    for _, r in ipairs(corridors) do table.insert(out.corridors, serial_room_full(r)) end
+    -- The live builder includes corridors in rooms. Store aliases, not
+    -- independent copies. Standalone corridors still get their own record.
+    for _, r in ipairs(corridors) do
+        local ri = room_index[r]
+        table.insert(out.corridors, ri <= #rooms and ri or serial_room_full(r))
+    end
     out.fe_room_extra = nil
     if fe_extra then
         out.fe_room_extra = serial_room_full(fe)
@@ -213,7 +238,8 @@ end
 -- Returns true when the plan was restored, false when the data does not
 -- match this site (or is corrupt) and setup should proceed from scratch.
 function M.deserialize(plan, data, rooms_module, population)
-    if not data or type(data) ~= 'table' or not data.rooms
+    if type(data) ~= 'table' or type(data.rooms) ~= 'table' or #data.rooms == 0
+        or type(data.corridors) ~= 'table' or (data.v and data.v ~= 2 and data.v ~= FORMAT)
         or not rooms_module or not rooms_module.room then
         return false
     end
@@ -251,6 +277,8 @@ function M.deserialize(plan, data, rooms_module, population)
                     queue_dig = s.qd,
                 })
             rm.status = s.st
+            rm.zone_id = s.zone
+            if s.uids and #s.uids > 0 then rm.users = user_set(s.uids) end
             rm.furnished = s.fu
             rm.channeled = s.ch
             rm.required_value = s.rv or 0
@@ -262,7 +290,7 @@ function M.deserialize(plan, data, rooms_module, population)
                         or { x = s.mn.x, y = s.mn.y, z = s.mn.z },
                     {
                         construction = fs.co, dig = fs.dg, bld_id = fs.bld,
-                        users = fs.us or {}, has_users = fs.hu or 0,
+                        users = user_set(fs.uids, fs.us), has_users = fs.hu or 0,
                         ignore = fs.ig, makeroom = fs.mk, internal = fs.it,
                         comment = fs.cm,
                     })
@@ -276,7 +304,14 @@ function M.deserialize(plan, data, rooms_module, population)
         end
 
         for _, s in ipairs(data.rooms or {}) do rebuild(s) end
-        for _, s in ipairs(data.corridors or {}) do rebuild(s) end
+        local corridors = {}
+        for i, s in ipairs(data.corridors) do
+            if type(s) == 'number' then
+                corridors[i] = assert(by_idx[s], 'invalid corridor reference')
+            else
+                corridors[i] = rebuild(s)
+            end
+        end
         if data.fe_room_extra then rebuild(data.fe_room_extra) end
 
         -- pass 2: cross-references
@@ -307,10 +342,7 @@ function M.deserialize(plan, data, rooms_module, population)
         local nrooms = #data.rooms
         plan.rooms = {}
         for i = 1, nrooms do table.insert(plan.rooms, by_idx[i]) end
-        plan.corridors = {}
-        for i = nrooms + 1, nrooms + #data.corridors do
-            table.insert(plan.corridors, by_idx[i])
-        end
+        plan.corridors = corridors
         plan.room_category = {}
         for _, r in ipairs(plan.rooms) do
             local cat = plan.room_category[r.type] or {}
@@ -391,8 +423,10 @@ end
 
 --- Serialize + write into the world save. Never throws.
 function M.save(plan, population, log_fn)
+    if not plan or not plan.setup_done or plan.degraded or not plan.rooms or #plan.rooms == 0 then
+        return false
+    end
     local ok, err = pcall(function()
-        if not plan or not plan.setup_done then return end
         local data = M.serialize(plan, population)
         -- site discriminator for safe restore after re-embarks
         local ok_s, sid = pcall(function() return df.global.plotinfo.site_id end)
@@ -418,7 +452,7 @@ function M.load(plan, rooms_module, population, log_fn)
     local ok, data = pcall(function()
         return dfhack.persistent.getWorldData(PERSIST_KEY)
     end)
-    if not ok or not data or not data.rooms then
+    if not ok or type(data) ~= 'table' or not data.rooms then
         return false
     end
     local restored = M.deserialize(plan, data, rooms_module, population)

@@ -141,8 +141,8 @@ end
 -- Weapon subtypes (df-ai names -> raw ids)
 compat.weapon = {
     PICK          = { raw_id = 'ITEM_WEAPON_PICK' },
-    BATTLE_AXE    = { raw_id = 'ITEM_WEAPON_BATTLE_AXE' },
-    SHORT_SWORD   = { raw_id = 'ITEM_WEAPON_SHORT_SWORD' },
+    BATTLE_AXE    = { raw_id = 'ITEM_WEAPON_AXE_BATTLE' },
+    SHORT_SWORD   = { raw_id = 'ITEM_WEAPON_SWORD_SHORT' },
     CROSSBOW      = { raw_id = 'ITEM_WEAPON_CROSSBOW' },
     -- r3.13: the raw is SHORT_SWORD training; the old id resolved to nil,
     -- which queued a MakeWeapon order with subtype -1 and crashed DF in
@@ -164,7 +164,6 @@ compat.tool = {
     WHEELBARROW = 'ITEM_TOOL_WHEELBARROW',
     NEST_BOX    = 'ITEM_TOOL_NEST_BOX',
     HIVE        = 'ITEM_TOOL_HIVE',
-    SCREW       = 'ITEM_TOOL_SCREW',
     JUG         = 'ITEM_TOOL_JUG',
     PICK        = 'ITEM_TOOL_PICK',
     AXE         = 'ITEM_TOOL_AXE',
@@ -248,7 +247,7 @@ compat.furniture = {
     WHEELBARROW    = { item_type = IT.TOOL,          job = JT.MakeTool, subtype = 'WHEELBARROW' },
     NEST_BOX       = { item_type = IT.TOOL,          job = JT.MakeTool, subtype = 'NEST_BOX' },
     HIVE           = { item_type = IT.TOOL,          job = JT.MakeTool, subtype = 'HIVE' },
-    SCREW          = { item_type = IT.TOOL,          job = JT.MakeTool, subtype = 'SCREW' },
+    SCREW          = { item_type = IT.TRAPCOMP, job = JT.MakeTrapComponent, subtype = 'ITEM_TRAPCOMP_ENORMOUSCORKSCREW' },
     JUG            = { item_type = IT.TOOL,          job = JT.MakeTool, subtype = 'JUG' },
 }
 
@@ -258,7 +257,9 @@ function compat.furniture_order(name)
     local def = compat.furniture[name]
     if not def then return nil end
     local subtype = def.subtype
-    if type(subtype) == 'string' then
+    if def.item_type == IT.TRAPCOMP and IT.TRAPCOMP then
+        subtype = compat.subtype_by_id(IT.TRAPCOMP, subtype)
+    elseif type(subtype) == 'string' then
         subtype = compat.tool_subtype(subtype)
     end
     return def.job, def.item_type, subtype
@@ -321,7 +322,8 @@ function compat.reaction_exists(name)
     for _, list in ipairs(lists) do
         for _, r in ipairs(list) do
             local id = nil
-            pcall(function() id = r.id end)
+            pcall(function() id = r.code end)
+            if not id then pcall(function() id = r.id end) end
             if id == name then return true end
         end
     end
@@ -341,7 +343,7 @@ end
 -- FOOD, CLOTH, ...) accept -1 as "no particular subtype".
 local EQUIP_TYPES = {}
 for _, name in ipairs{ 'WEAPON', 'AMMO', 'TOOL', 'ARMOR', 'HELM', 'GLOVES',
-    'SHOES', 'PANTS', 'SHIELD', 'ARMORSTAND', 'WEAPONRACK' } do
+    'SHOES', 'PANTS', 'SHIELD', 'TRAPCOMP' } do
     local v = df.item_type[name]
     if v ~= nil then EQUIP_TYPES[v] = name end
 end

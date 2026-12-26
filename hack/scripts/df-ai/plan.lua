@@ -96,6 +96,7 @@ function Plan.new(ai)
 end
 
 function Plan:startup()
+    if self.setup_done and not self.degraded then return end
     self:load_rooms_module()
     -- r3.10 (C++ plan_persist.cpp parity): a plan restored from the world
     -- save replaces the whole blueprint setup. Without this, every
@@ -113,6 +114,14 @@ function Plan:startup()
                 if self.plan_config and self.plan_config.priorities then
                     self.priority_rules = priorities_module.prepare(self.plan_config.priorities)
                     persist_module.restore_priority_state(self)
+                end
+            end
+            -- Repair saves that counted an intact floor as an excavated stair.
+            for _, r in ipairs(self.rooms) do
+                if (r.status == 'finished' or r.status == 'dug') and r:missing_down_stair() then
+                    r.status = 'dig'
+                    self:add_task(TASK_TYPE.dig_room, r)
+                    r:dig()
                 end
             end
             self:_log('setup complete (restored): ' .. #self.rooms
@@ -430,6 +439,7 @@ function Plan:plan_setup()
         entrance = entrance,
         log = function(msg) self:_log(msg) end,
         wagon_tiles = wagon_tiles,
+        max_tries = tonumber(self.ai and self.ai.config and self.ai.config.placement_max_tries),
     })
     if not ok or not builder then
         dfhack.printerr('[df-ai] blueprint builder failed to start: ' .. tostring(builder))
@@ -477,6 +487,7 @@ function Plan:_finish_setup()
     self.past_initial_phase = false
     self.should_search_for_metal = false
     self.setup_done = true
+    if self.ai and self.ai.persist_checkpoint then self.ai:persist_checkpoint() end
 
     -- layout summary (one line per room type)
     local by_type = {}

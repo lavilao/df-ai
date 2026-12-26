@@ -253,6 +253,10 @@ do
     f:dig()
     check(get_block(70, 70, 10).designation[6][6].dig == DIG.DownStair,
         'dig: furniture dig applied on wall')
+    set_tile(70, 70, 10, S.FLOOR, MAT.STONE)
+    check(not f:is_dug(), 'intact floor still needs a down stair')
+    set_tile(70, 70, 10, S.STAIR_DOWN, MAT.STONE)
+    check(f:is_dug(), 'completed down stair permits construction')
 end
 
 -- ============================================================

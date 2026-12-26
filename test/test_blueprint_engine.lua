@@ -367,21 +367,16 @@ do
                 if type(ap) ~= 'table' or ap.min == nil then bad_ap = bad_ap + 1 end
             end
         end
-        for _, r in ipairs(rooms) do
-            local on_path = {}
-            local function walk(room)
-                if on_path[room] then
-                    cycle = cycle + 1
-                    return
-                end
-                on_path[room] = true
-                for _, ap in ipairs(room.accesspath or {}) do
-                    walk(ap)
-                end
-                on_path[room] = nil
-            end
-            pcall(walk, r)
+        -- Shared ancestors need checking only once, not once per path.
+        local on_path, done = {}, {}
+        local function walk(room)
+            if done[room] then return end
+            if on_path[room] then cycle = cycle + 1; return end
+            on_path[room] = true
+            for _, ap in ipairs(room.accesspath or {}) do walk(ap) end
+            on_path[room], done[room] = nil, true
         end
+        for _, r in ipairs(rooms) do walk(r) end
         check('accesspath holds room references', bad_ap == 0, bad_ap)
         check('no accesspath cycles', cycle == 0, cycle)
 

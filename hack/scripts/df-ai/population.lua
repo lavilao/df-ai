@@ -1846,6 +1846,8 @@ function Population:update_jobs()
     local world = df.global.world
     if not world or not world.jobs then return end
     local unsuspended = 0
+    local ok_plugin, manager = pcall(require, 'plugins.suspendmanager')
+    local managed = ok_plugin and manager.isEnabled and manager.isEnabled()
     -- world.jobs.list is a job_list_link linked list (userdata), NOT a
     -- Lua array: ipairs() yields zero items there. compat.each_job walks
     -- the real chain and the plain-table test mocks alike.
@@ -1861,6 +1863,7 @@ function Population:update_jobs()
             if not flags then return false end
             local bits = compat.bitfield(flags, 'suspend') or flags
             if bits.suspend and not bits['repeat'] then
+                if managed and job.job_type == df.job_type.ConstructBuilding then return false end
                 bits.suspend = false
                 return true
             end

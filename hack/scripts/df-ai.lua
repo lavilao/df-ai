@@ -388,7 +388,7 @@ end
 -- fortress from scratch).
 function AI:persist_checkpoint()
     if self.persist and self.plan and self.plan.setup_done then
-        self.persist:save(self.plan, self.population, function(msg)
+        return self.persist.save(self.plan, self.population, function(msg)
             debug_log(msg)
         end)
     end
@@ -640,18 +640,10 @@ function AI:register_repeating_tasks()
     -- exactly what the dig-cancel/unpause loop needs.
     self:arm_announce_watch()
     -- Daily heartbeat: one status line per game day (1200 ticks) so the
-    -- console always shows what the automation is doing. Also the
-    -- autosave persistence check (C++ persisted while
-    -- ui->main.autosave_request was set — the flag clears once the game
-    -- has written the save).
+    -- console always shows what the automation is doing. Keep a snapshot
+    -- ready before DF starts writing: unload events arrive too late.
     repeatutil.scheduleEvery(GLOBAL_KEY .. '-heartbeat', 1200, 'ticks', function()
-        safe(function()
-            local ok_a, areq = pcall(function()
-                return df.global.plotinfo.main.autosave_request end)
-            if ok_a and areq then
-                safe(function() self:persist_checkpoint() end, 'autosave persist')
-            end
-        end, 'autosave check')
+        safe(function() self:persist_checkpoint() end, 'daily checkpoint')
         safe(function() self:heartbeat() end, 'heartbeat')
     end)
     -- unpause watchdog (frames, not ticks: ticks freeze while paused)
@@ -1284,9 +1276,6 @@ dfhack.onStateChange[GLOBAL_KEY] = function(sc)
         end
     elseif sc == SC_MAP_UNLOADED then
         if the_ai then
-            -- r3.10 (C++ ai.cpp SC_BEGIN_UNLOAD): persist the plan BEFORE
-            -- the teardown, so save+reload restores instead of re-planning
-            safe(function() the_ai:persist_checkpoint() end, 'map-unload persist')
             safe(function() the_ai:shutdown() end, 'shutdown')
         end
     elseif sc == SC_VIEWSCREEN_CHANGED then
@@ -1327,7 +1316,6 @@ dfhack.onStateChange[GLOBAL_KEY] = function(sc)
         -- C++ parity: "world unloaded, disabling self" (ai.cpp). All
         -- module state is dead the moment the save goes away.
         if the_ai then
-            safe(function() the_ai:persist_checkpoint() end, 'world-unload persist')
             safe(function() the_ai:on_state_change(sc) end, 'world unload')
         end
     end
@@ -1363,6 +1351,9 @@ if dfhack_flags and dfhack_flags.enable then
     else
         ai_enabled = false
         if the_ai then
+            if dfhack.isMapLoaded() then
+                safe(function() the_ai:persist_checkpoint() end, 'disable checkpoint')
+            end
             safe(function() the_ai:shutdown() end, 'shutdown')
         end
         the_ai = nil

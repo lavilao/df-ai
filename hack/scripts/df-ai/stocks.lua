@@ -45,7 +45,7 @@ local WATCH_KEYS = {
 local WEAPON_CLASS = {
     CROSSBOW = 'weapon_ranged', BOW = 'weapon_ranged', BLOWGUN = 'weapon_ranged',
     AXE_TRAINING = 'weapon_training', SWORD_TRAINING = 'weapon_training',
-    PICK = 'pick', BATTLE_AXE = 'axe',
+    PICK = 'pick', BATTLE_AXE = 'axe', AXE_BATTLE = 'axe', SWORD_SHORT_TRAINING = 'weapon_training',
 }
 
 -- ============================================================
@@ -126,7 +126,7 @@ local FURNITURE_ITEM_CATEGORY = {
 
 local TOOL_CLASS = {
     STEPLADDER = 'stepladder', WHEELBARROW = 'wheelbarrow', NEST_BOX = 'nest_box',
-    HIVE = 'hive', SCREW = 'screw', JUG = 'jug', PICK = 'pick', AXE = 'axe',
+    HIVE = 'hive', JUG = 'jug', PICK = 'pick', AXE = 'axe',
 }
 
 -- clothing material tokens (matinfo token substrings): an armor-type
@@ -156,6 +156,7 @@ end
 local function classify_item(item)
     local t = item:getType()
 
+    if t == IT.TRAPCOMP and subtype_id(item) == 'ITEM_TRAPCOMP_ENORMOUSCORKSCREW' then return 'screw' end
     -- Weapons: classify by raw id
     if t == IT.WEAPON then
         local sid = subtype_id(item) or ''
@@ -723,8 +724,11 @@ function Stocks:act(item_key, amount)
         -- masons can produce them (ConstructBlocks + item_type BLOCKS;
         -- live enum: ConstructBlockS = 80, the singular form is nil).
         self:queue_order(df.job_type.ConstructBlocks, IT.BLOCKS, -1, amount)
+    elseif item_key == 'screw' then
+        local job, kind, sub = compat.furniture_order('SCREW')
+        if job and sub and sub >= 0 then self:queue_order(job, kind, sub, amount) end
     elseif item_key == 'stepladder' or item_key == 'wheelbarrow' or item_key == 'nest_box'
-        or item_key == 'hive' or item_key == 'screw' or item_key == 'jug' then
+        or item_key == 'hive' or item_key == 'jug' then
         -- Tool-based furniture
         local sub = compat.tool_subtype(item_key:upper())
         self:queue_order(df.job_type.MakeTool, IT.TOOL, sub, amount)
@@ -959,10 +963,11 @@ function Stocks:farm_setup()
     end
     if #plots == 0 then return end
 
-    -- plant id -> index map + current usage census (season, plant) like
-    -- the C++ farmplots map
-    local byid = {}
-    for i, p in ipairs(plants) do byid[p.id] = i - 1 end
+    -- autofarm owns seasonal assignments while enabled.
+    if dfhack.run_command_silent then
+        local ok, status = pcall(dfhack.run_command_silent, 'enable')
+        if ok and status and ('\n' .. status):match('\n%s*autofarm:%s+on%f[%W]') then return end
+    end
 
     local usage = {} -- [season .. ':' .. plantidx] = count
     for _, e in ipairs(plots) do
@@ -988,7 +993,7 @@ function Stocks:farm_setup()
     end
 
     for _, e in ipairs(plots) do
-        self:farmplot(e, plants, usage, seed_count, plant_count, byid)
+        self:farmplot(e, plants, usage, seed_count, plant_count)
     end
 end
 
@@ -1014,7 +1019,7 @@ function Stocks:plant_census()
                         if idx == nil then
                             idx = {}
                             local all = world.raws.plants.all
-                            for i, p in ipairs(all) do idx[p.id] = i - 1 end
+                            for i, p in ipairs(all) do idx[p.id] = i end
                             self._plant_by_id = idx
                         end
                         pi = idx[mat.plant.id] or -1
@@ -1035,7 +1040,7 @@ function Stocks:plant_census()
 end
 
 -- the per-plot crop assignment (C++ Stocks::farmplot)
-function Stocks:farmplot(e, plants, usage, seed_count, plant_count, byid)
+function Stocks:farmplot(e, plants, usage, seed_count, plant_count)
     local r, bld = e.room, e.bld
     local pos = r:pos()
 
@@ -1052,7 +1057,7 @@ function Stocks:farmplot(e, plants, usage, seed_count, plant_count, byid)
             if biome_flag and not p.flags[biome_flag] then return false end
             return true
         end)
-        if ok and fits then table.insert(may, i - 1) end
+        if ok and fits then table.insert(may, i) end
     end
     -- biome flag unavailable (API drift): fall back to every seed plant
     if #may == 0 and not biome_flag then
@@ -1061,7 +1066,7 @@ function Stocks:farmplot(e, plants, usage, seed_count, plant_count, byid)
                 if p.flags[df.plant_raw_flags.TREE] then return false end
                 return p.flags[df.plant_raw_flags.SEED] == true
             end)
-            if ok and fits then table.insert(may, i - 1) end
+            if ok and fits then table.insert(may, i) end
         end
     end
 
@@ -1080,7 +1085,7 @@ function Stocks:farmplot(e, plants, usage, seed_count, plant_count, byid)
         local season_ok = {} -- [plantidx] = fits this season
         for _, pi in ipairs(may) do
             local ok, fits = pcall(function()
-                return pflag(plants[pi + 1], sflag)
+                return pflag(plants[pi], sflag)
             end)
             season_ok[pi] = ok and fits or false
         end
@@ -1088,7 +1093,7 @@ function Stocks:farmplot(e, plants, usage, seed_count, plant_count, byid)
         if farm_type == 'food' then
             for _, pi in ipairs(may) do
                 if season_ok[pi] then
-                    local p = plants[pi + 1]
+                    local p = plants[pi]
                     local drink = pflag(p, df.plant_raw_flags.DRINK)
                     local mill = pflag(p, df.plant_raw_flags.MILL)
                     -- 53.16: EDIBLE_RAW/EDIBLE_COOKED were removed from
@@ -1108,7 +1113,7 @@ function Stocks:farmplot(e, plants, usage, seed_count, plant_count, byid)
         elseif farm_type == 'cloth' then
             if e.isfirst then
                 for _, pi in ipairs(may) do
-                    if season_ok[pi] and self:plant_is_thread(plants[pi + 1]) then
+                    if season_ok[pi] and self:plant_is_thread(plants[pi]) then
                         table.insert(pids, pi)
                     end
                 end
@@ -1116,8 +1121,8 @@ function Stocks:farmplot(e, plants, usage, seed_count, plant_count, byid)
             if #pids == 0 then
                 for _, pi in ipairs(may) do
                     if season_ok[pi]
-                        and (self:plant_is_thread(plants[pi + 1])
-                            or self:plant_is_dye(plants[pi + 1])) then
+                        and (self:plant_is_thread(plants[pi])
+                            or self:plant_is_dye(plants[pi])) then
                         table.insert(pids, pi)
                     end
                 end
@@ -1150,7 +1155,7 @@ function Stocks:farmplot(e, plants, usage, seed_count, plant_count, byid)
                 if not self._farm_log[lk] then
                     self._farm_log[lk] = true
                     local okn, name = pcall(function()
-                        return plants[pid + 1].id or tostring(pid)
+                        return plants[pid].id or tostring(pid)
                     end)
                     dfhack.println('[df-ai:stocks] farm ' ..
                         (r.farm_type or 'food') .. ' season ' .. s ..
