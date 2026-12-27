@@ -227,7 +227,7 @@ function Plan:update()
     -- never advanced a single task: rooms were placed, then nothing.
     -- No dig designations, no constructions, no furnishing —
     -- "the dwarves don't seem to do anything".
-    self:process_tasks_generic(2)
+    self:process_tasks_generic(math.min(8, 2 + math.floor(#self.tasks_generic / 24)))
     self:process_tasks_furniture(1)
 
     -- r3.13: C++ Plan::start_ore_search consumer (rule 18 only set the
@@ -835,25 +835,15 @@ function Plan:_wantdig_max()
     return n
 end
 
--- construct tasks retry until the building is placed; cap the retries
--- so a room that can never be built (no materials on the map, blocked
--- tile, missing raws) does not spin the queue forever
+-- Missing supplies are temporary. Keep the task and let other rooms advance.
 local function construct_attempt(self, t, method)
-    local del = method(self, t.room)
-    if del then
-        if t.room then t.room._construct_fails = nil end
-        return true, ''
-    end
-    if t.room then
-        t.room._construct_fails = (t.room._construct_fails or 0) + 1
-        if t.room._construct_fails > 10 then
-            t.room._construct_fails = nil
-            t.room.status = 'finished'
-            task_log_once(self, t, 'gave up constructing after 10 failed attempts')
-            return true, ''
-        end
-    end
-    return false, 'construction not ready'
+    if not t.room then return true, '' end
+    local now = self:_tick_now()
+    if t.retry_at and now < t.retry_at then return false, t.last_status end
+    local placed, reason = method(self, t.room)
+    if placed then return true, '' end
+    t.retry_at = now + 1200
+    return false, reason or 'construction not ready'
 end
 
 -- Execute ONE generic task. Returns (del, reason); del=true removes the
@@ -1257,7 +1247,22 @@ function Plan:checkrooms()
     end
 end
 
+local primary_task = {
+    workshop = TASK_TYPE.construct_workshop, furnace = TASK_TYPE.construct_furnace,
+    farmplot = TASK_TYPE.construct_farmplot, stockpile = TASK_TYPE.construct_stockpile,
+    tradedepot = TASK_TYPE.construct_tradedepot, windmill = TASK_TYPE.construct_windmill,
+}
+
 function Plan:checkroom(r)
+    -- Recover cancelled placements and older saves with false completion flags.
+    local task = primary_task[r.type]
+    if task and (r.status == 'dug' or r.status == 'finished') then
+        if not r:constructions_done() then
+            r.status = 'dug'
+            if not r.bld_id or r.bld_id < 0 then self:add_task(task, r) end
+            return
+        end
+    end
     -- Redig any cancelled designations
     if r.status == 'dig' or r.status == 'designated' then
         r:dig()
@@ -1628,22 +1633,11 @@ end
 -- is this item usable as a building material right now? (mirrors the
 -- C++ Stocks::is_item_free: not in a job, not forbidden, on the map)
 local function item_free_for_build(item)
-    local ok, res = pcall(function()
-        if not dfhack.items.isOnMap(item) then return false end
-        if dfhack.items.getGeneralRef(item, df.general_ref_type.BUILDING_HOLDER) then
-            return false
-        end
-        -- items hauled by an active job are reserved
-        for _, ref in ipairs(item.general_refs) do
-            local rt = ref:getType()
-            if rt == df.general_ref_type.IS_ARTIFACT then -- ignore
-            elseif rt == df.general_ref_type.UNIT_HOLDER then return false end
-        end
-        local job = dfhack.items.getJob(item, 0, false)
-        if job then return false end
-        return true
-    end)
-    return ok and res or false
+    -- DFHack 53.16 exposes location and reservation through item flags.
+    local f = item.flags
+    return f.on_ground and not (f.in_job or f.forbid or f.dump or f.removed
+        or f.garbage_collect or f.in_building or f.in_inventory or f.owned
+        or f.artifact or f.trader or f.on_fire)
 end
 
 -- one fire-safe check per item (vmethod: 1 = fire, 2 = magma)
@@ -2282,13 +2276,24 @@ function Plan:try_furnish(r, f)
         return false
     end
 
+    -- Reserve a real door or bed instead of repeatedly creating jobs
+    -- that DF cancels while the workshop is still producing furniture.
+    local items
+    if f.type == 'bed' or f.type == 'door' then
+        items = find_build_materials(f.type:upper(), 1)
+        if #items == 0 then
+            f._wait_reason = 'waiting for ' .. f.type
+            return false
+        end
+    end
     local spec_table = {
         type = spec[1],
         subtype = spec[2] or -1,
         custom = -1,
         pos = { x = pos.x, y = pos.y, z = pos.z },
     }
-    if filters then spec_table.filters = { filters } end
+    if items then spec_table.items = items
+    elseif filters then spec_table.filters = { filters } end
 
     local ok, bld = pcall(dfhack.buildings.constructBuilding, spec_table)
     if ok and bld then
@@ -2978,7 +2983,14 @@ function Plan:getdiningroom(unit_id)
         { 'food', true }, { 'cloth', true },
     }
     for _, spec in ipairs(farm_specs) do
-        for _, r in ipairs(self.room_category['farmplot'] or {}) do
+        local plots = self.room_category['farmplot'] or {}
+        local assigned = false
+        for _, r in ipairs(plots) do
+            if r.users and r.users[unit_id] and (r.farm_type or 'food') == spec[1]
+                and r.outdoor == spec[2] then assigned = true break end
+        end
+        for _, r in ipairs(plots) do
+            if assigned then break end
             if (r.farm_type or 'food') == spec[1]
                 and r.outdoor == spec[2]
                 and (not r.users or count_users(r) < (r.has_users or 1)) then

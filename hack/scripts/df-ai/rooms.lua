@@ -674,7 +674,33 @@ function room:clear_dig_designations()
     return cleared
 end
 
+local primary_building = {
+    workshop = 'Workshop', furnace = 'Furnace', farmplot = 'FarmPlot',
+    stockpile = 'Stockpile', tradedepot = 'TradeDepot', windmill = 'Windmill',
+}
+
 function room:constructions_done()
+    local expected = primary_building[self.type]
+    if expected then
+        local function matches(b)
+            return b and b:getType() == df.building_type[expected]
+                and (self.type ~= 'workshop' or not self.workshop_type
+                    or b:getSubtype() == self.workshop_type)
+        end
+        local b = self.bld_id >= 0 and df.building.find(self.bld_id)
+        if not matches(b) then
+            self.bld_id = -1
+            for _, candidate in ipairs(df.global.world.buildings.all) do
+                if candidate.z == self.min.z and candidate.x1 == self.min.x
+                    and candidate.y1 == self.min.y and matches(candidate) then
+                    b = candidate
+                    self.bld_id = b.id
+                    break
+                end
+            end
+        end
+        return self.bld_id >= 0 and b:getBuildStage() >= b:getMaxBuildStage()
+    end
     if self.type == 'corridor' then
         return true
     end

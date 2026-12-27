@@ -348,6 +348,22 @@ do
     check(corr:constructions_done() == true,
         'constructions_done: corridor is always done')
 
+    local shop = room.new('workshop', {x=5,y=5,z=10}, {x=7,y=7,z=10})
+    local old_types, old_find = df.building_type, df.building.find
+    df.building_type = {Workshop=10}
+    local stage = 0
+    local b = {id=22, x1=5, y1=5, z=10, getType=function() return 10 end,
+        getBuildStage=function() return stage end, getMaxBuildStage=function() return 1 end}
+    df.building.find = function() return nil end
+    check(not shop:constructions_done(), 'empty workshop footprint is not a workshop')
+    buildings[1] = b
+    check(not shop:constructions_done(), 'pending workshop job is not complete')
+    stage = 1
+    check(shop:constructions_done(), 'built workshop is complete')
+    buildings[1] = nil
+    check(not shop:constructions_done() and shop.bld_id == -1, 'cancelled building can be retried')
+    df.building_type, df.building.find = old_types, old_find
+
     -- Live bld_id -> true.
     local r = room.new('bedroom', { x = 120, y = 120, z = 10 },
         { x = 121, y = 121, z = 10 }, { bld_id = 7 })
