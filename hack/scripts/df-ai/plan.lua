@@ -2853,6 +2853,12 @@ function Plan:dig_cistern(r)
         if f.pos.x==r.min.x-1 and f.dig==df.tile_dig_designation.UpStair then stair=f.pos.y end
     end
     if not stair then return false,'missing west access stair' end
+    -- A breach in the permanent floor drains into the level below. Do not
+    -- remove the intermediate floors until the entire bottom is intact.
+    for x=r.min.x,r.max.x do for y=r.min.y,r.max.y do
+        local depth,t = water_tile{x=x,y=y,z=r.min.z}
+        if depth~=0 or t~=shape.FLOOR then return false,'unsafe basin floor' end
+    end end
     for z=r.min.z+1,r.max.z do
         for x=r.max.x,r.min.x,-1 do
             local next_tile,dist = nil,-1
@@ -2901,7 +2907,9 @@ function Plan:gate_action(input,output,reserve,basin,safe)
         return nil,'filling reserve'
     end
     if not output.closed then
-        if reserve<=1 then return 'output','closing output' end
+        -- Flow can stop when the connected levels equalize, well before
+        -- the reserve empties. Isolate it before requesting another batch.
+        if reserve<=1 or reserve<=basin then return 'output','closing output' end
         return nil,'filling well'
     end
     if reserve>=6 then return 'output','opening output' end
@@ -2933,8 +2941,11 @@ function Plan:monitor_cistern()
         if complete(gate,df.building_type.Floodgate) and complete(lever,df.building_type.Trap)
             and linkage(lever,gate)=='linked' and #lever.jobs==0 then return gate.gate_flags end
     end
-    local gi = control(input)
-    if not gi then return false,'waiting for input link' end
+    local gi,go = control(input),control(output)
+    if not gi then
+        if go and not go.closed and not go.opening and not go.closing then self:pull_lever(output) end
+        return false,'waiting for input link'
+    end
     local safe = c.channeled and complete(well,df.building_type.Well) and r:is_dug()
     local route = false
     for _,hall in ipairs(self.corridors) do
@@ -2957,7 +2968,6 @@ function Plan:monitor_cistern()
         output.target.ignore=false
         self:furnish_room(r)
     end
-    local go = control(output)
     if not go then
         if not gi.closed and not gi.opening and not gi.closing then self:pull_lever(input) end
         return false,'waiting for output link'

@@ -2056,9 +2056,44 @@ do
     check(pl:gate_action(open,closed,6,0,true)=='input','full reserve isolates source before draining')
     check(not pl:gate_action({closing=true},closed,7,0,true),'transitions cannot race another pull')
     check(pl:gate_action(closed,closed,7,0,true)=='output','isolated reserve fills well')
+    check(not pl:gate_action(closed,open,5,3,true),'allow water to flow downhill')
+    check(pl:gate_action(closed,open,3,3,true)=='output','equal levels trigger isolation before refilling')
+    check(pl:gate_action(closed,closed,3,3,true)=='input','refill only after output closes')
     check(pl:gate_action(closed,open,3,6,true)=='output','stop on full cistern')
+    check(not pl:gate_action(closed,closed,6,6,true),'full cistern stays isolated')
     check(pl:gate_action(open,closed,nil,0,false)=='input' and not pl:gate_action(closed,closed,0,0,false),
         'unknown water or unsafe corridors never open a gate')
+    do
+        local shape,dig = df_mock.tiletype_shape,df_mock.tile_dig_designation
+        local old_map,old_world = dfhack_mock.maps.getTileBlock,df_mock.global.world
+        local blocks = {}
+        for z=1,2 do
+            blocks[z]={tiletype={{shape.FLOOR},{shape.FLOOR}},
+                designation={{{flow_size=0}},{{flow_size=0}}}}
+        end
+        dfhack_mock.maps.getTileBlock=function(x,y,z) return blocks[z] end
+        df_mock.global.world={units={active={}}}
+        local basin={cistern_type='well',min={x=1,y=1,z=1},max={x=2,y=1,z=2},
+            layout={{pos={x=0,y=1,z=1},dig=dig.UpStair}}}
+        local cuts={}
+        local planner=Plan.new({})
+        planner.dig_tile=function(_,x,y,z,d)
+            check(z==2 and y==1 and d==dig.Channel,'only channel the intermediate floor')
+            table.insert(cuts,x)
+        end
+        blocks[1].tiletype[1][1]=shape.EMPTY
+        check(not planner:dig_cistern(basin) and #cuts==0,'a hole anywhere in the bottom vetoes excavation')
+        blocks[1].tiletype[1][1]=shape.FLOOR
+        df_mock.global.world.units.active={{pos={x=2,y=1,z=1}}}
+        check(not planner:dig_cistern(basin) and #cuts==0,'wait for workers under the channel')
+        df_mock.global.world.units.active={}
+        check(not planner:dig_cistern(basin) and #cuts==1 and cuts[1]==2,'start opposite the stair')
+        blocks[2].tiletype[2][1]=shape.EMPTY
+        check(not planner:dig_cistern(basin) and #cuts==2 and cuts[2]==1,'retreat toward the stair')
+        blocks[2].tiletype[1][1]=shape.EMPTY
+        check(planner:dig_cistern(basin) and basin.channeled and #cuts==2,'finish after all channels open')
+        dfhack_mock.maps.getTileBlock,df_mock.global.world=old_map,old_world
+    end
     local old_units = dfhack_mock.units
     dfhack_mock.units={isAlive=function() return true end,isCitizen=function(u) return u.citizen end,
         isInvader=function(u) return u.invader end}
@@ -2082,6 +2117,29 @@ do
     cage.general_refs={ref(true,false)}
     df_mock.item={find=function() return cage end}
     dfhack_mock.items={getHolderBuilding=function(i) if i==cage then return built end return i.target end}
+    do
+        local planner = Plan.new({})
+        local inlet,outlet = {type='floodgate',bld_id=40},{type='floodgate',bld_id=41}
+        local output = {type='lever',target=outlet,bld_id=30}
+        local room = {layout={{type='lever',internal=true,target=inlet,bld_id=31},output}}
+        planner.room_category.cistern={{cistern_type='reserve',workshop_room=room,
+            intake={},layout={inlet,outlet}},{cistern_type='well',workshop_room=room}}
+        local gate = {gate_flags=open,getType=function() return df_mock.building_type.Floodgate end,
+            getBuildStage=lever.getBuildStage,getMaxBuildStage=lever.getMaxBuildStage}
+        local buildings={[30]=lever,[41]=gate}
+        planner._find_building=function(_,id) return buildings[id] end
+        lever.linked_mechanisms={{target=gate}}
+        local pulled={}
+        planner.pull_lever=function(_,f) table.insert(pulled,f) end
+        planner:monitor_cistern()
+        check(#pulled==1 and pulled[1]==output,'lost input control isolates the well')
+        gate.gate_flags={closing=true}
+        planner:monitor_cistern()
+        gate.gate_flags=closed
+        planner:monitor_cistern()
+        check(#pulled==1,'missing input never reverses a closing or closed output')
+        lever.linked_mechanisms={}
+    end
     local released,pulls,links=false,0,0
     dfhack_mock.buildings={deconstruct=function(b) released=b==built end}
     pl._find_building=function(_,id) if id==30 then return lever elseif id==314 then return built end end

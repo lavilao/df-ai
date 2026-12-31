@@ -88,5 +88,28 @@ Se repitió la prueba con el código corregido, la palanca 30 y un segundo ciuda
 | 383854 | El ciudadano 131 ejecuta PullLever |
 | 383934 | Ciudadano 129 libre y enlace retirado |
 | 386510 | Ciudadano 129 en (33,30,174), sin contenedor |
+| 392454 | Ciudadano 129 de vuelta al trabajo en PrepareMeal |
 
 Las otras doce jaulas ocupadas inicialmente seguían con sus ocupantes enjaulados tras ambos rescates. Las pruebas de regresión también introducen un invasor en la misma jaula justo antes de accionar la palanca y comprueban el veto ante mecanismos enlazados a otros edificios.
+
+## Excavación y corte de agua (#10)
+
+En una copia de ensayo se prepararon el terreno, los materiales, el hueco del pozo y una fuente de río artificial. Se aceleró la construcción de las dos palancas con build-now. El juego simuló el agua y ejecutó los trabajos de enlace y accionamiento. Esta prueba aísla el mecanismo hidráulico y no mide la selección automática de un río.
+
+Con la escalera al oeste, dig_cistern designó primero (56,42,167) y después (55,42,167). En el tick 397610 del año 5 ambas casillas eran OpenSpace y el fondo en z=166 seguía intacto. Las palancas 334 y 335 tenían un enlace cada una, con las compuertas 332 y 333 respectivamente. El pozo 337 estaba terminado en (55,42,168).
+
+Se ejecutó monitor_cistern cada diez ticks. Las profundidades son séptimos de casilla, medidos en (50,42,167) para la reserva y en (55,42) para los dos niveles del pozo. La última columna indica la orden solicitada o el estado observado.
+
+| Año | Tick | Entrada | Salida | Reserva | Fondo | Superior | Acción |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 5 | 402654 | Abierta | Cerrada | 6 | 0 | 0 | Cerrar entrada |
+| 6 | 84 | Cerrada | Cerrada | 7 | 0 | 0 | Abrir salida |
+| 6 | 2954 | Cerrada | Abierta | 3 | 7 | 3 | Cerrar salida |
+| 6 | 3684 | Cerrada | Cerrada | 3 | 7 | 3 | Abrir entrada |
+| 6 | 4314 | Abierta | Cerrada | 6 | 7 | 3 | Cerrar entrada |
+| 6 | 4624 | Cerrada | Cerrada | 7 | 7 | 3 | Abrir salida |
+| 6 | 5324 | Cerrada | Abierta | 5 | 7 | 5 | Cerrar salida |
+| 6 | 10034 | Cerrada | Cerrada | 6 | 7 | 6 | Aislado |
+| 6 | 14224 | Cerrada | Cerrada | 6 | 7 | 6 | Aislado |
+
+En el primer trasvase el controlador anterior quedó esperando con ambos niveles en 3/7. Se cargó la corrección en esa misma prueba antes del tick 2954. Al igualarse los niveles, el controlador ahora cierra la salida para poder volver a llenar la reserva. La profundidad máxima observada en el acceso (x de 48 a 58, y de 40 a 44, z=168) fue 0/7. En ninguna muestra estuvieron ambas compuertas abiertas a la vez. La comprobación final verificó la columna de agua bajo el pozo y la ausencia de trabajos pendientes en las palancas. No se observó a un ciudadano sacar agua.
