@@ -153,6 +153,16 @@ Se inició otra fortaleza desde el menú, en el mismo mundo y sitio (96,163), co
 
 La repetición usa DF Classic 53.16 y DFHack 53.16-r3, cámara desactivada, límite de 1500 FPS y autoguardado estacional. La instalación, los registros y los guardados están en /workspaces/df-ai-runtime/survival. Se solicitó además un primer guardado con quicksave y se verificó save/autosave 1/world.sav. run.json conserva el commit, los hashes de los scripts y el objetivo del año 8, tick 16800. monitor.py observa el proceso y actualiza progress.json cada 30 segundos. La medición se contabiliza por separado del ensayo anterior. La primera fila daily se escribió antes del primer recuento de existencias del bot y contiene ceros transitorios. Desde el tick 18000 aparecen las reservas iniciales de 30 alimentos y 60 bebidas.
 
+### Primer otoño del ensayo repetido
+
+El corte del 31 de diciembre de 2026 a las 11:46 UTC conserva 220 muestras diarias consecutivas hasta el tick 279600 del año 5. Acredita 219 días completos desde el desembarco. Los [eventos](supervivencia-53.16-repeticion.tsv) y el [manifiesto de la ejecución](supervivencia-53.16-repeticion.json) pertenecen a la repetición con aea8520. No se suman a los 504 días de la partida anterior. Los hashes de los scripts instalados seguían coincidiendo con el manifiesto inicial.
+
+Llegaron siete ciudadanos entre los ticks 141600 y 142800 y otros cinco entre 237600 y 243600. El registro del juego contiene dos avisos de llegada de migrantes. El observador detectó una baja, la unidad 131 en el tick 141600, y devolvió NONE como causa. El registro del juego informa de un derrumbe en la superficie y del hallazgo del contable Sibrek Zoneddud aplastado. Esos avisos no identifican qué originó el derrumbe.
+
+En la última muestra había 18 ciudadanos vivos, siete alimentos, 44 comidas preparadas, 103 bebidas y 17 camas terminadas. Había 18 dormitorios reservados y 17 con propietario efectivo, además de una cama pendiente. Las colas contenían 14 tareas generales y 280 de mobiliario, incluidas 208 trampas de jaula. Había 287 tareas bloqueadas, ningún trabajo suspendido y 31 órdenes del gestor. Las reservas mínimas, excluida la primera muestra transitoria, fueron 20 alimentos y comidas en conjunto y 45 bebidas.
+
+Durante este tramo se ejecutó la comparación independiente de diez minutos. Las partidas compartieron CPU y avanzaron a ritmos distintos. Después de cerrarlas se verificó que la fortaleza de supervivencia seguía avanzando. El primer monitor terminó con código 143 y se inició otro proceso de lectura tras comprobar que ya no estaba ejecutándose. El nuevo monitor continúa sobre el mismo registro, sin reiniciar la partida ni cambiar su estrategia. La instalación y los guardados estacionales permanecen en /workspaces/df-ai-runtime/survival. El objetivo de tres años sigue pendiente.
+
 ## Acceso a la mina (#8)
 
 En el tick 254022 del año 6, el planificador consideraba excavada la entrada del puesto de avanzada en (99,17,174). La trampilla 13 ocupaba un arbusto en (104,18,174). Debajo quedaba una pared oculta con una orden de escalera. La comprobación anterior solo detectaba suelo intacto. La corrección exige una escalera descendente o de doble sentido antes de dar la excavación por terminada y antes de construir una trampilla pendiente. Las trampillas ya instaladas se conservan.

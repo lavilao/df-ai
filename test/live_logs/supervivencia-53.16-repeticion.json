@@ -1,0 +1,53 @@
+{
+  "commit": "aea852087d3d7b31f459377c0c87437bd4f2f703",
+  "pid": 9664,
+  "start": [
+    5,
+    16800
+  ],
+  "end": [
+    8,
+    16800
+  ],
+  "site": [
+    96,
+    163
+  ],
+  "autosave": "SEASONAL",
+  "scripts": {
+    "hack/scripts/df-ai.lua": "ee4a7cd5bff512234f0b7cec1cc88d2b658d7c58813bf1b8a281717a01530a83",
+    "hack/scripts/df-ai/plan.lua": "0b12ea388238f8ac31214d1db904e99708494af7b4aa56a39c1bdf013f58bcb6",
+    "hack/scripts/df-ai/trade.lua": "e9bf894d6e9618cb4242075be57bbd6ac9626af81814d9f83acfe45f5e51c551",
+    "hack/scripts/df-ai/persist.lua": "d6ed0b7c728e79d1d7299a188ba106368ad716cf67f4ae94e91cbb6f0c7bdd3f",
+    "hack/scripts/df-ai/stocks.lua": "f32957f82852309d87463c0253a27217a88068cbcb7ed3b71e0db369ca16c605",
+    "hack/scripts/df-ai/compat.lua": "0317e6e21e2457dc7229bab58a8075e31c2d9596eaa6d97921ae1ae9613d514b",
+    "hack/scripts/df-ai/blueprint.lua": "2c3e162481d9d7d38c6b4e01ffbfe85360a655bc3dde6a1d63fce733f44c99ee",
+    "hack/scripts/df-ai/rooms.lua": "58a045580b9f8d4a259c468369b8d33310c273ac2da6a46ad845ce155ac14fa3",
+    "hack/scripts/df-ai/uihelp.lua": "e8842f571bb78789f036402c726debdccb493a998f8cf628754c60afa6cfc13c",
+    "hack/scripts/df-ai/config.lua": "4648ed66127f4b0c7e5886d651e9b31711b5b689a34d0140921147f9ec110fb3",
+    "hack/scripts/df-ai/priorities.lua": "a1fb3762ee6bf988c7f8ac596eb41a0758f1484673deb57b373d5c965a601b80",
+    "hack/scripts/df-ai/embark.lua": "0b54b2c6cdba3f425bb9eb59a1fd9ee0e1d7b6bffc30c65fa1e3c16339fc9dc2",
+    "hack/scripts/df-ai/camera.lua": "44d4a47d1466e58d822a7862a80a35247427a4fb18a959d69fa0c68e4a437d4b",
+    "hack/scripts/df-ai/population.lua": "0d68e5bccfb11c32b94e178f5bbb153ff6d93cfe56d2ff8be60cdcabd454a267"
+  },
+  "checkpoint_utc": "2026-12-31T11:46:11.521481+00:00",
+  "last_sample": [
+    5,
+    279600
+  ],
+  "days": 219,
+  "daily_samples": 220,
+  "contiguous": true,
+  "events": {
+    "map": 1,
+    "arrival": 19,
+    "daily": 220,
+    "housing": 220,
+    "uses": 462,
+    "workshop": 425,
+    "PlantSeeds": 75,
+    "HarvestPlants": 64,
+    "death": 1
+  },
+  "observer_sha256": "1c2b501a5221eb993611f6daa6e6eb8aafcae32180b565f76deefae6b0074f10"
+}
