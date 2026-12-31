@@ -2094,6 +2094,221 @@ do
     dfhack_mock.maps.getTileFlags, dfhack_mock.maps.getTileType = old_flags, old_tt
 end
 
+do
+    -- blocked task classification and retry (#20)
+    local Plan = dfhack_mock.run_script_with_env(nil,'df-ai/plan',{module=true})
+    local old_year, old_tick = df_mock.global.cur_year, df_mock.global.cur_year_tick
+    df_mock.global.cur_year, df_mock.global.cur_year_tick = 5, 0
+    local p = Plan.new({}); p.setup_done = true
+    local attempts, other_ran = 0, 0
+    local room = {type='workshop', queue=0}
+    p.try_construct_workshop = function()
+        attempts = attempts + 1
+        if attempts == 1 then return false, 'missing materials: blocks' end
+        return true
+    end
+    p.checkrooms = function() other_ran = other_ran + 1 end
+    p.tasks_generic = {
+        {type='construct_workshop', room=room},
+        {type='check_rooms'},
+    }
+    p.bg_idx_generic = 1
+    p:process_tasks_generic(1)
+    local t = p.tasks_generic[1]
+    check(attempts == 1 and #p.tasks_generic == 2 and t.blocked == 'materials'
+        and t.retry_at, 'missing materials marks construct task blocked with cooldown')
+    p:process_tasks_generic(1)
+    check(other_ran == 1, 'blocked task lets other tasks advance')
+    df_mock.global.cur_year_tick = 100
+    p.bg_idx_generic = 1
+    p:process_tasks_generic(1)
+    check(attempts == 1 and t.retry_at, 'blocked task not retried before cooldown')
+    df_mock.global.cur_year_tick = 1300
+    p.bg_idx_generic = 1
+    p:process_tasks_generic(1)
+    check(attempts == 2 and #p.tasks_generic == 1
+        and p.tasks_generic[1].type == 'check_rooms',
+        'blocked task retried after cooldown and removed on success')
+
+    local q = Plan.new({}); q.setup_done = true
+    q.try_furnish = function(_, r, f)
+        if f.kind == 'labor' then f._wait_reason = 'waiting for construction (1/3)'
+        elseif f.kind == 'access' then f._wait_reason = 'waiting for excavation'
+        else f._wait_reason = 'waiting for bed' end
+        return false
+    end
+    q.tasks_furniture = {
+        {type='furnish', room={}, furniture={kind='labor'}},
+        {type='furnish', room={}, furniture={kind='access'}},
+        {type='furnish', room={}, furniture={kind='materials'}},
+    }
+    q.bg_idx_furniture = 1
+    q:process_tasks_furniture(3)
+    check(q.tasks_furniture[1].blocked == 'labor'
+        and q.tasks_furniture[2].blocked == 'access'
+        and q.tasks_furniture[3].blocked == 'materials',
+        'furniture blocked reason distinguishes labor, access and materials')
+    df_mock.global.cur_year, df_mock.global.cur_year_tick = old_year, old_tick
+end
+
+do
+    -- DFHack automation coordination (#22)
+    local AI = dfhack_mock.run_script_with_env(nil,'df-ai',{module=true})
+    local commands = {}
+    local tool_state = {}
+    local fail_enable = nil
+    local old_silent, old_cmd = dfhack_mock.run_command_silent, dfhack_mock.run_command
+    dfhack_mock.run_command_silent = function(cmd)
+        if cmd == 'enable' then
+            local out = {}
+            local order = {'autolabor','labormanager','autochop','seedwatch','autofarm','autoclothing'}
+            for _, name in ipairs(order) do
+                out[#out+1] = name .. ': ' .. (tool_state[name] and 'on' or 'off')
+            end
+            return table.concat(out, '\n') .. '\n'
+        end
+        return ''
+    end
+    dfhack_mock.run_command = function(cmd)
+        commands[#commands+1] = cmd
+        local name = cmd:match('^enable%s+(.+)$')
+        if name and name == fail_enable then return 1 end
+        if name then tool_state[name] = true end
+        return 0
+    end
+    local function new_ai(overrides)
+        local ai = AI:new()
+        ai.config.manage_labors = 'autolabor'
+        ai.config.dfhack_tools = true
+        ai.config.dfhack_tools_autochop = true
+        ai.config.dfhack_tools_seedwatch = true
+        ai.config.dfhack_tools_autofarm = false
+        ai.config.dfhack_tools_autoclothing = false
+        for k, v in pairs(overrides or {}) do ai.config[k] = v end
+        return ai
+    end
+
+    -- all off: enables autolabor, autochop, seedwatch only
+    tool_state = {}
+    commands = {}
+    local ai = new_ai()
+    ai:configure_tools()
+    local enabled = {}
+    for _, c in ipairs(commands) do enabled[c] = true end
+    check(enabled['enable autolabor'] and enabled['enable autochop']
+        and enabled['enable seedwatch'], 'enables configured automation when off')
+    check(not enabled['enable autofarm'] and not enabled['enable autoclothing'],
+        'does not enable unconfigured automation')
+    check(ai.started_tools and ai.started_tools.autolabor and ai.started_tools.autochop
+        and ai.started_tools.seedwatch and not ai.started_tools.autofarm,
+        'records which automation df-ai started')
+    local first = #commands
+    for _, c in ipairs(commands) do
+        check(not c:match('^disable'), 'never disables automation')
+    end
+    local tracked = {}
+    for _, c in ipairs(commands) do tracked[c] = true end
+    ai:configure_tools()
+    local extra = 0
+    for _, c in ipairs(commands) do
+        if tracked[c] then tracked[c] = nil else extra = extra + 1 end
+    end
+    check(#commands == first and extra == 0,
+        're-running configure_tools does not re-enable started tools')
+
+    -- player already enabled everything: leave settings untouched
+    tool_state = {autolabor=true, labormanager=true, autochop=true,
+        seedwatch=true, autofarm=true, autoclothing=true}
+    commands = {}
+    ai = new_ai()
+    ai:configure_tools()
+    check(#commands == 0 and ai.started_tools ~= nil
+        and next(ai.started_tools) == nil,
+        'player-enabled automation is preserved untouched')
+
+    -- failed enable is not recorded as started
+    tool_state = {}
+    commands = {}
+    fail_enable = 'autochop'
+    ai = new_ai()
+    ai:configure_tools()
+    check(ai.started_tools.autolabor and not ai.started_tools.autochop
+        and ai.tools.autochop == false,
+        'failed enable is not recorded as started')
+    fail_enable = nil
+
+    -- labormanager choice, respecting an already enabled autolabor
+    tool_state = {}
+    commands = {}
+    ai = new_ai({manage_labors = 'labormanager'})
+    ai:configure_tools()
+    local lm = false
+    for _, c in ipairs(commands) do if c == 'enable labormanager' then lm = true end end
+    check(lm, 'manage_labors=labormanager enables the labormanager plugin')
+    tool_state = {autolabor = true}
+    commands = {}
+    ai = new_ai({manage_labors = 'labormanager'})
+    ai:configure_tools()
+    local replaced = false
+    for _, c in ipairs(commands) do
+        if c == 'enable labormanager' then replaced = true end
+    end
+    check(not replaced, 'already enabled autolabor is not replaced by labormanager')
+
+    -- dfhack_tools=false disables bundled helpers but still manages labors
+    tool_state = {}
+    commands = {}
+    ai = new_ai({dfhack_tools = false})
+    ai:configure_tools()
+    local bundled = false
+    for _, c in ipairs(commands) do
+        if c:match('autochop') or c:match('seedwatch') then bundled = true end
+    end
+    check(not bundled, 'dfhack_tools=false skips bundled helpers')
+    dfhack_mock.run_command_silent, dfhack_mock.run_command = old_silent, old_cmd
+end
+
+do
+    -- bounded degraded-setup retries and recovery (#23)
+    local Plan = dfhack_mock.run_script_with_env(nil,'df-ai/plan',{module=true})
+    local p = Plan.new({}); p.setup_done = true
+    p.degraded = true; p.rooms = {}; p.builder = nil
+    p.degraded_backoff = 0; p.degraded_cooldown = 1
+    p.priority_rules = {}; p.checkroom_idx = 0
+    local retries = 0
+    p.startup = function() retries = retries + 1 end
+    local old_update = p.update
+    -- avoid unrelated update work outside the degraded branch
+    p.process_tasks_generic = function() end
+    p.process_tasks_furniture = function() end
+    p.search_metal = function() end
+    local function step() p:update() end
+    step()
+    check(retries == 1 and p.degraded_backoff == 1 and p.degraded_cooldown == 20,
+        'degraded setup arms first retry with backoff 1')
+    for _ = 1, 19 do step() end
+    check(retries == 1, 'degraded setup does not retry before its cooldown')
+    step()
+    check(retries == 2 and p.degraded_backoff == 2 and p.degraded_cooldown == 40,
+        'second retry waits longer (exponential backoff)')
+    p.degraded_backoff = 25; p.degraded_cooldown = 1
+    step()
+    check(p.degraded_backoff == 20 and p.degraded_cooldown == 400,
+        'degraded retry backoff is capped at 20')
+
+    -- a successful builder clears degraded and installs the rooms
+    p.builder = { result = function()
+        local r = {type='corridor', min={x=0,y=0,z=0}, max={x=1,y=1,z=0},
+            layout={}, accesspath={}, status='plan', queue=0}
+        return true, {r}, {r}, r, {placed=1, tries=1}
+    end }
+    p:_finish_setup()
+    check(not p.degraded and p.degraded_backoff == 0 and p.setup_done
+        and #p.rooms == 1 and p.fort_entrance == p.rooms[1],
+        'successful retry clears degraded state and preserves rooms')
+    p.update = old_update
+end
+
 print(failures == 0 and '=== ALL UNIT TESTS PASS ==='
     or ('=== ' .. failures .. ' FAILURES ==='))
 os.exit(failures == 0 and 0 or 1)
