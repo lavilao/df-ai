@@ -120,3 +120,21 @@ Se ejecutó monitor_cistern cada diez ticks. Las profundidades son séptimos de 
 | 6 | 14224 | Cerrada | Cerrada | 6 | 7 | 6 | Aislado |
 
 En el primer trasvase el controlador anterior quedó esperando con ambos niveles en 3/7. Se cargó la corrección en esa misma prueba antes del tick 2954. Al igualarse los niveles, el controlador ahora cierra la salida para poder volver a llenar la reserva. La profundidad máxima observada en el acceso (x de 48 a 58, y de 40 a 44, z=168) fue 0/7. En ninguna muestra estuvieron ambas compuertas abiertas a la vez. La comprobación final verificó la columna de agua bajo el pozo y la ausencia de trabajos pendientes en las palancas. No se observó a un ciudadano sacar agua.
+
+## Primer año autónomo (#7)
+
+La partida de supervivencia comenzó en el menú principal con los scripts de 19b3820 y un mundo existente. El bot seleccionó el sitio (96,163) de 3×2 y fundó la fortaleza. Desde el desembarco se usaron únicamente observadores de lectura. El juego siguió corriendo durante los avisos de invierno y el cambio de año. En supervivencia-53.16.tsv se conservan los eventos map, arrival, death y daily. La primera muestra corresponde al tick 16800 del año 5. Hasta el mismo tick del año 6 hay 337 muestras separadas por 1200 ticks, incluidos los dos extremos de los 336 días.
+
+| Estación | Año | Tick | Habitantes | Alimentos | Comidas | Bebidas | Camas | Tareas bloqueadas | Trabajos suspendidos |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Desembarco | 5 | 16800 | 7 | 30 | 0 | 60 | 0 | 0 | 0 |
+| Fin de primavera | 5 | 99600 | 7 | 3 | 18 | 114 | 7 | 70 | 0 |
+| Fin de verano | 5 | 200400 | 15 | 1 | 35 | 112 | 15 | 334 | 0 |
+| Fin de otoño | 5 | 301200 | 21 | 4 | 41 | 119 | 21 | 404 | 0 |
+| Fin de invierno | 5 | 402000 | 21 | 10 | 42 | 130 | 27 | 362 | 0 |
+| Segunda primavera | 6 | 0 | 21 | 9 | 42 | 129 | 28 | 363 | 0 |
+| Aniversario | 6 | 16800 | 21 | 18 | 46 | 110 | 28 | 354 | 0 |
+
+Llegaron ocho migrantes entre los ticks 144000 y 147600 y otros seis entre 256800 y 259200. El registro del juego confirmó las dos oleadas. Los 21 ciudadanos seguían vivos al aniversario. No se observaron bajas por hambre, sed ni otras causas. Las reservas diarias mínimas fueron 19 alimentos y comidas en conjunto y 50 bebidas.
+
+Las camas cuentan edificios terminados. En los controles del verano, otoño e invierno había 15, 21 y 21 dormitorios reservados, respectivamente, y ninguno con propietario efectivo en el juego. El apartado de dormitorios describe la corrección probada aparte. La cola de tareas bloqueadas incluye esperas de materiales. En el tick 306299 había 302 trampas esperando mecanismos y 53 puertas pendientes. El plano carecía de taller de mecánica. Desde f1cc223 el planificador comprueba que exista uno antes y después de eliminar salas sobrantes. Estos cambios posteriores no se cargaron en esta partida.
