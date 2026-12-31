@@ -1,0 +1,38 @@
+# Pruebas de df-ai en DF Classic 53.16 y DFHack 53.16-r3
+
+Se usaron partidas locales independientes con siete enanos y un mundo generado previamente. El observador no añade objetos ni asigna trabajos. Para repetir la medición, copiar live_survival.lua y live_checkpoint.lua de test a hack/scripts y ejecutar en el menú principal
+
+    live_survival
+    enable df-ai
+    setfps 1500
+
+Cada fila de los TSV empieza por año, tick del año y evento. Los campos siguientes dependen del evento.
+
+* daily guarda población, alimentos sin preparar, comidas preparadas, bebidas, semillas, plantas, barriles libres, camas terminadas, tareas generales, tareas de mobiliario, tareas bloqueadas, trabajos suspendidos y órdenes del gestor. Las reservas son las disponibles según el último recuento del bot. Pueden fluctuar al reservar ingredientes o trasladar pilas.
+* workshop registra taller, ID, x, y, z, fase, fase máxima, trabajo, reacción e ID de trabajo. El observador comprueba que el trabajo tiene un trabajador asignado.
+* uses registra los mismos datos del taller y el contador de usos. Su incremento posterior sirve para comprobar actividad efectiva.
+* PlantSeeds y HarvestPlants registran el ID del trabajo y las coordenadas. arrival y death registran el ID de la unidad.
+
+## Talleres y bebidas (#3 y #6)
+
+En produccion-53.16.tsv se repusieron los archivos de planos que faltaban en el directorio de prueba al inicio. El planificador reintentó la colocación. Después, el bot realizó la producción sin intervención. El acceso estaba en z=174. Las cuatro instalaciones quedaron bajo tierra.
+
+| Taller | ID | Coordenadas | Fase | Trabajo | Tick de asignación | Tick con incremento de usos |
+| --- | --- | --- | --- | --- | --- | --- |
+| Carpintería | 3 | 62,42,173 | 3/3 | MakeBarrel | 30650 | 32400 |
+| Destilería | 12 | 74,50,171 | 3/3 | BREW_DRINK_FROM_PLANT | 49850 | 51600 |
+| Cocina | 13 | 70,50,170 | 3/3 | PrepareMeal | 51050 | 52800 |
+| Mampostería | 20 | 70,42,173 | 3/3 | ConstructBlocks | 63650 | 66000 |
+
+La destilería trabajó en los ticks 49850, 58750, 69550 y 86450. Hubo cosechas desde 57950 y resiembra en la misma casilla en 59650. Entre 86400 y 88800 las bebidas disponibles pasaron de 83 a 106, las semillas de 31 a 35 y los barriles de 7 a 6. Al empezar el verano quedaban 102 bebidas y 32 semillas. El segundo registro, autonomia-53.16.tsv, empezó desde el menú con todos los archivos instalados. Es una comprobación independiente de reposición. Estos extractos no acreditan todavía un año de supervivencia.
+
+## Guardado y recarga (#9)
+
+En otra partida se ejecutó live_checkpoint save durante la excavación. Tras reiniciar el juego se cargó el autoguardado sin activar el bot y se ejecutó live_checkpoint check. Se reactivó el bot y se repitió la prueba con construcciones pendientes. Cada comparación incluyó el estado persistido completo y la secuencia de órdenes con sus identificadores. La segunda comparación por cada guardado deserializó y volvió a serializar las salas, accesos, mobiliario, asignaciones, tareas y entrada.
+
+| Salas en excavación | Edificios en construcción | Resultado de la recarga |
+| --- | --- | --- |
+| 15 | 0 | Matched 271 rooms 79 tasks 25 orders |
+| 12 | 3 | Matched 271 rooms 81 tasks 25 orders |
+
+La activación entre ambas pruebas conservó las 271 salas y las 25 órdenes. El número de tareas cambió al avanzar la simulación. Por eso la comparación exacta se hace antes de reanudarla.

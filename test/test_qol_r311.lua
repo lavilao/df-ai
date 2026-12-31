@@ -11,7 +11,7 @@
 --      was unmapped; the community 'caravan' overlay proves it isn't)
 --      - mark_goods policy: skip artifacts, bin contents, keep-list
 --      - dedup per open session; re-arm after close
---      - optional SEC_SELECT auto-confirm behind config.trade_confirm
+--      - automatic offers require merchant goods
 --
 -- Usage: lua5.3 test/test_qol_r311.lua   (from the repository root)
 
@@ -452,7 +452,7 @@ do
     t:reset()
     check(t.marked == false and t.state == 'idle', 'reset re-arms for the next visit')
 
-    -- auto-confirm (opt-in) sends exactly one SEC_SELECT
+    -- auto-confirm refuses a one-sided offer
     keys_sent = {}
     cur_screen_mock = {}
     df_mock.interface_key = { SEC_SELECT = 85 }
@@ -460,10 +460,30 @@ do
     ui.goodflag[1][0].selected = false
     t2:setup()
     t2:perform()
-    check(keys_sent[1] == 85, 'trade_confirm ON sends one SEC_SELECT confirm')
+    check(#keys_sent == 0, 'never submit a gift when no merchant goods are offered')
     keys_sent = {}
     t2:perform()
-    check(#keys_sent == 0, 'confirm sent once per session (no key spam)')
+    check(#keys_sent == 0, 'no repeated input without a merchant')
+    local extra = {id=5,value=120,flags={},getType=function() return 21 end}
+    crafts.id,artifact.id,seeds.id,bin_content.id = 1,2,3,4
+    local food = {id=10,value=50,flags={},getType=function() return 5 end}
+    ui.good[0],ui.goodflag[0] = dfvec({food}),dfvec({{}})
+    ui.good[1],ui.goodflag[1] = dfvec({crafts,artifact,seeds,extra}),dfvec({{},{},{},{}})
+    ui.mer,ui.fortress_trader,ui.stillunloading,ui.talkline = {},{},0,0
+    local submitted = 0
+    t2.confirm_trade = function() submitted = submitted+1 return true end
+    t2:perform()
+    check(submitted==1 and ui.goodflag[0][0].selected and ui.goodflag[1][0].selected
+        and not ui.goodflag[1][3].selected, 'exchange selected on both sides with a limited premium')
+    t2:perform()
+    check(submitted==1,'no retry until merchant responds')
+    ui.talkline = 1
+    t2:perform()
+    check(submitted==2 and ui.goodflag[1][3].selected and not ui.goodflag[1][1].selected
+        and not ui.goodflag[1][2].selected,'rejection adds only another loose craft')
+    ui.good[0],ui.goodflag[0] = dfvec({}),dfvec({})
+    t2:perform()
+    check(t2.state=='done' and not t2.is_trading,'successful exchange ends visit')
 end
 
 print(failures == 0 and '=== ALL QOL r3.11 TESTS PASS ==='

@@ -691,10 +691,10 @@ do
     s.count_stocks = function() error('boom') end
     s.check_needs = function() ran.needs = true end
     s.update_plants = function() ran.plants = true end
-    s.unforbid_items = function() ran.unforbid = true end
+    s.trim_stalled_orders = function() ran.trim = true end
     local ok_u = pcall(function() s:update() end)
     check(ok_u, 'stocks update survives a crashing phase')
-    check(ran.needs and ran.plants and ran.unforbid,
+    check(ran.needs and ran.plants and ran.trim,
         'remaining phases still run after a phase crash')
 
     -- pick_farm_plant: BitArray that THROWS on EDIBLE_RAW (the r3.3 crash).
@@ -740,7 +740,7 @@ do
     check(plot.plant_id[0] == -1, 'autofarm retains crop control')
     dfhack_mock.run_command_silent = function() return 'autofarm: off\n' end
     farm:farm_setup()
-    for season=0,3 do check(plot.plant_id[season]==0, 'crop zero in season '..season) end
+    check(plot.plant_id[0] == -1, 'missing seeds leave plot fallow')
     local function stack(kind, amount, forbidden)
         return {getType=function() return df_mock.item_type[kind] end, stack_size=amount,
             flags={forbid=forbidden}, mat_type=1, mat_index=0}
@@ -748,6 +748,8 @@ do
     df_mock.global.world.items.all = dfvec({stack('SEEDS', 12), stack('SEEDS', 8, true),
         stack('PLANT', 5), stack('DRINK', 10), stack('LIQUID_MISC', 15)})
     farm._plant_memo = {['1:0']=0}
+    farm:farm_setup()
+    for season=0,3 do check(plot.plant_id[season]==0, 'crop zero in season '..season) end
     local seeds, grown = farm:plant_census()
     check(seeds[0] == 12 and grown[0] == 5, 'farm census counts usable stack sizes')
     -- Real item flags reject removed members instead of returning nil.
@@ -1038,11 +1040,22 @@ do
     dfhack_mock.printerr = old_perr
     check(#err_seen >= 1 and err_seen[1]:find('task boom', 1, true),
         'the throwing task was reported, not swallowed')
-    check(#p2.tasks_generic == 1 and p2.tasks_generic[1].type == 'check_idle',
-        'broken task dropped; persistent check_idle survived ('
-        .. #p2.tasks_generic .. ' tasks left)')
+    check(#p2.tasks_generic == 2 and p2.tasks_generic[1].retry_at and p2.bg_idx_generic == 3,
+        'broken task delayed while check_idle still runs')
+    p2.tasks_generic = {}
+    p2.bg_idx_generic = 1
+    p2:add_task('future_task',nil,nil,42)
+    p2:add_task('check_construct')
+    p2:process_tasks_generic(2)
+    p2:add_task('future_task',nil,nil,42)
+    check(#p2.tasks_generic == 0 and #p2.unsupported_tasks == 1
+        and p2.unsupported_tasks[1].last_status:match('no generic handler'),
+        'unknown task kept once off queue and next task runs')
 end
 
+-- ============================================================
+
+-- ============================================================
 print('--- Bounded task throughput ---')
 do
     local Plan = dfhack_mock.run_script_with_env(nil, 'df-ai/plan', {module=true})
@@ -1346,9 +1359,25 @@ do
             return {id=42}
         end
         local field = rooms_mod_r.room.new('farmplot', sp.min, sp.max, {})
+        local old_map, old_tile = dfhack_mock.maps.getTileBlock, df_mock.tiletype.attrs[99]
+        local soil = {shape=df_mock.tiletype_shape.FLOOR,material=df_mock.tiletype_material.SOIL}
+        df_mock.tiletype.attrs[99] = soil
+        local block = {tiletype={},designation={},block_events={}}
+        for i=0,15 do
+            block.tiletype[i],block.designation[i] = {},{}
+            for j=0,15 do block.tiletype[i][j],block.designation[i][j] = 99,{flow_size=0} end
+        end
+        dfhack_mock.maps.getTileBlock = function() return block end
+        soil.material = df_mock.tiletype_material.STONE
+        check(not pl:try_construct_farmplot(field) and not request,'dry rock needs irrigation')
+        soil.material = df_mock.tiletype_material.SOIL
+        block.designation[9][10].flow_size = 1
+        check(not pl:try_construct_farmplot(field),'wet access blocks plot construction')
+        block.designation[9][10].flow_size = 0
         check(pl:try_construct_farmplot(field) and field.bld_id == 42 and not request.abstract
             and request.type == df_mock.building_type.FarmPlot and request.width == 3,
             'farm uses native construction filters instead of an abstract building')
+        dfhack_mock.maps.getTileBlock, df_mock.tiletype.attrs[99] = old_map, old_tile
 
         -- (3) source-scan: known-bad v50 API names must never return.
         -- Auto-vivifying mocks cannot catch dangling df.* names — the
@@ -1486,7 +1515,7 @@ do
     -- new_citizen is NOT called again (idempotent drain)
     local nc2, dc2 = {}, {}
     pop2.ai = { config = {}, plan = {
-        new_citizen = function(_, uid) nc2[#nc2 + 1] = uid end,
+        new_citizen = function(_, uid) nc2[#nc2 + 1] = uid return uid == 102 end,
         del_citizen = function(_, uid) dc2[#dc2 + 1] = uid end,
         room_category = { bedroom = { { owner = 102 } } },
     } }
@@ -1495,7 +1524,7 @@ do
     }
     pop2:update_citizenlist()
     check(pop2._pending_rooms[102] == nil,
-        'citizen whose bedroom got owned is drained from pending')
+        'citizen with a bedroom and dining place is drained from pending')
     check(pop2._pending_rooms[101] == true,
         'citizen without a bedroom stays pending for the next scan')
 

@@ -49,6 +49,7 @@ function Plan.new(ai)
     local o = {
         ai = ai,
         tasks_generic = {},
+        unsupported_tasks = {},
         tasks_furniture = {},
         bg_idx_generic = nil,
         bg_idx_furniture = nil,
@@ -109,6 +110,8 @@ function Plan:startup()
             -- rebuild priority rules from the plan JSON, then restore
             -- their working latches (the rules themselves are static;
             -- only `working` is stateful)
+            self:add_task(TASK_TYPE.check_rooms)
+            self:add_task(TASK_TYPE.check_idle)
             if priorities_module then
                 self:load_plan_config()
                 if self.plan_config and self.plan_config.priorities then
@@ -116,6 +119,7 @@ function Plan:startup()
                     persist_module.restore_priority_state(self)
                 end
             end
+            self:stop_irrigation()
             -- Repair saves that counted an intact floor as an excavated stair.
             for _, r in ipairs(self.rooms) do
                 if (r.status == 'finished' or r.status == 'dug') and r:missing_down_stair() then
@@ -205,7 +209,7 @@ function Plan:update()
     -- keep running, and we periodically retry the layout with a capped
     -- exponential backoff. The first retry arms on entering degraded
     -- mode; a successful builder clears the flag in _finish_setup.
-    if self.degraded and not self.builder then
+    if self.degraded and #self.rooms == 0 and not self.builder then
         self.degraded_cooldown = (self.degraded_cooldown or 0) - 1
         if self.degraded_cooldown <= 0 then
             local backoff = math.min((self.degraded_backoff or 0) + 1, 20)
@@ -263,6 +267,10 @@ function Plan:add_task(task_type, room, furniture, item_id)
     -- with a dozen live furnish tasks (the r3.6 trap spam loop).
     local target = task_type == TASK_TYPE.furnish
         and self.tasks_furniture or self.tasks_generic
+    for _, t in ipairs(self.unsupported_tasks) do
+        if t.type == task_type and t.room == room and t.furniture == furniture
+            and t.item_id == (item_id or -1) then return end
+    end
     for _, t in ipairs(target) do
         if t.type == task_type and t.room == room
             and t.furniture == furniture
@@ -439,6 +447,7 @@ function Plan:plan_setup()
 
     local ok, builder = pcall(blueprint_module.start_build, rooms_module, {
         entrance = entrance,
+        retry = self.degraded_backoff or 0,
         log = function(msg) self:_log(msg) end,
         wagon_tiles = wagon_tiles,
     })
@@ -523,7 +532,8 @@ end
 -- population, camera, persistence all gate on setup_done) and retry the
 -- layout later with a capped exponential backoff from Plan:update.
 function Plan:_enter_degraded_setup(reason)
-    if self.degraded and self.setup_done and #(self.rooms or {}) == 0 then
+    if self.degraded and self.setup_done then
+        self.builder, self.builder_started = nil, false
         return
     end
     self.degraded = true
@@ -708,6 +718,9 @@ end
 function Plan:digroom(room, immediate)
     if not room then return false end
     if room.status ~= 'plan' then return false end
+    if room._dig_gave_up and self:_tick_now() - room._dig_gave_up < DIG_GIVEUP_BACKOFF then
+        return false
+    end
     room.queue_dig = false
     room.status = 'dig'
     -- r3.12: fresh stall-tracking window for the dig task
@@ -794,6 +807,7 @@ describe_room = function(r)
     elseif r.corridor_type then
         t = t .. '/' .. tostring(r.corridor_type)
     end
+    if not r.min then return t .. ' (unknown location)' end
     return t .. ' ' .. tostring(r.min.x) .. ',' .. tostring(r.min.y) .. ','
         .. tostring(r.min.z) .. ' q' .. tostring(r.queue)
 end
@@ -868,7 +882,7 @@ function Plan:_run_generic_task(t)
             local wantdig_max = self:_wantdig_max()
             local any_immediate = false
             for _, tt in ipairs(self.tasks_generic) do
-                if tt.type == TASK_TYPE.dig_room_immediate then
+                if tt.type == TASK_TYPE.dig_room_immediate and not tt.blocked then
                     any_immediate = true
                     break
                 end
@@ -973,6 +987,14 @@ function Plan:_run_generic_task(t)
         del, reason = construct_attempt(self, t, self.try_construct_furnace)
     elseif t.type == TASK_TYPE.construct_stockpile then
         del, reason = construct_attempt(self, t, self.try_construct_stockpile)
+    elseif t.type == TASK_TYPE.monitor_farm_irrigation then
+        return self:monitor_farm_irrigation(t.room)
+    elseif t.type == TASK_TYPE.setup_farmplot then
+        local b = t.room and self:_find_building(t.room.bld_id)
+        if not b then return true, 'plot removed' end
+        if b:getBuildStage() < b:getMaxBuildStage() then return false, 'waiting for tilling' end
+        self.ai.stocks:farm_setup()
+        return true, ''
     elseif t.type == TASK_TYPE.construct_farmplot then
         del, reason = construct_attempt(self, t, self.try_construct_farmplot)
     elseif t.type == TASK_TYPE.construct_activityzone then
@@ -1029,33 +1051,14 @@ function Plan:_run_generic_task(t)
         if priorities_module then
             priorities_module.checkidle(self)
         end
+    elseif t.type == TASK_TYPE.rescue_caged then
+        return self:rescue_caged(t)
+    elseif t.type == TASK_TYPE.dig_cistern then
+        return self:dig_cistern(t.room)
     elseif t.type == TASK_TYPE.monitor_cistern then
-        -- PERSISTENT task (C++ plan_cistern.cpp never deletes it):
-        -- coordinates the well-cistern input/output floodgates. Returns
-        -- (false, reason) — the reason lands in the task status.
-        local ok_m, keep, why = pcall(function()
-            return self:monitor_cistern()
-        end)
-        if not ok_m then
-            dfhack.printerr('[df-ai] cistern monitor failed: '
-                .. tostring(keep))
-            del = true
-        else
-            del = keep
-            reason = why
-        end
+        return self:monitor_cistern()
     elseif t.type == TASK_TYPE.monitor_room_value then
-        local ok_m, keep, why = pcall(function()
-            return self:monitor_room_value(t.room)
-        end)
-        if not ok_m then
-            dfhack.printerr('[df-ai] room-value monitor failed: '
-                .. tostring(keep))
-            del = true
-        else
-            del = keep
-            reason = why
-        end
+        return self:monitor_room_value(t.room)
     elseif t.type == TASK_TYPE.furnish then
         if t.room and t.furniture then
             del = self:try_furnish(t.room, t.furniture)
@@ -1066,20 +1069,22 @@ function Plan:_run_generic_task(t)
             del = true
         end
     else
-        -- task types without a ported handler (setup_farmplot,
-        -- rescue_caged, ...) must not clog the queue forever.
-        del = true
+        return self:quarantine(t, 'no generic handler')
     end
     return del, reason
 end
 
+function Plan:quarantine(t, reason)
+    self.unsupported_tasks[#self.unsupported_tasks+1] = t
+    self:_log_task(t, reason .. ' (saved separately)')
+    return true, reason
+end
+
 function Plan:_run_furniture_task(t)
-    if t.type == TASK_TYPE.furnish then
-        if t.room and t.furniture then
-            return self:try_furnish(t.room, t.furniture), ''
-        end
-    end
-    return true, ''
+    if t.type ~= TASK_TYPE.furnish then return self:quarantine(t, 'no furniture handler') end
+    if not t.room or not t.furniture then return self:quarantine(t, 'missing furniture reference') end
+    local done = self:try_furnish(t.room, t.furniture)
+    return done, t.furniture._wait_reason or ''
 end
 
 -- Walk a task queue. `which` is 'generic' or 'furniture'. Processes at
@@ -1118,13 +1123,30 @@ function Plan:_process_queue(which, budget)
                 and function(tt) return self:_run_generic_task(tt) end
                 or function(tt) return self:_run_furniture_task(tt) end
             -- one throwing task must not kill the queue
-            local ok, del, reason = pcall(runner, t)
+            local ok, del, reason
+            if t.retry_at and self:_tick_now() < t.retry_at then
+                ok, del, reason = true, false, t.last_status
+            else
+                t.retry_at = nil
+                ok, del, reason = pcall(runner, t)
+            end
             if not ok then
                 dfhack.printerr('[df-ai] task "' .. tostring(t.type) .. '" failed: ' .. tostring(del))
-                del = true -- drop the broken task, keep the queue moving
-                reason = ''
+                del, reason = false, tostring(del)
+                t.retry_at = self:_tick_now() + 1200
             end
             t.last_status = reason or ''
+            if not del then
+                if not ok then t.blocked = 'error'
+                elseif tostring(t.type):match('^construct_') then
+                    t.blocked = reason and reason ~= 'construction not ready' and 'materials' or 'access'
+                elseif t.type == TASK_TYPE.furnish then
+                    t.blocked = reason == 'waiting for excavation' and 'access'
+                        or reason and reason:find('waiting for construction') and 'labor' or 'materials'
+                elseif t.room and (t.room._dig_stall or 0) >= 2 then
+                    t.blocked = 'access'
+                else t.blocked = nil end
+            end
             if del then
                 -- next task slides into this index; do NOT advance
                 table.remove(tasks, self[idxfield])
@@ -1154,8 +1176,7 @@ function Plan:initial_phase()
     for _, r in ipairs(self.rooms) do
         if r.status == 'plan' then
             if r.type ~= 'corridor' then
-                r.status = 'dig'
-                self:add_task(TASK_TYPE.want_dig, r)
+                self:wantdig(r)
                 queued_rooms = queued_rooms + 1
                 all_done = false
             end
@@ -1165,8 +1186,7 @@ function Plan:initial_phase()
         -- Now dig corridors
         for _, r in ipairs(self.corridors) do
             if r.status == 'plan' then
-                r.status = 'dig'
-                self:add_task(TASK_TYPE.want_dig, r)
+                self:wantdig(r)
                 queued_corridors = queued_corridors + 1
                 all_done = false
             end
@@ -1201,11 +1221,20 @@ function Plan:checkrooms()
         self:initial_phase()
     end
 
+    -- Once a mine has cooled down, retry even when its original priority
+    -- rule has already fired or the citizen already has a reservation.
+    for _,r in ipairs(self.rooms) do
+        if r.status == 'plan' and r._dig_gave_up and not r.queue_dig
+            and self:_tick_now()-r._dig_gave_up >= DIG_GIVEUP_BACKOFF then
+            if self:wantdig(r,r.queue) then break end
+        end
+    end
+
     -- Recompute nrdig
     self.nrdig = {}
     for _, t in ipairs(self.tasks_generic) do
         if t.type == TASK_TYPE.dig_room or t.type == TASK_TYPE.dig_room_immediate then
-            if t.room then
+            if t.room and not t.blocked then
                 local q = t.room.queue or 0
                 local size = t.room:size()
                 if t.room.type ~= 'corridor' or size.z > 1 then
@@ -1300,7 +1329,7 @@ function Plan:checkroom(r)
         if f.bld_id >= 0 and not f.gave_up then
             local fb = self:_find_building(f.bld_id)
             if not fb then
-                f.bld_id = -1
+                f.bld_id, f._checked = -1, nil
                 f._vanish = (f._vanish or 0) + 1
                 if f._vanish > 3 then
                     f.gave_up = true
@@ -1379,6 +1408,13 @@ function Plan:smooth_room(r, engrave)
             end)
         end
     end)
+    local engraved = {}
+    if engrave then
+        for _,e in ipairs(df.global.world.event.engravings) do
+            local p = e.pos
+            engraved[p.x..','..p.y..','..p.z] = true
+        end
+    end
     local all_smooth = true
     for _, c in ipairs(candidates) do
         local ok_b, block = pcall(dfhack.maps.getTileBlock, c.x, c.y, c.z)
@@ -1397,36 +1433,44 @@ function Plan:smooth_room(r, engrave)
                         or shape == df.tiletype_shape.FLOOR
                 end
                 if ok_m and (mat == SM_STONE or mat == SM_MINERAL) and is_wall_floor then
-                    local hidden = pcall(function() return des.d.hidden end)
-                    local ok_h, h = pcall(function() return des.d.hidden end)
-                    local ok_d, dig = pcall(function() return des.dig end)
-                    local smooth = des.smooth
-                    if hidden and h then
+                    local k = c.x..','..c.y..','..c.z
+                    local smooth = df.tiletype.attrs[tt].special == df.tiletype_special.SMOOTH
+                    if not des.hidden and not engraved[k] and (smooth == engrave) then
                         all_smooth = false
-                    elseif ok_d and dig ~= df.tile_dig_designation.No and dig ~= nil then
-                        all_smooth = false
-                    elseif detail_jobs[c.x .. ',' .. c.y .. ',' .. c.z] then
-                        all_smooth = false
-                    elseif smooth == 2 and engrave then
-                        -- already engraved: counts as smooth for this pass
-                    elseif smooth == wanted then
-                        all_smooth = false
-                    elseif smooth == 0 or smooth == false then
-                        des.smooth = wanted
-                        pcall(function() block.occupancy[lx][ly].dig_marked = 0 end)
-                        block.flags.designated = true
-                    elseif engrave and smooth == 1 then
-                        des.smooth = 2
-                        pcall(function() block.occupancy[lx][ly].dig_marked = 0 end)
-                        block.flags.designated = true
-                    else
-                        all_smooth = false
+                        if des.dig == df.tile_dig_designation.No and not detail_jobs[k] and des.smooth == 0 then
+                            des.smooth = wanted
+                            block.flags.designated = true
+                        end
                     end
                 end
             end
         end
     end
     return all_smooth
+end
+
+-- Reserve one interior corner, away from entrances and other layouts.
+-- A statue is impassable, so do not narrow a hall or a small bedroom.
+function Plan:statue_site(r)
+    if not rooms_module or r.type == 'corridor' or r.type == 'workshop'
+        or r.max.x-r.min.x<2 or r.max.y-r.min.y<2 then return end
+    local function free(p)
+        local des,occ = dfhack.maps.getTileFlags(p)
+        if not des or des.hidden or des.flow_size > 0 or occ.building ~= 0
+            or df.tiletype.attrs[dfhack.maps.getTileType(p)].shape ~= df.tiletype_shape.FLOOR then return false end
+        for _,room in ipairs(self.rooms) do
+            if room ~= r and room:include(p) then return false end
+            for _,f in ipairs(room.layout) do
+                local d = math.abs(f.pos.x-p.x)+math.abs(f.pos.y-p.y)
+                if f.pos.z == p.z and (d == 0 or (d == 1 and f.type == 'door')) then return false end
+            end
+        end
+        return true
+    end
+    for _,x in ipairs{r.min.x,r.max.x} do for _,y in ipairs{r.min.y,r.max.y} do
+        local pos = {x=x,y=y,z=r.min.z}
+        if free(pos) then return rooms_module.furniture.new('statue',pos) end
+    end end
 end
 
 -- C++ Plan::monitor_room_value. Returns (delete_task, reason).
@@ -1450,7 +1494,20 @@ function Plan:monitor_room_value(r)
     elseif not self:smooth_room(r, true) then
         reason = reason .. ' (engraving)'
     else
-        reason = reason .. ' (TODO: statues)'
+        for _, f in ipairs(r.layout or {}) do
+            if f.type == 'statue' and not f._checked and not f.gave_up then
+                f.ignore = false
+                self:add_task(TASK_TYPE.furnish, r, f)
+                return false, reason .. ' (installing statue)'
+            end
+        end
+        local statue = self:statue_site(r)
+        if statue then
+            table.insert(r.layout,statue)
+            self:add_task(TASK_TYPE.furnish,r,statue)
+            return false,reason .. ' (reserving statue)'
+        end
+        reason = reason .. ' (no free statue site)'
     end
     return false, reason
 end
@@ -1473,6 +1530,10 @@ function Plan:construct_room(r)
         self:add_task(TASK_TYPE.construct_tradedepot, r)
     elseif r.type == 'windmill' then
         self:add_task(TASK_TYPE.construct_windmill, r)
+    elseif r.type == 'cistern' then
+        if r.cistern_type == 'well' then self:add_task(TASK_TYPE.dig_cistern,r) end
+        if r.workshop_room then self:wantdig(r.workshop_room) end
+        self:add_task(TASK_TYPE.monitor_cistern)
     elseif r.type == 'corridor' then
         -- corridors have no building; furnishing was queued by digroom
     else
@@ -1637,9 +1698,18 @@ end
 local function item_free_for_build(item)
     -- DFHack 53.16 exposes location and reservation through item flags.
     local f = item.flags
-    return f.on_ground and not (f.in_job or f.forbid or f.dump or f.removed
-        or f.garbage_collect or f.in_building or f.in_inventory or f.owned
-        or f.artifact or f.trader or f.on_fire)
+    if f.in_job or f.forbid or f.dump or f.removed or f.garbage_collect
+        or f.in_building or f.in_inventory or f.owned or f.artifact or f.trader
+        or f.on_fire or f.construction or f.encased then return false end
+    if f.on_ground then return true end
+    -- Finished goods can stay in the producing workshop until hauled.
+    local b = dfhack.items.getHolderBuilding(item)
+    if b and df.building_workshopst:is_instance(b) then
+        for _,slot in ipairs(b.contained_items) do
+            if slot.item == item then return slot.use_mode == df.building_item_role_type.TEMP end
+        end
+    end
+    return false
 end
 
 -- one fire-safe check per item (vmethod: 1 = fire, 2 = magma)
@@ -1948,6 +2018,100 @@ function Plan:configure_stockpile(bld, stype)
     end
 end
 
+-- Mud is a per-tile deposit. A spatter elsewhere in the block does
+-- not make this field fertile. Unknown tiles and wet exits stop filling.
+local function farm_state(r)
+    local m, dry, wet = df.tiletype_material, 0, 0
+    local z = r.min.z
+    for x=r.min.x-1,r.max.x+1 do
+        for y=r.min.y-1,r.max.y+1 do
+            local b = dfhack.maps.getTileBlock(x,y,z)
+            if not b then return 'unknown terrain' end
+            local i,j = x%16,y%16
+            local des = b.designation[i][j]
+            local attr = df.tiletype.attrs[b.tiletype[i][j]]
+            local outside = x<r.min.x or x>r.max.x or y<r.min.y or y>r.max.y
+            if not des or not attr or not des.flow_size then return 'unknown terrain' end
+            if des.flow_size > 0 then
+                if outside or des.flow_size > 1 or des.liquid_type then return 'unsafe water level' end
+                wet = wet + 1
+            end
+            if not outside then
+                local mat = attr.material
+                if attr.shape ~= df.tiletype_shape.FLOOR then return 'waiting for level floor' end
+                local fertile = mat == m.SOIL or mat == m.GRASS_LIGHT or mat == m.GRASS_DARK
+                    or mat == m.GRASS_DEAD or mat == m.GRASS_DRY or mat == m.PLANT
+                if not fertile then
+                    for _, e in ipairs(b.block_events or {}) do
+                        if e:getType() == df.block_square_event_type.material_spatter
+                            and e.mat_type == df.builtin_mats.MUD and e.amount[i][j] > 0 then
+                            fertile = true break
+                        end
+                    end
+                end
+                if not fertile then dry = dry + 1 end
+            end
+        end
+    end
+    if dry > 0 then return 'dry stone',wet end
+    if wet > 0 then return 'waiting for evaporation' end
+    return 'ready'
+end
+
+function Plan:monitor_farm_irrigation(pond)
+    local field = pond and pond.workshop_room
+    if not field or not pond.temporary then return self:quarantine({type='monitor_farm_irrigation',room=pond}, 'unlinked pond') end
+    local zone = self:_find_building(pond.bld_id)
+    if zone and (zone:getType() ~= df.building_type.Civzone or zone:getSubtype() ~= df.civzone_type.Pond) then
+        zone, pond.bld_id = nil, -1
+    end
+    if zone then zone.zone_settings.pond.flag.keep_filled = false end
+    local state,wet = farm_state(field)
+    if state == 'ready' or field.bld_id >= 0 then
+        if zone then zone.spec_sub_flag.active = false end
+        return true, 'irrigation complete'
+    end
+    if state ~= 'dry stone' then return false, state end
+    local p = pond.min
+    if p.z ~= field.min.z+1 or not field:include{x=p.x,y=p.y,z=p.z-1}
+        or not pond:is_dug() then return false, 'waiting for safe inlet' end
+    if not zone then
+        if not self:try_construct_activityzone(pond) then return false, 'waiting for pond' end
+        zone = self:_find_building(pond.bld_id)
+    end
+    if not zone then return false, 'waiting for pond' end
+    self.irrigating = self.irrigating or {}
+    self.irrigating[pond] = wet or 0
+    zone.spec_sub_flag.active = true
+    zone.zone_settings.pond.flag.keep_filled = true
+    return false, 'waiting for bucket irrigation'
+end
+
+-- One bucket often wets only the central tile. Cut off at any change in
+-- coverage or depth above one, then recheck the perimeter before another.
+function Plan:check_irrigation()
+    for pond,initial in pairs(self.irrigating) do
+        local ok,state,wet = pcall(farm_state,pond.workshop_room)
+        if not ok or state ~= 'dry stone' or wet ~= initial then
+            local zone = self:_find_building(pond.bld_id)
+            if zone then zone.zone_settings.pond.flag.keep_filled = false end
+            self.irrigating[pond] = nil
+        end
+    end
+    if not next(self.irrigating) then self.irrigating = nil end
+end
+
+function Plan:stop_irrigation()
+    for _, pond in ipairs(self.room_category.pond or {}) do
+        if pond.temporary and pond.bld_id >= 0 then
+            local zone = self:_find_building(pond.bld_id)
+            if zone and zone:getType()==df.building_type.Civzone and zone:getSubtype()==df.civzone_type.Pond then
+                zone.zone_settings.pond.flag.keep_filled = false
+            end
+        end
+    end
+end
+
 function Plan:try_construct_farmplot(r)
     if not r then return false end
 
@@ -1957,13 +2121,23 @@ function Plan:try_construct_farmplot(r)
 
     local width = (r.max.x - r.min.x) + 1
     local height = (r.max.y - r.min.y) + 1
+    local state = farm_state(r)
+    if state ~= 'ready' then
+        for _, pond in ipairs(self.room_category.pond or {}) do
+            if pond.temporary and pond.workshop_room == r then
+                self:add_task(TASK_TYPE.monitor_farm_irrigation, pond)
+                break
+            end
+        end
+        return false, state
+    end
     local bld = construct_at(r, df.building_type.FarmPlot, -1, -1, nil, width, height)
     if bld then
         r.bld_id = bld.id
         self:_log('farm plot designated at ' .. tostring(r.min.x) .. ','
             .. tostring(r.min.y) .. ',' .. tostring(r.min.z)
             .. ' (bld ' .. bld.id .. ')')
-        -- v50 farmplots plant via plant_id[season]; stocks module fills the crop
+        self:add_task(TASK_TYPE.setup_farmplot, r)
         return true
     end
     return false
@@ -1992,6 +2166,8 @@ function Plan:try_construct_activityzone(r)
 
     local width = (r.max.x - r.min.x) + 1
     local height = (r.max.y - r.min.y) + 1
+    local extents = df.reinterpret_cast(df.building_extents_type, df.new('uint8_t', width*height))
+    for i=0,width*height-1 do extents[i] = 1 end
     local bld, err = dfhack.buildings.constructBuilding{
         type = df.building_type.Civzone,
         subtype = subtype,
@@ -2001,7 +2177,7 @@ function Plan:try_construct_activityzone(r)
         height = height,
         fields = {
             assigned_unit_id = -1,
-            room = { x = r.min.x, y = r.min.y, width = width, height = height },
+            room = { x = r.min.x, y = r.min.y, width = width, height = height, extents = extents },
         },
     }
     if not bld then
@@ -2153,14 +2329,18 @@ function Plan:try_furnish(r, f)
     if f.bld_id and f.bld_id >= 0 then
         local fb = self:_find_building(f.bld_id)
         if fb then
+            if f.pos and (fb.x1~=f.pos.x or fb.y1~=f.pos.y or fb.z~=f.pos.z) then
+                f.bld_id,f._checked = -1,nil
+                f._wait_reason = 'building moved'
+                return false
+            end
             if not f._checked then
                 local ok_c, done = pcall(function()
                     return self:_furnish_check(r, f, fb)
                 end)
                 if not ok_c then
-                    dfhack.printerr('[df-ai] furnish check failed: '
-                        .. tostring(done))
-                    return true
+                    f._wait_reason = 'furnish check failed: ' .. tostring(done)
+                    return false
                 end
                 if not done then return false end
                 f._checked = true
@@ -2173,6 +2353,7 @@ function Plan:try_furnish(r, f)
     -- doors/statues) complete without building — priority rules flip
     -- the ignore flag later
     if f.ignore then return true end
+    if r.type == 'pond' and r.temporary and f.type == 'hatch' and r.workshop_room and r.workshop_room.bld_id < 0 then return false end
     if f.gave_up then return true end
 
     local pos = f.pos
@@ -2280,9 +2461,20 @@ function Plan:try_furnish(r, f)
     -- Reserve a real door or bed instead of repeatedly creating jobs
     -- that DF cancels while the workshop is still producing furniture.
     local items
-    if f.type == 'bed' or f.type == 'door' then
-        items = find_build_materials(f.type:upper(), 1)
+    local material = ({bed='BED',door='DOOR',statue='STATUE',lever='TRAPPARTS',
+        cage_trap='TRAPPARTS',hatch='HATCH_COVER',floodgate='FLOODGATE',
+        chair='CHAIR',table='TABLE',cabinet='CABINET',coffin='COFFIN',chest='BOX'})[f.type]
+    if f.type == 'well' then
+        items = {}
+        for _,category in ipairs{'BLOCKS','CHAIN','BUCKET','TRAPPARTS'} do
+            local item = find_build_materials(category,1)[1]
+            if not item then f._wait_reason = 'waiting for '..category return false end
+            table.insert(items,item)
+        end
+    elseif material then
+        items = find_build_materials(material, 1)
         if #items == 0 then
+            if f.type == 'statue' and self.ai.stocks then self.ai.stocks.need_statue = true end
             f._wait_reason = 'waiting for ' .. f.type
             return false
         end
@@ -2299,6 +2491,7 @@ function Plan:try_furnish(r, f)
     local ok, bld = pcall(dfhack.buildings.constructBuilding, spec_table)
     if ok and bld then
         f.bld_id = bld.id
+        f._checked = nil
         f._wait_reason = nil
         -- C++ try_furnish_archerytarget: aim direction from the target's
         -- position — without it v50 archery targets are unusable for
@@ -2316,7 +2509,7 @@ function Plan:try_furnish(r, f)
         self:_log('placed ' .. tostring(f.type) .. ' at '
             .. pos.x .. ',' .. pos.y .. ',' .. pos.z
             .. ' (bld ' .. bld.id .. ')')
-        return true
+        return false
     end
     f.bld_id = -1
     f._attempts = (f._attempts or 0) + 1
@@ -2344,7 +2537,8 @@ function Plan:_furnish_check(r, f, bld)
     local ok_s, stage, max = pcall(function()
         return bld:getBuildStage(), bld:getMaxBuildStage()
     end)
-    if ok_s and stage and max and stage < max then
+    if not ok_s or not stage or not max then return false end
+    if stage < max then
         f._wait_reason = 'waiting for construction (' .. tostring(stage)
             .. '/' .. tostring(max) .. ')'
         return false
@@ -2392,15 +2586,15 @@ function Plan:_furnish_check(r, f, bld)
     end
 
     -- r3.8 C++ setup_lever: once the lever is BUILT, link it to its
-    -- target (floodgate), pull it once (neutral state), and start the
+    -- target (floodgate) while closed, then start the
     -- cistern monitor for input levers.
     if f.type == 'lever' and f.target then
         local ok_l, done = pcall(function()
             return self:setup_lever(r, f)
         end)
         if not ok_l then
-            dfhack.printerr('[df-ai] lever setup failed: ' .. tostring(done))
-            return true
+            f._wait_reason = 'lever setup failed: ' .. tostring(done)
+            return false
         end
         if not done then
             f._wait_reason = 'lever link pending'
@@ -2442,9 +2636,7 @@ end
 -- cistern under the well). setup_lever links each lever to its
 -- floodgate with a real LinkBuildingToTrigger job (2 mechanisms);
 -- monitor_cistern then coordinates the gates so the cistern fills
--- without flooding the fort. The C++ channel_enable/test-gate block
--- (0.47 river aqueducts) has no template data in generic01 and is
--- intentionally not ported.
+-- without flooding the fort. Only the monitor authorizes a pull.
 -- ============================================================
 
 -- C++ Plan::pull_lever: queue a PullLever job on the lever building
@@ -2478,6 +2670,74 @@ function Plan:pull_lever(f)
     return true, 'waiting for someone to pull the lever'
 end
 
+-- A linkage is safe only when every mechanism leads to the one
+-- intended building. In particular a player's second target vetoes pulls.
+local function linkage(lever, target)
+    if not lever or lever:getType() ~= df.building_type.Trap
+        or lever:getSubtype() ~= df.trap_type.Lever then return 'invalid' end
+    if #lever.linked_mechanisms == 0 then return 'unlinked' end
+    for _,m in ipairs(lever.linked_mechanisms) do
+        if not target or dfhack.items.getHolderBuilding(m) ~= target then return 'foreign' end
+    end
+    return 'linked'
+end
+
+function Plan:cage_status(item)
+    local found = false
+    for _,ref in ipairs(item.general_refs) do
+        if ref:getType() == df.general_ref_type.CONTAINS_UNIT then
+            local u = ref:getUnit()
+            if not u or not dfhack.units.isAlive(u) or not dfhack.units.isCitizen(u)
+                or dfhack.units.isInvader(u) then return 'unsafe' end
+            found = true
+        end
+    end
+    return found and 'citizens' or 'empty'
+end
+
+function Plan:rescue_caged(t)
+    local r,f = t.room,t.furniture
+    if not r or r.type ~= 'releasecage' or not f or f.type ~= 'lever' or f.target then
+        return self:quarantine(t,'missing dedicated rescue lever')
+    end
+    local item = df.item.find(t.item_id)
+    if not item or item:getType() ~= df.item_type.CAGE then return true,'cage gone' end
+    local status = self:cage_status(item)
+    local b = t.building_id and self:_find_building(t.building_id)
+    if b and (b:getType() ~= df.building_type.Cage or not r:include{x=b.x1,y=b.y1,z=b.z}) then
+        return self:quarantine(t,'unexpected cage building')
+    end
+    if status == 'unsafe' then return true,'unsafe cage occupants' end
+    if status == 'empty' then
+        if b and dfhack.items.getHolderBuilding(item) == b then dfhack.buildings.deconstruct(b) end
+        return true,'cage emptied'
+    end
+    local lever = self:_find_building(f.bld_id)
+    if not lever or lever:getBuildStage() < lever:getMaxBuildStage() then return false,'waiting for lever' end
+    local state = linkage(lever,b)
+    if state == 'foreign' or state == 'invalid' then return false,'unsafe lever target' end
+    if #lever.jobs > 0 then return false,'lever busy' end
+    if not b then
+        if not item.flags.on_ground or not item_free_for_build(item) then return false,'waiting for cage' end
+        for x=r.min.x,r.max.x do for y=r.min.y,r.max.y do
+            local pos = {x=x,y=y,z=r.min.z}
+            local des,occ = dfhack.maps.getTileFlags(pos)
+            if des and not des.hidden and des.flow_size == 0 and occ.building == 0
+                and df.tiletype.attrs[dfhack.maps.getTileType(pos)].shape == df.tiletype_shape.FLOOR then
+                local cage = dfhack.buildings.constructBuilding{type=df.building_type.Cage,pos=pos,items={item}}
+                if cage then t.building_id = cage.id end
+                return false,'securing cage'
+            end
+        end end
+        return false,'waiting for release space'
+    end
+    if b:getBuildStage() < b:getMaxBuildStage() then return false,'securing cage' end
+    if dfhack.items.getHolderBuilding(item) ~= b then return self:quarantine(t,'cage replaced') end
+    if state == 'unlinked' then return self:link_lever(f,{bld_id=b.id}) end
+    local _,reason = self:pull_lever(f)
+    return false,reason
+end
+
 -- C++ Plan::link_lever: queue a LinkBuildingToTrigger job wiring the
 -- lever building to its target floodgate. Idempotent: returns true
 -- once linked (or a link job is pending returns false-wait).
@@ -2500,35 +2760,10 @@ function Plan:link_lever(src, dst)
         return false, 'lever target not constructed'
     end
 
-    -- already linked? (mechanisms inside the lever reference the target)
-    local already = false
-    pcall(function()
-        for _, ci in ipairs(bld.contained_items or {}) do
-            for _, ref in ipairs(ci.item.general_refs or {}) do
-                if ref:getType() == df.general_ref_type.BUILDING_TRIGGERTARGET
-                    and ref.building_id == tbld.id then
-                    already = true
-                end
-            end
-        end
-    end)
-    if already then return true, 'linked' end
-
-    -- link job already queued for this target?
-    for _, job in ipairs(bld.jobs or {}) do
-        if job.job_type == df.job_type.LinkBuildingToTrigger then
-            for _, ref in ipairs(job.general_refs or {}) do
-                if ref:getType() == df.general_ref_type.BUILDING_TRIGGERTARGET
-                    and ref.building_id == tbld.id then
-                    return false, 'waiting for lever to be linked to target'
-                end
-            end
-        end
-    end
-
-    if #(bld.jobs or {}) >= 10 then
-        return false, 'lever job list is full'
-    end
+    local state = linkage(bld,tbld)
+    if state == 'linked' then return true,'linked' end
+    if state ~= 'unlinked' then return false,'unexpected lever target' end
+    if #bld.jobs > 0 then return false,'lever busy' end
 
     local mechas = find_build_materials('TRAPPARTS', 2)
     if #mechas < 2 then
@@ -2570,181 +2805,160 @@ function Plan:setup_lever(r, f)
     if not linked then
         return false
     end
-    self:pull_lever(f)
     if f.internal then
         self:add_task(TASK_TYPE.monitor_cistern)
     end
     return true
 end
 
--- floodgate state helpers (C++ gate_flags: closed/closing/opening)
-local function gate_closed(bld)
-    if not bld then return true end
-    local ok, res = pcall(function()
-        local gf = bld.gate_flags
-        local shut = gf.closed or gf.closing
-        return shut and not gf.opening
-    end)
-    return ok and res or true
+local function water_tile(p)
+    local block = dfhack.maps.getTileBlock(p.x,p.y,p.z)
+    if not block then return end
+    local i,j = p.x%16,p.y%16
+    local des = block.designation[i][j]
+    local attr = df.tiletype.attrs[block.tiletype[i][j]]
+    if not attr or not des or des.liquid_type or des.water_table then return end
+    return des.flow_size,attr.shape,attr.material
 end
 
-local function lever_linked(bld)
-    if not bld then return false end
-    local ok, res = pcall(function()
-        return #bld.linked_mechanisms > 0
-    end)
-    return ok and res or false
-end
-
-local function flow_size_at(pos)
-    local ok, res = pcall(function()
-        local des = dfhack.maps.getTileDesignation(pos)
-        return des and des.flow_size or 0
-    end)
-    return ok and res or 0
-end
-
--- C++ Plan::monitor_cistern — PERSISTENT task coordinating the well
--- cistern gates. Simplified r3.8 port: the channel_enable/test-gate
--- phase (0.47 river probing) is omitted — generic01 has no data for
--- it; the fill coordination is faithful.
-function Plan:monitor_cistern()
-    if not self._mc then
-        local cist, reserve
-        for _, r in ipairs(self.rooms) do
-            if r.type == 'cistern' then
-                if r.cistern_type == 'well' and not cist then cist = r end
-                if r.cistern_type == 'reserve' and not reserve then reserve = r end
+-- Work back towards the access stair, one column at a time. Never
+-- channel the bottom floor or designate work under an occupied tile.
+function Plan:dig_cistern(r)
+    if not r or r.cistern_type ~= 'well' or r.max.z<=r.min.z then return true,'invalid basin' end
+    local shape = df.tiletype_shape
+    local stair
+    for _,f in ipairs(r.layout) do
+        if f.pos.x==r.min.x-1 and f.dig==df.tile_dig_designation.UpStair then stair=f.pos.y end
+    end
+    if not stair then return false,'missing west access stair' end
+    for z=r.min.z+1,r.max.z do
+        for x=r.max.x,r.min.x,-1 do
+            local next_tile,dist = nil,-1
+            for y=r.min.y,r.max.y do
+                local p = {x=x,y=y,z=z}
+                local depth,t = water_tile(p)
+                if depth~=0 then return false,'wet or unknown basin' end
+                if t == shape.FLOOR then
+                    if math.abs(y-stair)>dist then next_tile,dist=p,math.abs(y-stair) end
+                elseif t ~= (shape.EMPTY or shape.OPEN_SPACE) and t ~= shape.RAMP_TOP then
+                    return false,'waiting for excavation'
+                end
+            end
+            if next_tile then
+                for _,u in ipairs(df.global.world.units.active) do
+                    if u.pos.x==x and u.pos.y==next_tile.y and u.pos.z<=z and u.pos.z>=r.min.z then
+                        return false,'waiting for basin to clear'
+                    end
+                end
+                local below = water_tile{x=x,y=next_tile.y,z=z-1}
+                if below~=0 then return false,'unsafe lower basin' end
+                self:dig_tile(x,next_tile.y,z,df.tile_dig_designation.Channel)
+                return false,'channeling intermediate floor'
             end
         end
-        if not cist or not reserve then
-            return false, 'no well cistern pair'
-        end
-        local lever_in, lever_out
-        for _, r in ipairs(self.rooms) do
-            for _, f in ipairs(r.layout or {}) do
-                if f.type == 'lever' and f.target then
-                    if f.internal then
-                        lever_in = lever_in or f
-                    else
-                        lever_out = lever_out or f
-                    end
+    end
+    r.channeled = true
+    return true,'basin ready'
+end
+
+local function complete(b,kind)
+    return b and b:getType()==kind and b:getBuildStage()==b:getMaxBuildStage()
+end
+
+-- Never command both gates in the same pass. In DF an opening/closing
+-- gate remains in transit after the lever job itself disappears.
+function Plan:gate_action(input,output,reserve,basin,safe)
+    if input.opening or input.closing or output.opening or output.closing then return nil,'gate in motion' end
+    if not safe or not reserve or not basin or basin>=6 then
+        if not input.closed then return 'input','isolating river' end
+        if not output.closed then return 'output','isolating well' end
+        return nil,'isolated'
+    end
+    if not input.closed then
+        if not output.closed or reserve>=6 then return 'input','closing input' end
+        return nil,'filling reserve'
+    end
+    if not output.closed then
+        if reserve<=1 then return 'output','closing output' end
+        return nil,'filling well'
+    end
+    if reserve>=6 then return 'output','opening output' end
+    return 'input','opening input'
+end
+
+function Plan:monitor_cistern()
+    local c,r,well,input,output
+    for _,room in ipairs(self.room_category.cistern or {}) do
+        if room.cistern_type=='reserve' then r=room elseif room.cistern_type=='well' then c=room end
+    end
+    if not c or not r or not r.intake or not r.workshop_room or c.workshop_room~=r.workshop_room then
+        return false,'no validated intake'
+    end
+    for _,f in ipairs(r.workshop_room.layout) do
+        if f.type=='well' then well=self:_find_building(f.bld_id) end
+        if f.type=='lever' and f.target then
+            for _,gate in ipairs(r.layout) do
+                if gate==f.target and gate.type=='floodgate' then
+                    if f.internal then input=f else output=f end
                 end
             end
         end
-        if not lever_in or not lever_out then
-            return false, 'cistern levers not found'
-        end
-        self._mc = {
-            cistern = cist, reserve = reserve,
-            lever_in = lever_in, lever_out = lever_out,
-        }
-        self:_log('cistern monitor started (well cistern)')
     end
-    local mc = self._mc
-
-    local l_in = self:_find_building(mc.lever_in.bld_id or -1)
-    local f_in = mc.lever_in.target
-        and self:_find_building(mc.lever_in.target.bld_id or -1) or nil
-    local l_out = self:_find_building(mc.lever_out.bld_id or -1)
-    local f_out = mc.lever_out.target
-        and self:_find_building(mc.lever_out.target.bld_id or -1) or nil
-
-    -- phase 1 (C++): input linked and open → activate the reserve's
-    -- furniture (floodgates were ignore=true so workers could not be
-    -- walled in before the input gate existed)
-    if l_in and f_in and not f_out and lever_linked(l_in) then
-        if gate_closed(f_in) then
-            self:pull_lever(mc.lever_in)
-            return false, 'opening input floodgate'
-        end
-        local changed = false
-        for _, f in ipairs(mc.reserve.layout or {}) do
-            if f.ignore then
-                f.ignore = false
-                changed = true
-            end
-        end
-        if changed then
-            self:furnish_room(mc.reserve)
+    if not input or not output then return false,'missing controls' end
+    local function control(f)
+        local gate = self:_find_building(f.target.bld_id)
+        local lever = self:_find_building(f.bld_id)
+        if complete(gate,df.building_type.Floodgate) and complete(lever,df.building_type.Trap)
+            and linkage(lever,gate)=='linked' and #lever.jobs==0 then return gate.gate_flags end
+    end
+    local gi = control(input)
+    if not gi then return false,'waiting for input link' end
+    local safe = c.channeled and complete(well,df.building_type.Well) and r:is_dug()
+    local route = false
+    for _,hall in ipairs(self.corridors) do
+        if hall.corridor_type=='aqueduct' and hall.workshop_room==r then
+            route = true
+            if not hall:is_dug() then safe=false end
+        elseif not hall.outdoor and hall.status~='plan' and hall.corridor_type~='aqueduct' then
+            for x=hall.min.x,hall.max.x do for y=hall.min.y,hall.max.y do
+                for z=hall.min.z,hall.max.z do if water_tile{x=x,y=y,z=z}~=0 then safe=false end end
+            end end
         end
     end
-
-    if not l_in or not f_in or not l_out or not f_out then
-        return false, 'waiting for mechanic'
+    for _,u in ipairs(df.global.world.units.active) do
+        if r:include(u.pos) or c:include(u.pos) then safe=false end
+        for _,hall in ipairs(self.corridors) do
+            if hall.workshop_room==r and hall:include(u.pos) then safe=false end
+        end
     end
-    if not lever_linked(l_in) or not lever_linked(l_out) then
-        return false, 'waiting for levers to be linked'
+    if safe and route and output.target.ignore then
+        output.target.ignore=false
+        self:furnish_room(r)
     end
-    if #(l_in.jobs or {}) > 0 or #(l_out.jobs or {}) > 0 then
-        return false, 'lever waiting to be pulled'
+    local go = control(output)
+    if not go then
+        if not gi.closed and not gi.opening and not gi.closing then self:pull_lever(input) end
+        return false,'waiting for output link'
     end
-
-    -- mechanisms are flowing again: activate the entrance cage traps
-    -- (C++ defers them until the cistern levers are linked)
-    if self.fort_entrance and not self._mc_entrance_done then
-        local changed = false
-        for _, f in ipairs(self.fort_entrance.layout or {}) do
-            if f.ignore then
-                f.ignore = false
-                changed = true
-            end
+    local p = r.intake
+    local river,_,mat = water_tile{x=p.rx,y=p.ry,z=p.z}
+    local _,plug = water_tile(p)
+    local m = df.tiletype_material
+    safe = safe and route and river and river>0 and (mat==m.RIVER or mat==m.BROOK)
+    if safe and plug==df.tiletype_shape.WALL and gi.closed and go.closed
+        and not gi.opening and not go.opening and not gi.closing and not go.closing then
+        local depth,shape = water_tile{x=p.x,y=p.y,z=p.z+1}
+        if depth==0 and shape==df.tiletype_shape.FLOOR and not dfhack.buildings.findAtTile(p.x,p.y,p.z+1) then
+            self:dig_tile(p.x,p.y,p.z+1,df.tile_dig_designation.Channel)
         end
-        if changed then
-            self:furnish_room(self.fort_entrance)
-        end
-        self._mc_entrance_done = true
+        return false,'opening sealed intake from bank'
     end
-
-    local f_in_closed = gate_closed(f_in)
-    local f_out_closed = gate_closed(f_out)
-
-    -- water levels (C++: cistern pos z+1 = top floor; reserve pos)
-    local cpos = mc.cistern:pos()
-    local cistlvl = flow_size_at({ x = cpos.x, y = cpos.y, z = cpos.z + 1 })
-    local rpos = mc.reserve:pos()
-    local resvlvl = flow_size_at(rpos)
-
-    if resvlvl <= 1 then
-        -- reserve empty: close the output, open the input
-        if not f_out_closed then
-            self:pull_lever(mc.lever_out)
-            return false, 'reserve empty; closing output'
-        elseif f_in_closed then
-            self:pull_lever(mc.lever_in)
-            return false, 'reserve empty; opening input'
-        end
-        return false, 'reserve empty; filling'
-    elseif resvlvl >= 7 then
-        -- reserve full: close the input, drain into the cistern
-        if not f_in_closed then
-            self:pull_lever(mc.lever_in)
-            return false, 'reserve full; closing input'
-        end
-        if cistlvl < 7 then
-            if f_out_closed then
-                self:pull_lever(mc.lever_out)
-                return false, 'cistern filling (' .. cistlvl .. '/7); opening output'
-            end
-            return false, 'cistern filling (' .. cistlvl .. '/7)'
-        end
-        if not f_out_closed then
-            self:pull_lever(mc.lever_out)
-            return false, 'cistern full; closing output'
-        end
-        return false, 'cistern full'
-    end
-
-    -- mid-fill: ensure exactly one gate is open
-    if f_in_closed and f_out_closed then
-        if resvlvl >= 6 and cistlvl < 7 then
-            self:pull_lever(mc.lever_out)
-            return false, 'opening output'
-        end
-        self:pull_lever(mc.lever_in)
-        return false, 'opening input'
-    end
-    return false, ('cistern %d/7, reserve %d/7'):format(cistlvl, resvlvl)
+    safe = safe and (plug==df.tiletype_shape.RAMP or plug==df.tiletype_shape.FLOOR)
+    local basin = c:pos()
+    basin.z = c.max.z
+    local action,why = self:gate_action(gi,go,water_tile(r:pos()),water_tile(basin),safe)
+    if action then self:pull_lever(action=='input' and input or output) end
+    return false,why
 end
 
 -- ============================================================
@@ -2902,6 +3116,7 @@ function Plan:getbedroom(unit_id)
     -- migrants stayed homeless forever once pre-dug rooms ran out.
     for _, r in ipairs(rooms) do
         if r.owner == unit_id then
+            self:wantdig(r,-1)
             return r
         end
     end
@@ -2966,15 +3181,55 @@ function Plan:getcoffin()
     end
 end
 
+-- Consume planned capacity before looking for another site. At most one
+-- addition per day, including when a migration wave arrives all at once.
+function Plan:expand_capacity(citizens)
+    if not self.setup_done or not self.fort_entrance or not blueprint_module
+        or not blueprint_module.extension or self:_tick_now() < (self.next_growth or 0) then return end
+    self.next_growth = self:_tick_now()+1200
+    local pop, seats = count_users({users=citizens}), 0
+    for _,r in ipairs(self.room_category.dininghall or {}) do
+        local chairs,tables = 0,0
+        for _,f in ipairs(r.layout) do
+            if f.type == 'chair' then chairs = chairs + (f.has_users or 0) end
+            if f.type == 'table' then tables = tables + (f.has_users or 0) end
+        end
+        seats = seats + math.min(chairs,tables)
+    end
+    local requests = {}
+    if #(self.room_category.bedroom or {}) < pop then table.insert(requests,{'bedroom',-1}) end
+    if seats < pop then table.insert(requests,{'dininghall',-2}) end
+    for _,subtype in ipairs{df.workshop_type.Still,df.workshop_type.Kitchen} do
+        local required = math.ceil(pop/20)
+        for _,r in ipairs(self.room_category.workshop or {}) do
+            if r.workshop_type == subtype and required > 0 then
+                self:wantdig(r,0)
+                required = required-1
+            end
+        end
+        if required > 0 then table.insert(requests,{'workshop',0,subtype}) end
+    end
+    if #requests == 0 then return end
+    self.growth_kind = (self.growth_kind or 0)%#requests+1
+    local kind,q,subtype = table.unpack(requests[self.growth_kind])
+    local r = blueprint_module.extension(self,rooms_module,kind,subtype)
+    if not r then return end
+    table.insert(self.rooms,r)
+    self.room_category[kind] = self.room_category[kind] or {}
+    table.insert(self.room_category[kind],r)
+    self:wantdig(r,q)
+    self:_log('expanded for ' .. pop .. ' citizens: ' .. describe_room(r))
+end
+
 -- C++ Plan::getdiningroom — shared-furniture users: farm work rights +
 -- one table + one chair per dwarf in the dining hall.
 function Plan:getdiningroom(unit_id)
     if not self.ai.population then return end
 
-    -- already has a spot?
+    local seated = false
     for _, r in ipairs(self.room_category['dininghall'] or {}) do
         for _, f in ipairs(r.layout) do
-            if f.users and f.users[unit_id] then return end
+            if f.users and f.users[unit_id] then seated = true end
         end
     end
 
@@ -3007,6 +3262,7 @@ function Plan:getdiningroom(unit_id)
     end
 
     for _, r in ipairs(self.room_category['dininghall'] or {}) do
+        if seated then return true end
         local free_table, free_chair
         for _, f in ipairs(r.layout) do
             if f.type == 'table' and f.has_users
@@ -3018,7 +3274,7 @@ function Plan:getdiningroom(unit_id)
                 free_chair = f
             end
         end
-        if free_table or free_chair then
+        if free_table and free_chair then
             self:wantdig(r, -2)
             for _, f in ipairs { free_table, free_chair } do
                 if f then
@@ -3030,7 +3286,7 @@ function Plan:getdiningroom(unit_id)
             if r.status == 'finished' then
                 self:furnish_room(r)
             end
-            return
+            return true
         end
     end
 end
@@ -3202,8 +3458,8 @@ end
 -- bedroom + jail cells for citizens/10.
 function Plan:new_citizen(uid)
     self:add_task(TASK_TYPE.check_idle)
-    self:getdiningroom(uid)
-    self:getbedroom(uid)
+    local seated = self:getdiningroom(uid)
+    local bedroom = self:getbedroom(uid)
 
     local pop = self.ai.population
     local required_jail_cells = pop and math.floor(pop:citizen_count() / 10) or 0
@@ -3225,6 +3481,7 @@ function Plan:new_citizen(uid)
             end
         end
     end
+    return seated and bedroom ~= nil
 end
 
 -- C++ Plan::del_citizen — free the bedroom/dining spot of a lost dwarf
@@ -3703,6 +3960,7 @@ function Plan:status()
         table.insert(parts, '  Placement: ' .. self.builder.status)
     end
     table.insert(parts, '  Past initial phase: ' .. tostring(self.past_initial_phase))
+    table.insert(parts, '  Unsupported tasks: ' .. #self.unsupported_tasks)
     table.insert(parts, '  Setup done: ' .. tostring(self.setup_done))
     table.insert(parts, '  Fort entrance: ' .. tostring(self.fort_entrance))
     return table.concat(parts, '\n')

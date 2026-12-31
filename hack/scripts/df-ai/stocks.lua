@@ -213,6 +213,7 @@ local function classify_item(item)
 
     -- Tools: pick/axe/etc by raw id
     if t == IT.TOOL then
+        if item:getSubtype() == compat.tool_subtype('FOOD_STORAGE') and item:getSubtype() >= 0 then return 'food_storage' end
         local sid = subtype_id(item) or ''
         for pat, cat in pairs(TOOL_CLASS) do
             if sid:find(pat) then return cat end
@@ -270,6 +271,31 @@ function Stocks.new(ai)
     return o
 end
 
+local function kitchen_bans()
+    local k = df.global.plotinfo.kitchen
+    local out = {}
+    for i,item in ipairs(k.item_types) do
+        if k.exc_types[i].Cook then
+            local entry = {item,k.item_subtypes[i],k.mat_types[i],k.mat_indices[i]}
+            out[table.concat(entry,'/')] = entry
+        end
+    end
+    return out
+end
+
+-- Restore only exclusions introduced by this instance. A player change
+-- to the barrel reservation while the AI is active takes precedence.
+function Stocks:restore_settings()
+    local stock = df.global.plotinfo.stockpile
+    if self.reserved_before and stock.reserved_barrels == 5 then
+        stock.reserved_barrels = self.reserved_before
+    end
+    for _,entry in pairs(self.added_bans or {}) do
+        dfhack.kitchen.removeExclusion({Cook=true},table.unpack(entry))
+    end
+    self.added_bans,self.reserved_before = nil,nil
+end
+
 function Stocks:startup()
     -- r3.13: purge manager orders DF cannot name (saves poisoned by an
     -- older build crash on every load until they are gone)
@@ -280,13 +306,19 @@ function Stocks:startup()
     --     happily boils the drink supply into roasts (slow starvation)
     --   * reserve 5 barrels for drink production
     pcall(function()
-        dfhack.run_command('ban-cooking booze honey tallow seeds')
-        dfhack.println('[df-ai] kitchen bans: booze honey tallow seeds')
+        local before = kitchen_bans()
+        dfhack.run_command('ban-cooking booze honey tallow seeds brew')
+        self.added_bans = self.added_bans or {}
+        for key,entry in pairs(kitchen_bans()) do
+            if not before[key] then self.added_bans[key] = entry end
+        end
+        dfhack.println('[df-ai] kitchen bans: booze honey tallow seeds brew')
     end)
     pcall(function()
         local sp = df.global.plotinfo.stockpile
-        if sp and sp.reserved_barrels then
-            sp.reserved_barrels = 5
+        if sp and sp.reserved_barrels and sp.reserved_barrels < 5 then
+            self.reserved_before = sp.reserved_barrels
+            sp.reserved_barrels = math.max(5, sp.reserved_barrels)
         end
     end)
 end
@@ -300,44 +332,28 @@ function Stocks:update()
             dfhack.printerr('[df-ai] stocks ' .. what .. ' failed: ' .. tostring(err))
         end
     end
+    if self.ai and self.ai.refresh_tools then step(function() self.ai:refresh_tools() end, 'tools') end
     step(function() self:count_stocks() end, 'count')
     step(function() self:check_needs() end, 'needs')
     step(function() self:trim_stalled_orders() end, 'trim')
     step(function() self:update_plants() end, 'plants')
-    step(function() self:unforbid_items() end, 'unforbid')
+
 end
 
--- r3.9: C++ Stocks::update monthly trim — if the FRONT manager order
--- is validated but not completing and is the same job as last month,
--- shave 3 off it (or remove it entirely when almost done). Keeps a
--- single impossible order from blocking the whole queue forever.
+-- Keep outstanding quantities intact, including player orders. A stalled
+-- batch is not evidence that any goods have been produced.
 function Stocks:trim_stalled_orders()
-    local month = math.floor((df.global.cur_year_tick or 0) / (28 * 1200))
-    if month == (self.last_managerstall or -1) then return end
-    self.last_managerstall = month
-    local orders = compat.get_orders_vector()
-    if not orders or #orders == 0 then return end
-    -- DFHack vectors are 0-based; #orders counts entries
-    local m = orders[0]
-    if not m then return end
-    local ok, validated = pcall(function() return m.status.validated end)
-    if not ok or not validated then return end
-    if m.job_type == (self.last_managerorder or -1) then
-        if m.amount_left > 3 then
-            m.amount_left = m.amount_left - 3
-            m.amount_total = math.max(m.amount_total - 3, m.amount_left)
-        else
-            local okd, errd = pcall(function()
-                local h = df.global.world.manager_orders
-                if h and h.all then h.all:erase(0) end
-            end)
-            if not okd then
-                dfhack.printerr('[df-ai] stocks trim failed: ' .. tostring(errd))
-            end
+    local now = df.global.cur_year * 403200 + df.global.cur_year_tick
+    local current = {}
+    for _, order in ipairs(compat.get_orders_vector() or {}) do
+        local old = (self.order_progress or {})[order.id]
+        if not old or old.left ~= order.amount_left then
+            old = {left=order.amount_left, since=now}
         end
-    else
-        self.last_managerorder = m.job_type
+        old.stalled = now - old.since >= 33600
+        current[order.id] = old
     end
+    self.order_progress = current
 end
 
 -- ============================================================
@@ -353,7 +369,7 @@ end
 local function is_item_free(item)
     local ok, free = pcall(function()
         local f = item.flags
-        if f.trader or f.construction or f.encased or f.removed
+        if f.in_building or f.trader or f.construction or f.encased or f.removed
             or f.forbid or f.dump or f.garbage_collect or f.rotten or f.on_fire then
             return false
         end
@@ -659,18 +675,154 @@ function Stocks:num_needed(key)
     return amount
 end
 
-function Stocks:check_needs()
-    -- C++ Stocks::act for every Needed key: when free < quota, order
-    -- quota * 3 / 2 - free (the 3/2 headroom avoids re-ordering the
-    -- moment one item gets consumed)
-    for key in pairs(WATCH.needed) do
-        local quota = self:num_needed(key)
-        local current = self.count_free[key] or 0
-        if current < quota then
-            local order_amount = math.floor(quota * 3 / 2) - current
-            if order_amount > 0 then
-                self:act(key, order_amount)
+-- Critical supplies get up to one extra week of cover, based on the
+-- decline between daily samples. Limit transient hauling/reservation spikes.
+local forecast_keys = {drink=true, meal=true, coal=true, block=true, wood=true}
+function Stocks:target(key)
+    local base = self:num_needed(key)
+    if not forecast_keys[key] then return base end
+    local now = df.global.cur_year * 403200 + df.global.cur_year_tick
+    local qty = self.count_free[key] or 0
+    self.history = self.history or {}
+    local h = self.history[key] or {time=now, qty=qty, rate=0}
+    if now - h.time >= 1200 then
+        local used = math.max(0, h.qty - qty) * 1200 / (now - h.time)
+        h.rate, h.qty, h.time = (h.rate + used) / 2, qty, now
+    end
+    self.history[key] = h
+    return base + math.min(base, math.ceil(h.rate * 7))
+end
+
+-- Native workshop jobs are dispatched one at a time. Use the same filters
+-- as DFHack, correcting getJobs' workshop-local reaction number to the
+-- world raw index that DF uses when it consumes the reagents.
+local production = {
+    {'drink', 'Still', 'CustomReaction'}, {'meal', 'Kitchen', 'PrepareMeal'},
+    {'barrel', 'Carpenters', 'MakeBarrel'}, {'bed', 'Carpenters', 'ConstructBed'},
+    {'block', 'Masons', 'ConstructBlocks'}, {'door', 'Masons', 'ConstructDoor'},
+    {'mechanism', 'Mechanics', 'ConstructMechanisms'},
+    {'chair', 'Masons', 'ConstructThrone'}, {'table', 'Masons', 'ConstructTable'},
+    {'hatch_cover', 'Masons', 'ConstructHatchCover'}, {'coffin', 'Masons', 'ConstructCoffin'},
+    {'floodgate', 'Masons', 'ConstructFloodgate'}, {'statue', 'Masons', 'ConstructStatue'},
+    {'cabinet', 'Masons', 'ConstructCabinet'}, {'chest', 'Masons', 'ConstructChest'},
+    {'bucket', 'Carpenters', 'MakeBucket'}, {'bin', 'Carpenters', 'ConstructBin'},
+    {'cage', 'Carpenters', 'MakeCage'}, {'coal', 'WoodFurnace', 'MakeCharcoal'},
+}
+
+function Stocks:workshop_job(b, key, job_type, reaction)
+    local recipes = require('dfhack.workshops')
+    self.recipes = self.recipes or {}
+    local recipe = self.recipes[key]
+    if not recipe then
+        for _, candidate in ipairs(recipes.getJobs(b:getType(), b:getSubtype(), -1)) do
+            local fields = candidate.job_fields
+            if fields and fields.job_type == job_type and fields.reaction_name == reaction
+                and (key ~= 'meal' or fields.mat_type == 2) then
+                recipe = candidate
+                break
             end
+        end
+        if not recipe then return false end
+        if reaction then
+            local index
+            for i, raw in ipairs(df.global.world.raws.reactions.reactions) do
+                if raw.code == reaction then index = i break end
+            end
+            if not index then return false end
+            for _, f in ipairs(recipe.items) do f.reaction_id = index end
+        end
+        self.recipes[key] = recipe
+    end
+    local job = dfhack.job.createLinked()
+    local ok, result = pcall(function()
+        job:assign(recipe.job_fields)
+        for _, filter in ipairs(recipe.items) do
+            local item = df.job_item:new()
+            job.job_items.elements:insert('#', item)
+            item:assign(filter)
+            if item.item_type == IT.BOULDER then
+                job.mat_type, item.flags2.non_economic = 0, true
+            elseif item.item_type == IT.WOOD then
+                job.material_category.wood = true
+            end
+        end
+        return dfhack.job.assignToWorkshop(job, b)
+    end)
+    if not ok or not result then
+        dfhack.job.removeJob(job)
+        if not ok then error(result) end
+        return false
+    end
+    dfhack.job.checkBuildingsNow()
+    return true
+end
+
+function Stocks:run_workshops()
+    local handled = {}
+    if not dfhack.job or not dfhack.job.assignToWorkshop or not self.ai or not self.ai.plan then
+        return handled
+    end
+    local shops, pending = {}, {}
+    for _, r in ipairs(self.ai.plan.rooms) do
+        if (r.type == 'workshop' or r.type == 'furnace') and r.bld_id >= 0 then
+            local b = df.building.find(r.bld_id)
+            local enum = r.type == 'workshop' and df.workshop_type or df.furnace_type
+            if b and b:getBuildStage() >= b:getMaxBuildStage() then
+                local name = enum[b:getSubtype()]
+                if name and #b.jobs == 0 and not b.profile.flags.block_general_orders then shops[name] = b end
+                for _, job in ipairs(b.jobs) do
+                    pending[job.job_type .. '/' .. job.reaction_name] = true
+                end
+            end
+        end
+    end
+    for _, order in ipairs(compat.get_orders_vector() or {}) do
+        if order.amount_left > 0 or order.amount_total == 0 then
+            pending[order.job_type .. '/' .. order.reaction_name] = true
+        end
+    end
+    local free = self.count_free
+    -- Rotate within each workshop so a backlog of doors cannot starve
+    -- tables, chairs or floodgates. Never dispatch twice to one workshop.
+    self.last_product = self.last_product or {}
+    local chosen = {}
+    for i, spec in ipairs(production) do
+        local key, shop, name = table.unpack(spec)
+        local b, job = shops[shop], df.job_type[name]
+        local reaction = key == 'drink' and compat.reaction.BrewDrink or nil
+        handled[key] = true
+        local goal = key == 'statue' and (self.need_statue and 1 or 0) or self:target(key)
+        if key == 'statue' and (free.statue or 0) > 0 then self.need_statue = false end
+        local available = (key ~= 'drink' or ((free.barrel or 0) + (free.food_storage or 0) > 0
+                and (free.plants or 0) > 0))
+            and (key ~= 'meal' or (free.food or 0) >= 2)
+            and (shop ~= 'Carpenters' or (free.wood or 0) > 0)
+            and (shop ~= 'WoodFurnace' or (free.wood or 0) > 5)
+            and (shop ~= 'Masons' and shop ~= 'Mechanics' or (free.stone or 0) > 0)
+        if b and job and available and (free[key] or 0) < goal
+            and not pending[job .. '/' .. (reaction or '')] then
+            local rank = (i - (self.last_product[shop] or 0) - 1) % #production
+            if key == 'barrel' and (free.barrel or 0) == 0 then rank = -1 end
+            if not chosen[shop] or rank < chosen[shop].rank then
+                chosen[shop] = {rank=rank, i=i, key=key, job=job, reaction=reaction}
+            end
+        end
+    end
+    for shop, c in pairs(chosen) do
+        self.last_product[shop] = c.i
+        self:workshop_job(shops[shop], c.key, c.job, c.reaction)
+    end
+    return handled
+end
+
+function Stocks:check_needs()
+    local handled = self:run_workshops()
+    for key in pairs(WATCH.needed) do
+        local quota = self:target(key)
+        local current = self.count_free[key] or 0
+        if current < quota and not handled[key] and key ~= 'food_storage'
+            and not (key:match('^clothes_') and self.ai and self.ai.tools and self.ai.tools.autoclothing) then
+            self:act(key, math.floor(quota * 3 / 2) - current)
         end
     end
 end
@@ -695,7 +847,9 @@ function Stocks:act(item_key, amount)
         return
     end
 
-    if item_key == 'pick' then
+    if item_key == 'coal' then
+        self:queue_job_amount(df.job_type.MakeCharcoal, amount)
+    elseif item_key == 'pick' then
         self:queue_order(df.job_type.MakeWeapon, IT.WEAPON, compat.weapon_subtype('PICK'), amount)
     elseif item_key == 'axe' then
         self:queue_order(df.job_type.MakeWeapon, IT.WEAPON, compat.weapon_subtype('BATTLE_AXE'), amount)
@@ -861,7 +1015,7 @@ function Stocks:queue_food_orders(item_key, amount)
 
     if item_key == nil or item_key == 'meal' then
         -- PrepareMeal with item_type FOOD (prepared meals are FOOD items)
-        self:queue_order(df.job_type.PrepareMeal, IT.FOOD, -1, amount)
+        self:queue_order(df.job_type.PrepareMeal, IT.FOOD, -1, amount, 2)
     end
 end
 
@@ -964,7 +1118,9 @@ function Stocks:farm_setup()
     if #plots == 0 then return end
 
     -- autofarm owns seasonal assignments while enabled.
-    if dfhack.run_command_silent then
+    if self.ai.tools then
+        if self.ai.tools.autofarm then return end
+    elseif dfhack.run_command_silent then
         local ok, status = pcall(dfhack.run_command_silent, 'enable')
         if ok and status and ('\n' .. status):match('\n%s*autofarm:%s+on%f[%W]') then return end
     end
@@ -1051,22 +1207,12 @@ function Stocks:farmplot(e, plants, usage, seed_count, plant_count)
         local ok, fits = pcall(function()
             if p.flags[df.plant_raw_flags.TREE] then return false end
             if not p.flags[df.plant_raw_flags.SEED] then return false end
+            if (seed_count[i] or 0) == 0 then return false end
             if biome_flag and not p.flags[biome_flag] then return false end
             return true
         end)
         if ok and fits then table.insert(may, i) end
     end
-    -- biome flag unavailable (API drift): fall back to every seed plant
-    if #may == 0 and not biome_flag then
-        for i, p in ipairs(plants) do
-            local ok, fits = pcall(function()
-                if p.flags[df.plant_raw_flags.TREE] then return false end
-                return p.flags[df.plant_raw_flags.SEED] == true
-            end)
-            if ok and fits then table.insert(may, i) end
-        end
-    end
-
     -- seasonal fertilize (C++ farm_flags.bits.seasonal_fertilize)
     pcall(function() bld.farm_flags.seasonal_fertilize = true end)
 
@@ -1126,6 +1272,12 @@ function Stocks:farmplot(e, plants, usage, seed_count, plant_count)
             end
         end
 
+        if #pids == 0 and farm_type == 'food' and e.isfirst then
+            for _, pi in ipairs(may) do
+                if season_ok[pi] and (pflag(plants[pi], df.plant_raw_flags.DRINK)
+                    or self:plant_edible(plants[pi])) then table.insert(pids, pi) end
+            end
+        end
         -- C++ sort: seeds first, then score = grown - seeds + 18 * usage
         table.sort(pids, function(a, b)
             local sa, sb = seed_count[a], seed_count[b]
@@ -1134,6 +1286,7 @@ function Stocks:farmplot(e, plants, usage, seed_count, plant_count)
                 + 18 * (usage[s .. ':' .. a] or 0)
             local bscore = (plant_count[b] or 0) - (sb or 0)
                 + 18 * (usage[s .. ':' .. b] or 0)
+            if ascore == bscore then return a < b end
             return ascore < bscore
         end)
 
@@ -1148,7 +1301,7 @@ function Stocks:farmplot(e, plants, usage, seed_count, plant_count)
                 usage[s .. ':' .. pid] = (usage[s .. ':' .. pid] or 0) + 1
                 bld.plant_id[s] = pid
                 if not self._farm_log then self._farm_log = {} end
-                local lk = r.min.x .. ',' .. r.min.y .. ':' .. s
+                local lk = r.bld_id .. ':' .. s
                 if not self._farm_log[lk] then
                     self._farm_log[lk] = true
                     local okn, name = pcall(function()
@@ -1217,13 +1370,10 @@ end
 -- biome plant_raw_flags member for the tile (C++ "BIOME_" + biome key)
 function Stocks:biome_flag_at(pos)
     local ok, flag = pcall(function()
+        local des = dfhack.maps.getTileFlags(pos)
+        if des and des.subterranean then return df.plant_raw_flags.BIOME_SUBTERRANEAN_WATER end
         local rx, ry = dfhack.maps.getTileBiomeRgn(pos)
         local biome = dfhack.maps.getBiomeType(rx, ry)
-        -- subterranean plots (C++): SUBTERRANEAN_WATER
-        local des = dfhack.maps.getTileDesignation(pos)
-        if des and des.subterranean then
-            biome = df.biome_type.SUBTERRANEAN_WATER
-        end
         -- reverse enum lookup (enum tables do not iterate with pairs)
         local name = nil
         local bt = df.biome_type
@@ -1237,23 +1387,6 @@ function Stocks:biome_flag_at(pos)
     end)
     if ok then return flag end
     return nil
-end
-
--- ============================================================
--- Unforbid items
--- ============================================================
-
-function Stocks:unforbid_items()
-    local items = df.global.world.items.all
-    if not items then return end
-    local year = df.global.cur_year
-    if year == self.last_unforbidall_year then return end
-    for _, item in ipairs(items) do
-        if item.flags and item.flags.forbid then
-            item.flags.forbid = false
-        end
-    end
-    self.last_unforbidall_year = year
 end
 
 -- ============================================================

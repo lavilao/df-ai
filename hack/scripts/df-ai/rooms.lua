@@ -286,7 +286,7 @@ function room:dig_mode(c)
             end
         end
     end
-    if self.channeled then
+    if self.channeled and self.cistern_type ~= 'well' then
         return df.tile_dig_designation.Channel
     end
     -- Multi-z corridors (stairwells): C++ uses the per-tile position —
@@ -308,6 +308,7 @@ function room:dig_mode(c)
 end
 
 local TTS = df.tiletype_shape
+local OPEN_SPACE = TTS.OPEN_SPACE or TTS.EMPTY
 
 -- Tile shape for (x, y, z) — df.tiletype.attrs[tile].shape. Returns nil
 -- when the tile/block cannot be read.
@@ -338,7 +339,7 @@ local function ensure_shape_tables()
         'TRUNK_BRANCH', 'ROOT', 'FLOOR', 'BOULDER', 'PEBBLES', 'RAMP',
         'STAIR_UP', 'STAIR_DOWN', 'STAIR_UPDOWN', 'RAMP_TOP',
         'BROOK_TOP', 'BROOK_BED', 'RIVER_BED', 'SAPLING', 'SHRUB',
-        'OPEN_SPACE', 'ENDLESS_PIT',
+        'OPEN_SPACE', 'EMPTY', 'ENDLESS_PIT',
     }
     for _, name in ipairs(walls) do
         local v = TTS[name]
@@ -477,7 +478,7 @@ function room:dig()
                         else
                             local dm = self:dig_mode(coord_new(x, y, z))
                             local is_wall = shape ~= nil and shape_is_wall(shape)
-                            local is_open = (shape == TTS.OPEN_SPACE
+                            local is_open = (shape == OPEN_SPACE
                                 or shape == TTS.RAMP_TOP)
                             -- C++ condition, verbatim:
                             --   ((dm == DownStair || dm == Channel)
@@ -485,9 +486,10 @@ function room:dig()
                             --   || shape == WALL
                             local wants = ((dm == df.tile_dig_designation.DownStair
                                 or dm == df.tile_dig_designation.Channel)
-                                and shape ~= TTS.STAIR_DOWN and not is_open)
+                                and shape ~= TTS.STAIR_DOWN and shape ~= TTS.STAIR_UPDOWN and not is_open)
                                 or shape == TTS.WALL
-                            if wants and des.dig == df.tile_dig_designation.No
+                            if wants and not des.water_table and (des.flow_size or 0) == 0
+                                and des.dig == df.tile_dig_designation.No
                                 and not jobs_at[x .. ',' .. y .. ',' .. z] then
                                 apply_dig(x, y, z, block, des, dm)
                                 designated = designated + 1
@@ -530,7 +532,7 @@ function room:dig()
                     if mat == nil or not df.tiletype_material
                         or mat ~= df.tiletype_material.CONSTRUCTION then
                         local is_wall = shape ~= nil and shape_is_wall(shape)
-                        local is_open = (shape == TTS.OPEN_SPACE
+                        local is_open = (shape == OPEN_SPACE
                             or shape == TTS.RAMP_TOP)
                         local want
                         if f.dig ~= df.tile_dig_designation.Default then
@@ -547,7 +549,8 @@ function room:dig()
                                 want = dm
                             end
                         end
-                        if want and des.dig ~= want then
+                        if want and not des.water_table and (des.flow_size or 0) == 0
+                            and des.dig == df.tile_dig_designation.No then
                             apply_dig(p.x, p.y, p.z, block, des, want)
                             designated = designated + 1
                         end
@@ -600,7 +603,7 @@ function room:is_dug()
                             .. p.y .. ',' .. p.z
                             .. ' is still ' .. tostring(shape)
                         return false, reason
-                    elseif shape ~= TTS.OPEN_SPACE and shape ~= TTS.RAMP_TOP
+                    elseif shape ~= OPEN_SPACE and shape ~= TTS.RAMP_TOP
                         and f.dig == df.tile_dig_designation.Channel then
                         reason = 'Channel-designated tile at '
                             .. p.x .. ',' .. p.y .. ',' .. p.z .. ' not channeled'
@@ -799,7 +802,7 @@ function room:compute_value()
     for _, f in ipairs(self.layout) do
         if f.bld_id >= 0 then
             local fbld = df.building.find(f.bld_id)
-            if fbld then
+            if fbld and fbld:getBuildStage() == fbld:getMaxBuildStage() then
                 -- Could iterate contained items for more precise value
                 val = val + 50
             end

@@ -38,7 +38,7 @@ local function ensure_shape_tables()
         local v = TTS[name]
         if v ~= nil then WALL_SHAPES[v] = true end
     end
-    for _, name in ipairs({ 'OPEN_SPACE', 'RAMP_TOP', 'ENDLESS_PIT' }) do
+    for _, name in ipairs({ 'OPEN_SPACE', 'EMPTY', 'RAMP_TOP', 'ENDLESS_PIT' }) do
         local v = TTS[name]
         if v ~= nil then OPEN_SHAPES[v] = true end
     end
@@ -841,7 +841,7 @@ function Placer:can_add_room(rb, pos)
                     for z = rmin.z, rmax.z do
                         work(8)
                         local shape, material = tile_shape_mat(x, y, z)
-                        if shape == nil then return false end
+                        if shape == nil or tile_flow_size(x,y,z) > 0 then return false end
                         if shape_family(shape) == 'wall' and material ~= TTM.TREE then
                             return false -- underground
                         end
@@ -893,7 +893,8 @@ function Placer:can_add_room(rb, pos)
                             if shape_family(shape) ~= 'wall' or material == TTM.TREE then
                                 return false -- above ground / open cavern
                             end
-                            if tile_flow_size(x, y, z) > 0 then return false end
+                            local des = block_at(x,y,z).designation[x%16][y%16]
+                            if not des or des.water_table or des.flow_size > 0 then return false end
                             if tile_has_building(x, y, z)
                                 and not self.wagon_tiles[key(x, y, z)] then
                                 return false
@@ -1003,22 +1004,66 @@ function Placer:try_add_start(rb, limit)
                 math.floor(r * math.sin(a * math.pi / 4)) })
         end
     end
-    for _, off in ipairs(candidates) do
-        if self.tries >= limit then break end
+    -- Sample a handful of valid sites. Prefer a shallow soil plot near
+    -- the entrance and stone for masonry, with short hauling distances.
+    local best, score, checked = nil, -math.huge, 0
+    for i=1,#candidates do
+        local off = candidates[(i-1+(self.retry or 0)*6)%#candidates+1]
+        if self.tries >= limit or checked >= 6 then break end
         local x, y = entrance.x + off[1], entrance.y + off[2]
         if x >= 3 and y >= 3 and x < self.map.x - 3 and y < self.map.y - 3 then
-            local pos = self:surface_tile(x, y, true)
+            local pos = self:surface_tile(x, y, false)
             if pos and self:can_add_room(rb, pos) then
-                local ok = self:add(rb, pos, nil)
-                if ok then
-                    self.log('placed ' .. rb.type .. '/' .. rb.tmpl_name
-                        .. ' at ' .. pos.x .. ',' .. pos.y .. ',' .. pos.z)
-                    return true
+                checked = checked + 1
+                local value = -math.abs(off[1]) - math.abs(off[2])
+                for dx=-1,1 do
+                    for dy=-9,-7 do
+                        local shape, mat = tile_shape_mat(x+dx,y+dy,pos.z-1)
+                        if shape == df.tiletype_shape.WALL and mat == df.tiletype_material.SOIL then value = value + 4 end
+                    end
+                    local _, mat = tile_shape_mat(x+dx,y,pos.z-2)
+                    if mat == df.tiletype_material.STONE then value = value + 2 end
                 end
+                if value > score then best, score = pos, value end
             end
         end
     end
+    if best and self:add(rb, best, nil) then
+        self.log('placed ' .. rb.type .. '/' .. rb.tmpl_name
+            .. ' at ' .. best.x .. ',' .. best.y .. ',' .. best.z)
+        return true
+    end
     return false
+end
+
+-- Use the northern food-store exit for a low-haul farm if the entire
+-- plot is soil. Dry stone layouts still have the irrigated farm template.
+function Placer:starter_farm()
+    local start = self.placed[1]
+    local parent
+    for _,rec in ipairs(start.rooms) do
+        if rec.data.stockpile_type == 'food' then parent = rec break end
+    end
+    if not parent then return end
+    local p = {x=math.floor((parent.min.x+parent.max.x)/2), y=parent.min.y-1, z=parent.min.z}
+    for _,size in ipairs{{3,3},{3,2},{2,3},{3,1},{1,3}} do
+        local left,h = -math.floor(size[1]/2),size[2]
+        local right,soil = left+size[1]-1,true
+        for x=p.x+left,p.x+right do
+            for y=p.y-h,p.y-1 do
+                local _, mat = tile_shape_mat(x,y,p.z)
+                if mat ~= df.tiletype_material.SOIL then soil = false end
+            end
+        end
+        if soil then
+            -- A door may share the stockpile's wall reservation.
+            local rb = {type='starter_farm', tmpl_name='north', name='food',
+                f={{type='door',x=-left,y=h,z=0}}, r={{type='farmplot', farm_type='food',
+                    min={left,-h,0}, max={right,-1,0}, layout={0}, has_users=13}}}
+            build_cache(rb)
+            if self:can_add_room(rb,p) and self:add(rb,p,parent) then return true end
+        end
+    end
 end
 
 -- Phase 2: outdoor blueprints at random surface tiles
@@ -1147,18 +1192,18 @@ function Placer:handle_stairs_special()
             for _, fi in ipairs(rec.data.layout or {}) do
                 local f = rec.rb.f[fi + 1]
                 if f and f.stairs_special then
-                    local fk = key(rec.min.x + f.x, rec.min.y + f.y, rec.min.z + (f.z or 0))
+                    rec.stair_dig = rec.stair_dig or {}
                     local z = rec.min.z + (f.z or 0)
                     local above = stair_positions[key(rec.min.x + f.x, rec.min.y + f.y, z + 1)]
                     local below = stair_positions[key(rec.min.x + f.x, rec.min.y + f.y, z - 1)]
                     if above and below then
-                        f.dig = 'UpDownStair'
+                        rec.stair_dig[fi] = 'UpDownStair'
                     elseif above then
-                        f.dig = 'UpStair'
+                        rec.stair_dig[fi] = 'UpStair'
                     elseif below then
-                        f.dig = 'DownStair'
+                        rec.stair_dig[fi] = 'DownStair'
                     else
-                        f.dig = 'Default'
+                        rec.stair_dig[fi] = 'Default'
                     end
                 end
             end
@@ -1226,6 +1271,84 @@ local function starter_candidates(pl, avail)
     return out
 end
 
+-- Plan the intake from the dry side. The final wall is deliberately
+-- excluded from the dig route until both gate links have been verified.
+local directions = {{1,0},{-1,0},{0,1},{0,-1}}
+function M.river_route(placer,origin,source)
+    local z,m = origin.z,df.tiletype_material
+    local function rock(x,y)
+        if x<2 or y<2 or x>=placer.map.x-2 or y>=placer.map.y-2 then return false end
+        local k = key(x,y,z)
+        if placer.interior[k] or placer.corridor[k] or (placer.no_room[k] and placer.no_room[k]~=source)
+            or (placer.no_corridor[k] and placer.no_corridor[k]~=source) then return false end
+        local shape,mat = tile_shape_mat(x,y,z)
+        if shape~=df.tiletype_shape.WALL or (mat~=m.STONE and mat~=m.MINERAL and mat~=m.SOIL)
+            or tile_has_building(x,y,z) then return false end
+        local des = block_at(x,y,z).designation[x%16][y%16]
+        return des and not des.water_table and des.flow_size==0 and tile_flow_size(x,y,z+1)==0
+    end
+    if not rock(origin.x,origin.y) then return end
+    local queue,seen = {origin},{[key(origin.x,origin.y,z)]=true}
+    for i=1,2048 do
+        local p = queue[i]
+        if not p then break end
+        work(32)
+        local isolated = true
+        for _,d in ipairs(directions) do
+            local x,y = p.x+d[1],p.y+d[2]
+            if not rock(x,y) and not (i==1 and d[1]==1) then isolated = false break end
+        end
+        if isolated then
+            for _,d in ipairs(directions) do
+                local x,y = p.x+d[1],p.y+d[2]
+                local rx,ry = x+d[1],y+d[2]
+                local _,mat = tile_shape_mat(rx,ry,z)
+                local above = tile_shape_mat(x,y,z+1)
+                if (mat==m.RIVER or mat==m.BROOK) and above==df.tiletype_shape.FLOOR
+                    and rock(x,y) and not tile_has_building(x,y,z+1)
+                    and not placer.no_room[key(x,y,z+1)] then
+                    local des = block_at(rx,ry,z).designation[rx%16][ry%16]
+                    if des and des.flow_size>0 and not des.liquid_type then
+                        local route = {}
+                        while p do
+                            table.insert(route,1,{x=p.x,y=p.y,z=z})
+                            p = p.prev
+                        end
+                        return route,{x=x,y=y,z=z,rx=rx,ry=ry}
+                    end
+                end
+                local k = key(x,y,z)
+                if not seen[k] and rock(x,y) then
+                    seen[k] = true
+                    queue[#queue+1] = {x=x,y=y,z=z,prev=p}
+                end
+            end
+        end
+    end
+end
+
+function Placer:handle_special_exits()
+    for _,rec in ipairs(self.rooms) do
+        for _,e in ipairs(rec.data.exits or {}) do
+            if not rec.removed and e[1]:sub(1,1)=='_' then
+                local pos = {x=rec.min.x+e[2],y=rec.min.y+e[3],z=rec.min.z+e[4]}
+                local src = rec.rb.type..'/'..rec.rb.tmpl_name..'/'..rec.rb.name
+                if e[1]=='_aqueduct_to_river' and rec.data.cistern_type=='reserve' then
+                    rec.route,rec.intake = M.river_route(self,pos,src)
+                end
+                if not rec.route then
+                    self.log('skipped '..src..': no safe connection for '..e[1])
+                    for _,sibling in ipairs(rec.inst.rooms) do sibling.removed = true end
+                else
+                    for _,p in ipairs(rec.route) do self.no_room[key(p.x,p.y,p.z)] = src end
+                    local p = rec.intake
+                    self.no_room[key(p.x,p.y,p.z)] = src
+                end
+            end
+        end
+    end
+end
+
 function Placer:build()
     local plan = self.plan
     local start_tags = { plan.start }
@@ -1235,6 +1358,7 @@ function Placer:build()
     end
 
     if plan.start == 'generic01_start' then
+        self:starter_farm()
         self:place_rooms(live_tags, Placer.try_add_connect, nil, starter_candidates)
         local missing = next(missing_core(self))
         if missing then return false, 'missing underground room: ' .. missing end
@@ -1249,6 +1373,7 @@ function Placer:build()
         self.log('note: minimum not reached for ' .. tostring(missing)
             .. ' (best effort)')
     end
+    self:handle_special_exits()
     self:remove_unused_rooms()
     if plan.start == 'generic01_start' then
         local missing = next(missing_core(self))
@@ -1305,6 +1430,123 @@ local DIG_MAP = {
     Channel = 'Channel', Ramp = 'Ramp',
 }
 
+local function ordinary_hall(r)
+    return not r.outdoor and r.min.z == r.max.z and r.type == 'corridor'
+        and (not r.corridor_type or r.corridor_type == 'corridor')
+        and not (r.room_record and r.room_record.data.in_corridor)
+end
+
+local function reserved_tiles(rooms)
+    local reserved = {}
+    for _,r in ipairs(rooms) do
+        for _,f in ipairs(r.layout) do
+            reserved[key(f.pos.x,f.pos.y,f.pos.z)] = true
+        end
+    end
+    return reserved
+end
+
+local function dry_tile(x,y,z,shape)
+    local b = dfhack.maps.getTileBlock(x,y,z)
+    if not b then return false end
+    local i,j = x%16,y%16
+    local a, d = df.tiletype.attrs[b.tiletype[i][j]], b.designation[i][j]
+    local occ = b.occupancy[i][j]
+    local m = df.tiletype_material
+    return a and a.shape == shape and (a.material == m.STONE or a.material == m.SOIL
+        or a.material == m.MINERAL) and d and not d.water_table and d.flow_size == 0
+        and occ and (not occ.building or occ.building == 0)
+end
+
+-- Look up facing corridor edges instead of testing all room pairs. A
+-- shortcut is a leaf with two dependencies, never a new access cycle.
+function M.add_extra_doors(placer, rooms, corridors, types)
+    local reserved, edges, linked = reserved_tiles(rooms), {}, {}
+    local function near(a,b,depth)
+        if a == b then return true end
+        if depth == 0 then return false end
+        for _,r in ipairs(a.accesspath) do if near(r,b,depth-1) then return true end end
+        for _,r in ipairs(b.accesspath) do if near(a,r,depth-1) then return true end end
+    end
+    local function edge(r,x,y,dx,dy)
+        local z = r.min.z
+        local k = key(x+dx,y+dy,z)
+        if reserved[k] or reserved[key(x,y,z)] or placer.interior[k] or placer.no_room[k]
+            or placer.corridor[k] or placer.room_connect[k] then return end
+        local other = edges[k]
+        if not other then edges[k] = {r=r,dx=dx,dy=dy} return end
+        if other.dx ~= -dx or other.dy ~= -dy or linked[other.r][r] or near(other.r,r,3)
+            or not dry_tile(x+dx,y+dy,z,df.tiletype_shape.WALL) then return end
+        local pos = {x=x+dx,y=y+dy,z=z}
+        local door = types.room.new('corridor',pos,pos,{build_when_accessible=true})
+        door.accesspath = {other.r,r}
+        door.layout[1] = types.furniture.new('door',pos,{internal=true})
+        rooms[#rooms+1], corridors[#corridors+1] = door, door
+        reserved[k], linked[other.r][r], linked[r][other.r] = true,true,true
+    end
+    for i=1,#corridors do
+        local r = corridors[i]
+        if ordinary_hall(r) and r.max.x-r.min.x >= 2 and r.max.y-r.min.y >= 2 then
+            linked[r] = {}
+            for x=r.min.x,r.max.x do edge(r,x,r.min.y,0,-1) edge(r,x,r.max.y,0,1) end
+            for y=r.min.y,r.max.y do edge(r,r.min.x,y,-1,0) edge(r,r.max.x,y,1,0) end
+        end
+    end
+end
+
+-- Grow from an exposed edge of a dug hall. Check both the footprint
+-- and the one-tile shell against the live map and all planned rooms.
+function M.extension(plan, types, kind, subtype)
+    local reserved = reserved_tiles(plan.rooms)
+    local width = kind == 'bedroom' and 0 or 1
+    local function candidate(parent,x,y,dx,dy)
+        local z = parent.min.z
+        if reserved[key(x,y,z)] or not dry_tile(x,y,z,df.tiletype_shape.FLOOR) then return end
+        local function pos(d,w) return {x=x+d*dx+w*dy,y=y+d*dy+w*dx,z=z} end
+        local door, a, b = pos(1,0), pos(2,-width), pos(4,width)
+        local lo = {x=math.min(a.x,b.x),y=math.min(a.y,b.y),z=z}
+        local hi = {x=math.max(a.x,b.x),y=math.max(a.y,b.y),z=z}
+        if lo.x<3 or lo.y<3 or hi.x>=df.global.world.map.x_count-3
+            or hi.y>=df.global.world.map.y_count-3 then return end
+        for _,r in ipairs(plan.rooms) do
+            if z>=r.min.z and z<=r.max.z and hi.x+1>=r.min.x and lo.x-1<=r.max.x
+                and hi.y+1>=r.min.y and lo.y-1<=r.max.y then return end
+        end
+        for i=lo.x-1,hi.x+1 do for j=lo.y-1,hi.y+1 do
+            local above = dfhack.maps.getTileBlock(i,j,z+1)
+            if reserved[key(i,j,z)] or not dry_tile(i,j,z,df.tiletype_shape.WALL)
+                or not above or above.designation[i%16][j%16].flow_size > 0 then return end
+        end end
+        local r = types.room.new(kind,lo,hi,{workshop_type=subtype})
+        r.accesspath[1] = parent
+        r.layout[1] = types.furniture.new('door',door)
+        if kind == 'bedroom' then
+            r.layout[2] = types.furniture.new('bed',pos(4,0),{makeroom=true})
+        elseif kind == 'dininghall' then
+            for w=-1,1,2 do
+                table.insert(r.layout,types.furniture.new('table',pos(4,w),{has_users=2,makeroom=w==-1}))
+                table.insert(r.layout,types.furniture.new('chair',pos(3,w),{has_users=2}))
+            end
+        end
+        return r
+    end
+    local n = #plan.corridors
+    for _=1,math.min(n,8) do
+        plan.expansion_cursor = (plan.expansion_cursor or 0)%n+1
+        local c = plan.corridors[plan.expansion_cursor]
+        if ordinary_hall(c) and (c.status == 'dug' or c.status == 'finished') then
+            for x=c.min.x,c.max.x do
+                local r = candidate(c,x,c.min.y,0,-1) or candidate(c,x,c.max.y,0,1)
+                if r then return r end
+            end
+            for y=c.min.y,c.max.y do
+                local r = candidate(c,c.min.x,y,-1,0) or candidate(c,c.max.x,y,1,0)
+                if r then return r end
+            end
+        end
+    end
+end
+
 -- Turn the placed records into room/furniture objects.
 -- rooms_module: the df-ai/rooms module. Returns:
 --   rooms, corridors, fort_entrance (room object), stats
@@ -1335,7 +1577,7 @@ function M.instantiate(placer, rooms_module)
             -- furniture object. Levers reference their floodgate through
             -- "target" (an index into the SAME variant's f array, possibly
             -- in a sibling room) — resolved right after this loop.
-            rec._fmap = {}
+            rec.inst.fmap = rec.inst.fmap or {}
 
             for _, fi in ipairs(rec.data.layout or {}) do
                 local f = rec.rb.f[fi + 1]
@@ -1349,7 +1591,7 @@ function M.instantiate(placer, rooms_module)
                         },
                         {
                             construction = f.construction,
-                            dig = dig_value(f.dig),
+                            dig = dig_value(rec.stair_dig and rec.stair_dig[fi] or f.dig),
                             makeroom = f.makeroom or false,
                             internal = f.internal or false,
                             ignore = f.ignore or false,
@@ -1358,7 +1600,8 @@ function M.instantiate(placer, rooms_module)
                             stairs_special = f.stairs_special or false,
                             target_idx = f.target,
                         })
-                    rec._fmap[fi] = fobj
+                    fobj.target_idx = f.target
+                    rec.inst.fmap[fi] = fobj
                     table.insert(rm.layout, fobj)
                 end
             end
@@ -1372,16 +1615,16 @@ function M.instantiate(placer, rooms_module)
     -- created from the same merged variant; the target may live in a
     -- sibling room of the same instance)
     for _, rec in ipairs(placer.rooms) do
-        if not rec.removed and rec._fmap then
-            for _, fobj in pairs(rec._fmap) do
+        if not rec.removed and rec.inst.fmap then
+            for _, fobj in pairs(rec.inst.fmap) do
                 if fobj.target_idx ~= nil then
-                    local tgt = rec._fmap[fobj.target_idx]
+                    local tgt = rec.inst.fmap[fobj.target_idx]
                     if tgt then
                         fobj.target = tgt
                     end
                 end
             end
-            rec._fmap = nil
+            rec.inst.fmap = nil
         end
     end
 
@@ -1406,6 +1649,21 @@ function M.instantiate(placer, rooms_module)
             end
         end
     end
+
+    for _,rec in ipairs(placer.rooms) do
+        local reserve = rec2room[rec]
+        if reserve and rec.route then
+            reserve.intake = rec.intake
+            local previous = reserve
+            for _,p in ipairs(rec.route) do
+                local part = rooms_module.room.new('corridor',p,p,{corridor_type='aqueduct'})
+                part.accesspath[1],part.workshop_room = previous,reserve
+                rooms[#rooms+1],corridors[#corridors+1] = part,part
+                previous = part
+            end
+        end
+    end
+    M.add_extra_doors(placer,rooms,corridors,rooms_module)
 
     -- fort entrance = first room of the first placed blueprint
     local fort_entrance = nil
@@ -1497,6 +1755,7 @@ function M.start_build(rooms_module, opts)
             z_top = z_top, log = log, wagon_tiles = opts.wagon_tiles,
             yield_every = 250,
         })
+        placer.retry = opts.retry
         placer.entrance = opts.entrance
         -- Scale expansion to the embark area. Small maps still need enough
         -- attempts to connect the starter rooms, large maps need a CPU cap.

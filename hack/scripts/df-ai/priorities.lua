@@ -54,6 +54,7 @@ end
 -- both ways, but pcall: mocks / removed members must not throw
 local enum_name_cache = {}
 local function enum_name(enum_tbl, value)
+    if value == nil or not enum_tbl then return false end
     local cache = enum_name_cache[enum_tbl]
     if cache == nil then
         cache = {}
@@ -160,8 +161,7 @@ end
 -- match may be a single filter or a list; ANY passing filter counts
 function M.filter_list_matches(match, r)
     if match == nil then return true end
-    if match[1] ~= nil and type(match[1]) == 'table' and match[1].type == nil
-        and match[1].status == nil and match[1].outdoor == nil then
+    if match[1] ~= nil and type(match[1]) == 'table' then
         -- a list of filters (heuristics: a filter always carries at
         -- least one recognizable property)
         for _, f in ipairs(match) do
@@ -230,7 +230,7 @@ end
 -- a rule is "working" while live tasks reference rooms it matches
 local function match_task(plan, rule)
     local function check(t)
-        return t.room ~= nil and M.room_matches(rule.match or {}, t.room)
+        return not t.blocked and t.room ~= nil and M.filter_list_matches(rule.match, t.room)
     end
     for _, t in ipairs(plan.tasks_generic) do
         if check(t) then return true end
@@ -346,7 +346,7 @@ local function act(plan, rule)
     if rule.action == 'dig' or rule.action == 'dig_immediate' then
         for _, r in ipairs(plan.rooms) do
             if r.status == 'plan' and not not_matches(rule, r)
-                and M.room_matches(rule.match or {}, r) then
+                and M.filter_list_matches(rule.match, r) then
                 -- r3.12: only stop the rule when the action actually
                 -- took the room (wantdig refuses rooms in give-up
                 -- backoff) — otherwise one unreachable room wedges the
@@ -367,7 +367,7 @@ local function act(plan, rule)
                 if f.ignore then has_ignored = true break end
             end
             if has_ignored and not not_matches(rule, r)
-                and M.room_matches(rule.match or {}, r) then
+                and M.filter_list_matches(rule.match, r) then
                 rule.working = true
                 action(plan, r)
                 if not rule.keep_going then return true end
@@ -379,7 +379,7 @@ local function act(plan, rule)
         for _, r in ipairs(plan.rooms) do
             if r.status == 'finished' and not r.furnished
                 and not not_matches(rule, r)
-                and M.room_matches(rule.match or {}, r) then
+                and M.filter_list_matches(rule.match, r) then
                 rule.working = true
                 action(plan, r)
                 if not rule.keep_going then return true end
@@ -412,7 +412,7 @@ function M.checkidle(plan)
     -- the "dwarves never build anything" deadlock).
     for _, t in ipairs(plan.tasks_generic) do
         if (t.type == 'want_dig' or t.type == 'dig_room_immediate')
-            and t.room and (t.room.queue or 0) == 0
+            and not t.blocked and t.room and (t.room.queue or 0) == 0
             and t.room.type ~= 'corridor' then
             return false
         end

@@ -28,6 +28,7 @@ local function user_ids(users)
     for id, present in pairs(users or {}) do
         if present then ids[#ids+1] = id end
     end
+    table.sort(ids)
     return ids
 end
 
@@ -115,7 +116,7 @@ function M.serialize(plan, population)
             ig = f.ignore or false,
             mk = f.makeroom or false,
             it = f.internal or false,
-            cm = f.comment or '',
+            cm = f.comment or '', checked = f._checked, gave_up = f.gave_up,
         }
         -- lever -> floodgate (or similar) target furniture: another
         -- room's layout, addressed as (flat room index, layout index)
@@ -154,12 +155,13 @@ function M.serialize(plan, population)
             own = r.owner, bld = r.bld_id, sq = r.squad_id, lv = r.level,
             zone = r.zone_id, uids = user_ids(r.users),
             ns = r.noblesuite, q = r.queue,
-            wk = r.workshop and room_index[r.workshop] or nil,
+            wk = room_index[r.workshop_room or r.workshop],
+            source = serial_coord(r.water_source), stalled = r._dig_gave_up,
             sd = r.stock_disable or {}, s1 = r.stock_specific1 or false,
             s2 = r.stock_specific2 or false,
             hu = r.has_users or 0, fu = r.furnished or false,
             qd = r.queue_dig or false, tp = r.temporary or false,
-            od = r.outdoor or false, ch = r.channeled or false,
+            od = r.outdoor or false, ch = r.channeled or false, intake = r.intake,
             ba = r.build_when_accessible or false, rv = r.required_value or 0,
             d1 = r.data1 or 0, d2 = r.data2 or 0,
         }
@@ -202,10 +204,12 @@ function M.serialize(plan, population)
             table.insert(t, {
                 ty = task.type, ri = ri, fi = fi,
                 id = task.item_id or -1, ls = task.last_status or '',
+                retry = task.retry_at, blocked = task.blocked, building = task.building_id,
             })
         end
         return t
     end
+    out.unsupported = serial_tasks(plan.unsupported_tasks)
     out.tasks_generic = serial_tasks(plan.tasks_generic)
     out.tasks_furniture = serial_tasks(plan.tasks_furniture)
 
@@ -281,6 +285,7 @@ function M.deserialize(plan, data, rooms_module, population)
             if s.uids and #s.uids > 0 then rm.users = user_set(s.uids) end
             rm.furnished = s.fu
             rm.channeled = s.ch
+            rm.intake = s.intake
             rm.required_value = s.rv or 0
             rm.data1 = s.d1 or 0
             rm.data2 = s.d2 or 0
@@ -294,6 +299,7 @@ function M.deserialize(plan, data, rooms_module, population)
                         ignore = fs.ig, makeroom = fs.mk, internal = fs.it,
                         comment = fs.cm,
                     })
+                f._checked, f.gave_up = fs.checked, fs.gave_up
                 f._persist_tgr = fs.tgr
                 f._persist_tfi = fs.tfi
                 table.insert(rm.layout, f)
@@ -325,7 +331,11 @@ function M.deserialize(plan, data, rooms_module, population)
                 local pr = room_at(api)
                 if pr then table.insert(rm.accesspath, pr) end
             end
-            if s.wk then rm.workshop = room_at(s.wk) end
+            if s.wk then
+                rm.workshop_room = room_at(s.wk)
+                rm.workshop = rm.workshop_room
+            end
+            rm.water_source, rm._dig_gave_up = s.source, s.stalled
             for fi, f in ipairs(rm.layout) do
                 if f._persist_tgr then
                     local tr = room_at(f._persist_tgr)
@@ -371,10 +381,12 @@ function M.deserialize(plan, data, rooms_module, population)
                 table.insert(tasks, {
                     type = ts.ty, room = room, furniture = furn,
                     item_id = ts.id or -1, last_status = ts.ls or '',
+                    retry_at = ts.retry, blocked = ts.blocked, building_id = ts.building,
                 })
             end
             return tasks
         end
+        plan.unsupported_tasks = rebuild_tasks(data.unsupported)
         plan.tasks_generic = rebuild_tasks(data.tasks_generic)
         plan.tasks_furniture = rebuild_tasks(data.tasks_furniture)
 

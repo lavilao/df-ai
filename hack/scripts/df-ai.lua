@@ -86,6 +86,7 @@ local function default_config()
         -- Clothing orders are also managed by stocks.lua. Keep the
         -- independent plugin off by default to avoid duplicate manager orders.
         dfhack_tools_autoclothing = false,
+        dfhack_tools_autofarm = false,
         embark_options = {
             DimensionX = 3,
             DimensionY = 2,
@@ -108,10 +109,7 @@ local function default_config()
         allow_pause = true,
         -- r3.9 (C++ parity): turn the minimap overlay off at startup
         disable_minimap = true,
-        -- r3.11: trade automation. Marking goods when the trade screen
-        -- opens is always on; the auto-confirm keypress starts OFF (it
-        -- simulates SEC_SELECT — enable with `df-ai enable trade_confirm`
-        -- once verified on your build).
+        -- Automatic negotiation and UI input require explicit opt-in.
         trade_confirm = false,
     }
 end
@@ -202,6 +200,11 @@ function AI:on_state_change(sc)
     elseif sc == SC_MAP_UNLOADED then
         self:shutdown()
     elseif sc == SC_WORLD_UNLOADED then
+        -- World generation can reject a seed and unload the temporary
+        -- world while still on the creation screen. Keep the watcher alive.
+        if self.embark and self.embark.handled and self.embark.handled['create world']
+            and not self.embark.export_pending and not self.embark.stopped
+            and df.viewscreen_new_regionst:is_instance(dfhack.gui.getCurViewscreen(true)) then return end
         if self.embark and self.embark.export_pending then
             self.embark.export_pending = false
             return
@@ -229,6 +232,34 @@ function AI:on_state_change(sc)
     end
 end
 
+-- The 53.16 console exposes plugin state via the enable listing. Never
+-- reset existing labor limits, seed targets or player-enabled plugins.
+function AI:refresh_tools()
+    local status = dfhack.run_command_silent('enable')
+    self.tools = {}
+    for name, state in status:gmatch('([%w%-_]+):%s+(%a+)') do
+        self.tools[name] = state == 'on'
+    end
+end
+
+function AI:configure_tools()
+    self:refresh_tools()
+    self.started_tools = self.started_tools or {}
+    local function enable(name)
+        if self.tools[name] == false and dfhack.run_command('enable ' .. name) == 0 then
+            self.started_tools[name], self.tools[name] = true, true
+        end
+    end
+    local labor = self.config.manage_labors
+    if (labor == 'autolabor' or labor == 'labormanager')
+        and not self.tools.autolabor and not self.tools.labormanager then enable(labor) end
+    if self.config.dfhack_tools ~= false then
+        for _, name in ipairs{'autochop','seedwatch','autofarm','autoclothing'} do
+            if self.config['dfhack_tools_' .. name] then enable(name) end
+        end
+    end
+end
+
 function AI:startup()
     if not ai_enabled then return end
     if self.embark then self.embark.export_pending = false end
@@ -238,61 +269,7 @@ function AI:startup()
     if not self.plan or not self.population then
         self:load_modules()
     end
-    -- C++ parity (ai.cpp): `enable autolabor` + PLANT/HERBALIST caps.
-    -- Without labor management nobody has the MINING labor in a v50
-    -- manual-labor fort — designations sit forever and "the dwarves do
-    -- nothing". The autolabor plugin ships with DFHack 53.16-r3.
-    if self.config.manage_labors and self.config.manage_labors ~= '' then
-        safe(function()
-            dfhack.run_command('enable ' .. self.config.manage_labors)
-            local name = self.config.manage_labors
-            if name == 'autolabor' then
-                dfhack.run_command('autolabor PLANT 5 200')
-                dfhack.run_command('autolabor HERBALIST 1 3')
-            end
-            -- verify and log the real state (e.g. the plugin refuses to
-            -- run outside a loaded fortress — the object testing arena)
-            local ok_p, on = pcall(function()
-                return dfhack.plugins.isEnabled(name)
-            end)
-            if ok_p and on then
-                debug_log('labor management enabled: ' .. name)
-            else
-                debug_log('labor management (' .. name .. ') not active yet'
-                    .. ' — will engage in a loaded fortress')
-            end
-        end, 'enable labor management')
-    end
-    -- r3.7: DFHack stock automation tools. The C++ df-ai implemented
-    -- tree cutting, seed saving and gem cutting inside stocks.cpp;
-    -- DFHack ships battle-tested implementations of all of them, so
-    -- we enable those and spend the porting effort on strategy
-    -- instead. Every tool is pcall-guarded: a missing tool logs and
-    -- moves on (distro builds may differ).
-    if self.config.dfhack_tools ~= false then
-        local tools = {
-            { 'autochop', self.config.dfhack_tools_autochop ~= false,
-                'enable autochop' },
-            { 'seedwatch', self.config.dfhack_tools_seedwatch ~= false,
-                'enable seedwatch' },
-            -- NOTE: autogems does not exist in DFHack 53.16-r3 (live-
-            -- verified in the arena); gem cutting stays with stocks.lua
-            { 'autoclothing', self.config.dfhack_tools_autoclothing ~= false,
-                'enable autoclothing' },
-        }
-        for _, t in ipairs(tools) do
-            local name, wanted, cmd = t[1], t[2], t[3]
-            if wanted then
-                safe(function()
-                    dfhack.run_command(cmd)
-                    if name == 'seedwatch' then
-                        -- keep 25 seeds of every plant for replanting
-                        dfhack.run_command('seedwatch all 25')
-                    end
-                end, 'enable ' .. name)
-            end
-        end
-    end
+    safe(function() self:configure_tools() end, 'DFHack automation')
     -- each module starts INDEPENDENTLY: one broken module must not abort
     -- the whole chain again (repeating tasks + unpause always get to run)
     if self.population then safe(function() self.population:startup() end, 'population startup') end
@@ -325,6 +302,16 @@ end
 
 function AI:shutdown()
     debug_log('AI shutting down')
+    if dfhack.isMapLoaded() then
+        if self.stocks then safe(function() self.stocks:restore_settings() end, 'restore kitchen') end
+        if self.trade then safe(function() self.trade:reset() end, 'release broker') end
+        safe(function() self:clear_defense({}) end, 'clear defense')
+        if self.plan then safe(function() self.plan:stop_irrigation() end, 'stop irrigation') end
+        for name in pairs(self.started_tools or {}) do
+            safe(function() dfhack.run_command('disable ' .. name) end, 'restore ' .. name)
+        end
+    end
+    self.started_tools = nil
     repeatutil.cancel(GLOBAL_KEY .. '-plan')
     repeatutil.cancel(GLOBAL_KEY .. '-builder')
     repeatutil.cancel(GLOBAL_KEY .. '-pop')
@@ -424,134 +411,111 @@ function AI:event(name, payload)
     end)
 end
 
--- r3.10: C++ AI::tag_enemies — the threat-response driver. The kill
--- order engine (military_all/random_squad_attack_unit) was fully ported
--- since r3.8 but never had a caller: the standing army watched sieges
--- walk past. Classification mirrors military.cpp:
---   megabeast/semimega/feature beast/titan/unique demon/demon/night
---   creature -> ALL squads attack
---   undead/invader/marauder/underworld/uninvited visitor -> one squad
---   stale kill orders (target gone) are cancelled
-function AI:tag_enemies()
-    local world = df.global.world
-    if not world then return end
-    local pop = self.population
-    if not pop or not pop.military_all_squads_attack_unit then return end
-
-    local active_ids = {}
-    for _, u in ipairs(world.units.active) do
-        active_ids[u.id] = true
+-- Use a configured civilian refuge when one exists. Otherwise make a
+-- dedicated underground burrow from completed, dry rooms only.
+function AI:civilian_alert(active)
+    local info = df.global.plotinfo
+    local alerts = info.alerts
+    if not active then
+        if not self.alert_id then return end
+        local current = alerts.list[alerts.civ_alert_idx]
+        if self.alert_id and current and current.id == self.alert_id then
+            alerts.civ_alert_idx = 0
+        end
+        self.alert_id = nil
+        return
     end
+    if alerts.civ_alert_idx ~= 0 then return end
+    if #alerts.list > 1 and #alerts.list[1].burrows > 0 then
+        self.alert_id = alerts.list[1].id
+        alerts.civ_alert_idx = 1
+        return
+    end
+    local tiles = {}
+    for _,r in ipairs(self.plan.rooms) do
+        if not r.outdoor and (r.status == 'finished' or r.status == 'dug')
+            and (r.type == 'bedroom' or r.type == 'dininghall'
+                or (r.type == 'stockpile' and r.stockpile_type == 'food')) then
+            for x=r.min.x,r.max.x do for y=r.min.y,r.max.y do
+                local pos = {x=x,y=y,z=r.min.z}
+                local d = dfhack.maps.getTileFlags(pos)
+                if d and d.subterranean and not d.hidden and d.flow_size == 0
+                    and dfhack.maps.getWalkableGroup(pos) > 0 then table.insert(tiles,pos) end
+            end end
+        end
+    end
+    if #tiles == 0 then return end
+    local name = 'df-ai refuge'
+    local refuge = dfhack.burrows.findByName(name)
+    if not refuge then
+        local burrows = info.burrows
+        refuge = df.burrow:new()
+        refuge.id,refuge.name = burrows.next_id,name
+        burrows.next_id = burrows.next_id+1
+        burrows.list:insert('#',refuge)
+    end
+    for _,pos in ipairs(tiles) do dfhack.burrows.setAssignedTile(refuge,pos,true) end
+    local alert
+    for _,a in ipairs(alerts.list) do
+        if a.name == name and #a.burrows == 1 and a.burrows[0] == refuge.id then alert = a end
+    end
+    if not alert then
+        alert = df.alert_statest:new()
+        alert.id,alert.name = alerts.next_id,name
+        alerts.next_id = alerts.next_id+1
+        alert.burrows:insert('#',refuge.id)
+        alerts.list:insert('#',alert)
+    end
+    for i,a in ipairs(alerts.list) do
+        if a == alert then alerts.civ_alert_idx,self.alert_id = i,a.id break end
+    end
+end
 
-    -- cancel kill orders whose targets left the map (C++ first loop)
-    local ok_cancel = pcall(function()
-        local ent = df.historical_entity.find(df.global.plotinfo.group_id)
-        if not ent then return end
-        for _, squad_id in ipairs(ent.squads) do
-            local squad = df.squad.find(squad_id)
-            if squad then
-                for li = #squad.orders - 1, 0, -1 do
-                    local order = squad.orders[li]
-                    if order and df.squad_order_kill_listst:is_instance(order) then
-                        for ui = #order.units - 1, 0, -1 do
-                            if not active_ids[order.units[ui]] then
-                                local uid = order.units[ui]
-                                order.units:erase(ui)
-                                if #order.histfigs > ui then
-                                    order.histfigs:erase(ui)
-                                end
-                                pop:_log_military('kill order target '
-                                    .. uid .. ' left the map (cancelled)')
-                            end
-                        end
-                        if #order.units == 0 then
-                            squad.orders:erase(li)
-                        end
+function AI:clear_defense(visible)
+    local pop = self.population
+    for uid,orders in pairs(self.defense_orders or {}) do
+        if not visible[uid] then
+            for _,sid in ipairs(orders) do
+                local squad = df.squad.find(sid)
+                if squad then pop:military_cancel_attack_order(squad,{id=uid},'danger passed') end
+            end
+            self.defense_orders[uid] = nil
+        end
+    end
+    if not next(visible) and self.alert_id then self:civilian_alert(false) end
+end
+
+function AI:tag_enemies()
+    local world,pop = df.global.world,self.population
+    if not world or not pop then return end
+    local visible = {}
+    self.defense_orders = self.defense_orders or {}
+    for _,u in ipairs(world.units.active) do
+        if dfhack.units.isAlive(u) and not u.flags1.caged and not dfhack.units.isOwnCiv(u)
+            and dfhack.units.isVisible(u) and (dfhack.units.isDanger(u)
+                or dfhack.units.isInvader(u) or dfhack.units.isOpposedToLife(u)) then
+            local d = dfhack.maps.getTileFlags(u.pos)
+            if d and not d.hidden then
+                visible[u.id] = true
+                if not self.defense_orders[u.id] then
+                    local raw = df.creature_raw.find(u.race)
+                    local all = false
+                    for _,name in ipairs{'HAS_ANY_MEGABEAST','HAS_ANY_SEMIMEGABEAST',
+                        'HAS_ANY_FEATURE_BEAST','HAS_ANY_TITAN','HAS_ANY_DEMON'} do
+                        local f = df.creature_raw_flags[name]
+                        if raw and f and raw.flags[f] then all = true break end
                     end
+                    local orders = {}
+                    if all then pop:military_all_squads_attack_unit(u,'major threat',orders)
+                    else pop:military_random_squad_attack_unit(u,'visible threat',orders) end
+                    if #orders > 0 then self.defense_orders[u.id] = orders end
+                    if self.camera and self.camera.enabled then self.camera:follow_unit(u.id) end
                 end
             end
         end
-    end)
-
-    -- classify visible hostiles
-    pcall(function()
-        for i = #world.units.active, 1, -1 do
-            local u = world.units.active[i]
-            local usable = false
-            pcall(function()
-                if dfhack.units.isDead(u)
-                    or dfhack.units.isOwnCiv(u)
-                    or dfhack.units.getContainer(u) then
-                    return
-                end
-                local x, y, z = dfhack.units.getPosition(u)
-                if not x or x < 0 then return end
-                local b = dfhack.maps.getTileBlock(x, y, z)
-                if not b then return end
-                local des = b.designation[x % 16][y % 16]
-                if des and des.d and des.d.hidden then return end
-                usable = true
-            end)
-            if usable then
-                local order_all = false
-                local order_one = false
-                local reason = nil
-                local race_flags = nil
-                pcall(function()
-                    local race = df.creature_raw.find(u.race)
-                    if race then race_flags = race.flags end
-                end)
-                if race_flags then
-                    local F = df.creature_raw_flags
-                    local function has(name)
-                        local v = F[name]
-                        if v == nil then return false end
-                        local ok_f, on = pcall(race_flags.is_set, race_flags, v)
-                        return ok_f and on
-                    end
-                    if has('HAS_ANY_MEGABEAST') then
-                        order_all, reason = true, 'primary antagonist: megabeast'
-                    elseif has('HAS_ANY_SEMIMEGABEAST') then
-                        order_all, reason = true, 'primary antagonist: semi-megabeast'
-                    elseif has('HAS_ANY_FEATURE_BEAST') then
-                        order_all, reason = true, 'primary antagonist: forgotten beast'
-                    elseif has('HAS_ANY_TITAN') then
-                        order_all, reason = true, 'primary antagonist: titan'
-                    elseif has('HAS_ANY_UNIQUE_DEMON') then
-                        order_all, reason = true, 'primary antagonist: demon'
-                    elseif has('HAS_ANY_DEMON') then
-                        order_all, reason = true, 'antagonist: demon'
-                    elseif has('HAS_ANY_NIGHT_CREATURE') then
-                        order_all, reason = true, 'antagonist: night creature'
-                    end
-                end
-                if not order_all then
-                    pcall(function()
-                        if dfhack.units.isOpposedToLife(u) then
-                            order_one, reason = true, 'undead'
-                        elseif get_compat() and get_compat().bitfield(u.flags1, 'active_invader').active_invader then
-                            order_one, reason = true, 'active invader'
-                        elseif get_compat() and get_compat().bitfield(u.flags1, 'marauder').marauder then
-                            order_one, reason = true, 'marauder'
-                        elseif get_compat() and get_compat().bitfield(u.flags2, 'underworld').underworld then
-                            order_one, reason = true, 'underworld creature'
-                        elseif get_compat() and get_compat().bitfield(u.flags2, 'visitor_uninvited').visitor_uninvited then
-                            order_one, reason = true, 'uninvited visitor'
-                        end
-                    end)
-                end
-                if order_all then
-                    pop:military_all_squads_attack_unit(u, reason)
-                elseif order_one then
-                    pop:military_random_squad_attack_unit(u, reason)
-                end
-                -- camera keeps tracking threats (pre-r3.10 behavior)
-                if (order_all or order_one) and self.camera and self.camera.enabled then
-                    self.camera:follow_unit(u.id)
-                end
-            end
-        end
-    end)
+    end
+    self:clear_defense(visible)
+    if next(visible) then self:civilian_alert(true) end
 end
 
 -- r3.8: unit-death EVENT hook (plugins.eventful.onUnitDeath) — the C++
@@ -603,6 +567,9 @@ function AI:register_repeating_tasks()
         -- ticks (the r3.8 value of 8 ms made a real fortress sit in
         -- placement for minutes with no rooms, hence no orders).
         repeatutil.scheduleEvery(GLOBAL_KEY .. '-builder', 2, 'ticks', function()
+            if self.plan and self.plan.irrigating then
+                safe(function() self.plan:check_irrigation() end, 'irrigation cutoff')
+            end
             if self.plan and self.plan.builder and not self.plan.builder.done then
                 safe(function() self.plan:step_builder() end, 'builder step')
             end
@@ -720,6 +687,9 @@ function AI:arm_announce_watch()
             return
         end
         safe(function() self:watch_announcements() end, 'announcements')
+        if self.trade and self.trade.is_trading then
+            safe(function() self.trade:watch_trade_screen() end, 'trade screen')
+        end
         dfhack.timeout(15, 'frames', poll) -- ~0.25s at 60 fps
     end
     dfhack.timeout(10, 'frames', poll)

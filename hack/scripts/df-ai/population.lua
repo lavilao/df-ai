@@ -267,18 +267,14 @@ function Population:update_citizenlist()
         -- running). plan:new_citizen is idempotent: getbedroom returns
         -- early for an already-owned room, getdiningroom skips units
         -- that already have a table/chair/farm rights.
+        if plan.expand_capacity then plan:expand_capacity(new_citizens) end
         local pending = self._pending_rooms
         for uid in pairs(pending) do
             if not new_citizens[uid] then
                 pending[uid] = nil -- gone; nothing to assign anymore
             else
                 local ok_a, got = pcall(function()
-                    plan:new_citizen(uid)
-                    -- consider it done once the dwarf owns a bedroom
-                    for _, r in ipairs(plan.room_category['bedroom'] or {}) do
-                        if r.owner == uid then return true end
-                    end
-                    return false
+                    return plan:new_citizen(uid)
                 end)
                 if ok_a and got then
                     pending[uid] = nil
@@ -319,6 +315,7 @@ function Population:update_labors()
     -- quota) were simply missing. Keep the manual LABOR_BASIC pass below
     -- as the belt-and-braces fallback for every citizen.
     local quota = math.max(1, math.floor(total_citizens / 4))
+    if self.ai and self.ai.tools and (self.ai.tools.autolabor or self.ai.tools.labormanager) then return end
     if dfhack.run_command then
         if mode == 'autolabor' then
             pcall(dfhack.run_command,
@@ -859,7 +856,7 @@ end
 -- C++ military_random_squad_attack_unit — the squad with the fewest
 -- occupants busy, no existing order on this unit, and the smallest
 -- total kill list.
-function Population:military_random_squad_attack_unit(unit, reason)
+function Population:military_random_squad_attack_unit(unit, reason, orders)
     local ent = fort_entity()
     if not ent then return false end
     local best, best_score
@@ -881,24 +878,25 @@ function Population:military_random_squad_attack_unit(unit, reason)
                 end
             end
         end)
-        if killing_this then
-            score = score - 100000
-        end
+        if killing_this then return false end
         score = score - 10000 * total_targets
         if not best or score > best_score then
             best, best_score = sq, score
         end
     end
     if not best then return false end
-    return self:military_squad_attack_unit(best, unit, reason)
+    local issued = self:military_squad_attack_unit(best, unit, reason)
+    if issued and orders then table.insert(orders,best.id) end
+    return issued
 end
 
-function Population:military_all_squads_attack_unit(unit, reason)
+function Population:military_all_squads_attack_unit(unit, reason, orders)
     local ent = fort_entity()
     if not ent then return false end
     local any = false
     for _, sq in ipairs(fort_squads(ent)) do
         if self:military_squad_attack_unit(sq, unit, reason) then
+            if orders then table.insert(orders,sq.id) end
             any = true
         end
     end
@@ -1745,27 +1743,27 @@ end
 -- ============================================================
 
 function Population:update_caged()
-    local world = df.global.world
-    if not world then return end
-    local units = world.units.all
-    if not units then return end
-
-    for _, unit in ipairs(units) do
-        if dfhack.units.isAlive(unit) and dfhack.units.isCitizen(unit) then
-            -- Check if unit is in a cage (release path is version-fragile:
-            -- unit.cage / cage:removeUnit are not guaranteed on 53.16, so
-            -- it is fully pcall-wrapped — worst case the citizen waits)
-            local ok_c, caged = pcall(function() return unit.flags1.caged end)
-            if ok_c and caged then
-                pcall(function()
-                    local cage = unit.cage
-                    if cage then
-                        cage:removeUnit(unit)
-                        unit.cage = nil
-                        unit.flags1.caged = false
-                    end
-                end)
-            end
+    local plan = self.ai and self.ai.plan
+    if not plan or not plan.room_category then return end
+    local r = (plan.room_category.releasecage or {})[1]
+    if not r then return end
+    local lever
+    for _,f in ipairs(r.layout) do
+        if f.type == 'lever' and not f.target then lever = f break end
+    end
+    if not lever then return end
+    -- One dedicated lever, one captive cage at a time. Never set unit
+    -- flags directly. The game must move, secure and release the cage.
+    for _,t in ipairs(plan.tasks_generic) do
+        if t.type == 'rescue_caged' then return end
+    end
+    for _,item in ipairs(df.global.world.items.other.CAGE) do
+        if item.flags.on_ground and not item.flags.in_job and plan:cage_status(item) == 'citizens' then
+            plan:wantdig(r,-1)
+            lever.ignore = false
+            plan:furnish_room(r)
+            plan:add_task('rescue_caged',r,lever,item.id)
+            return
         end
     end
 end
@@ -1951,6 +1949,7 @@ function Population:check_idle()
     -- unassigned and the four matches could be spent on jobs somebody
     -- was already doing. Use the real module and match DISTINCT idlers so
     -- one dwarf cannot soak up all four matches.
+    if self.ai.tools and (self.ai.tools.autolabor or self.ai.tools.labormanager) then return end
     local get_worker = dfhack.job and dfhack.job.getWorker
     local pool = {}
     for _, u in pairs(idle) do pool[#pool + 1] = u end
