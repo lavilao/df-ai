@@ -1,0 +1,114 @@
+5	16800	camera	133	-
+5	16800	daily	7	0	0	60	0	23
+5	18000	daily	7	0	0	60	0	26
+5	18900	camera	130	Dig
+5	19200	daily	7	0	0	60	0	26
+5	20400	daily	7	0	0	60	0	26
+5	20900	camera	134	CarveUpwardStaircase
+5	21600	daily	7	0	0	60	0	26
+5	22800	daily	7	0	0	60	0	26
+5	22900	camera	129	Dig
+5	24000	daily	7	0	0	60	0	26
+5	24900	camera	131	FellTree
+5	25200	daily	7	0	0	60	0	26
+5	26400	daily	7	0	0	60	0	26
+5	26900	camera	130	Dig
+5	27600	daily	7	0	1	60	0	26
+5	28800	daily	7	0	1	60	0	26
+5	28900	camera	134	Dig
+5	30000	daily	7	0	1	60	0	26
+5	30900	camera	129	Dig
+5	31200	daily	7	0	1	60	0	26
+5	32400	daily	7	0	1	60	0	26
+5	32900	camera	131	FellTree
+5	33600	daily	7	0	1	60	0	26
+5	34800	daily	7	0	1	60	0	26
+5	34900	camera	130	Dig
+5	36000	daily	7	0	1	60	0	26
+5	36900	camera	134	Dig
+5	37200	daily	7	0	2	60	0	26
+5	38400	daily	7	0	2	58	0	26
+5	38900	camera	129	Dig
+5	39600	daily	7	0	2	57	0	26
+5	40800	daily	7	0	3	81	0	26
+5	40900	camera	132	ConstructBuilding
+5	42000	daily	7	0	4	81	0	26
+5	42900	camera	130	PlantSeeds
+5	43200	daily	7	1	4	78	10	26
+5	44400	daily	7	1	4	78	10	26
+5	44900	camera	134	Dig
+5	45600	daily	7	2	4	103	10	26
+5	46800	daily	7	2	4	103	20	26
+5	46900	camera	129	Dig
+5	48000	daily	7	2	4	103	20	26
+5	48900	camera	132	ConstructBuilding
+5	49200	daily	7	2	6	103	30	26
+5	50400	daily	7	2	7	103	30	26
+5	50900	camera	130	Dig
+5	51600	daily	7	2	7	103	30	26
+5	52800	daily	7	2	7	103	30	26
+5	52900	camera	134	Dig
+5	54000	daily	7	2	7	103	30	26
+5	54900	camera	129	Dig
+5	55200	daily	7	2	7	103	30	26
+5	56400	daily	7	2	7	103	30	26
+5	56900	camera	131	ConstructCoffin
+5	57600	daily	7	2	7	103	30	26
+5	58800	daily	7	2	7	103	29	26
+5	58900	camera	130	Dig
+5	60000	daily	7	2	7	102	29	26
+5	60900	camera	134	CarveUpDownStaircase
+5	61200	daily	7	2	7	99	29	26
+5	62400	daily	7	2	7	99	29	26
+5	62900	camera	129	Dig
+5	63600	daily	7	2	7	109	29	26
+5	64800	daily	7	2	7	109	29	26
+5	64900	camera	133	ConstructCabinet
+5	66000	daily	7	3	7	109	29	26
+5	66900	camera	130	DrinkItem
+5	67200	daily	7	3	7	109	29	26
+5	68400	daily	7	3	7	106	27	26
+5	68900	camera	132	ConstructMechanisms
+5	69600	daily	7	3	7	106	27	26
+5	70800	daily	7	3	7	106	27	26
+5	70900	camera	131	MakeCage
+5	72000	daily	7	3	7	106	27	26
+5	72900	camera	129	Dig
+5	73200	daily	7	3	7	106	27	26
+5	74400	daily	7	4	7	126	27	26
+5	74900	camera	135	PlantSeeds
+5	75600	daily	7	5	7	126	27	26
+5	76800	daily	7	5	8	126	27	26
+5	76900	camera	134	ConstructBuilding
+5	78000	daily	7	5	8	126	27	26
+5	78900	camera	132	PlantSeeds
+5	79200	daily	7	5	8	126	27	26
+5	80400	daily	7	5	8	126	27	26
+5	80900	camera	133	Fish
+5	81600	daily	7	5	9	125	31	26
+5	82800	daily	7	5	9	124	21	26
+5	82900	camera	129	Dig
+5	84000	daily	7	5	9	123	21	26
+5	84900	camera	131	LoadCageTrap
+5	85200	daily	7	5	9	147	21	26
+5	86400	daily	7	5	9	147	21	26
+5	86900	camera	130	-
+5	87600	daily	7	5	9	147	21	26
+5	88800	daily	7	5	9	147	21	26
+5	88900	camera	133	Fish
+5	90000	daily	7	5	9	147	21	26
+5	90900	camera	129	Dig
+5	91200	daily	7	5	9	147	21	26
+5	92400	daily	7	5	9	145	21	26
+5	92900	camera	134	ConstructBlocks
+5	93600	daily	7	5	9	144	21	26
+5	94800	daily	7	5	9	144	27	26
+5	94900	camera	130	Dig
+5	96000	daily	7	5	9	144	27	26
+5	96900	camera	133	Fish
+5	97200	daily	7	5	9	144	32	26
+5	98400	daily	7	5	9	144	32	26
+5	98900	camera	129	Dig
+5	99600	daily	7	5	9	144	32	26
+5	100800	daily	7	5	9	144	32	26
+5	100900	camera	132	LoadCageTrap

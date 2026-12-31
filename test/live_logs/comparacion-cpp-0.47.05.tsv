@@ -1,0 +1,107 @@
+250	21771	camera	757	Dig
+250	21771	daily	7	0	2	60	0	35
+250	22871	daily	7	0	2	60	0	34
+250	22971	camera	759	Dig
+250	24071	daily	7	0	2	60	0	34
+250	24971	camera	762	-
+250	25271	daily	7	0	2	60	0	34
+250	26471	daily	7	0	2	60	0	34
+250	26971	camera	756	GatherPlants
+250	27671	daily	7	0	2	60	0	34
+250	28871	daily	7	1	2	60	0	34
+250	28971	camera	757	Dig
+250	30071	daily	7	1	2	60	0	34
+250	30971	camera	759	PlantSeeds
+250	31271	daily	7	1	2	60	0	34
+250	32471	daily	7	1	2	60	0	34
+250	32971	camera	762	StoreItemInBag
+250	33671	daily	7	2	2	60	0	34
+250	34871	daily	7	2	2	60	0	34
+250	34971	camera	761	ConstructBuilding
+250	36071	daily	7	2	3	60	0	34
+250	36971	camera	757	CarveUpDownStaircase
+250	37271	daily	7	2	3	60	0	34
+250	38471	daily	7	3	3	60	0	34
+250	38971	camera	759	CarveUpDownStaircase
+250	39671	daily	7	4	3	57	0	34
+250	40871	daily	7	4	3	56	0	34
+250	40971	camera	762	-
+250	42071	daily	7	5	3	56	0	36
+250	42971	camera	756	Drink2
+250	43271	daily	7	5	3	54	0	37
+250	44471	daily	7	5	4	53	0	37
+250	44971	camera	757	CarveUpDownStaircase
+250	45671	daily	7	5	4	53	0	36
+250	46871	daily	7	6	4	53	0	37
+250	46971	camera	758	PlantSeeds
+250	48071	daily	7	6	4	53	0	37
+250	48971	camera	759	Dig
+250	49271	daily	7	6	4	53	0	37
+250	50471	daily	7	6	4	53	0	37
+250	50971	camera	762	StoreItemInStockpile
+250	51671	daily	7	7	4	53	0	37
+250	52871	daily	7	7	4	53	0	37
+250	52971	camera	757	Dig
+250	54071	daily	7	7	4	53	0	38
+250	54971	camera	761	ConstructBuilding
+250	55271	daily	7	7	5	53	0	38
+250	56471	daily	7	7	5	53	0	38
+250	56971	camera	759	Dig
+250	57671	daily	7	7	6	53	0	39
+250	58871	daily	7	7	6	53	0	39
+250	58971	camera	762	PlantSeeds
+250	60071	daily	7	7	6	53	0	38
+250	60971	camera	757	Dig
+250	61271	daily	7	7	6	50	0	38
+250	62471	daily	7	7	6	50	0	38
+250	62971	camera	760	PlantSeeds
+250	63671	daily	7	7	6	49	0	38
+250	64871	daily	7	9	6	49	0	38
+250	64971	camera	759	Dig
+250	66071	daily	7	9	6	49	0	38
+250	66971	camera	762	PlantSeeds
+250	67271	daily	7	9	6	49	0	37
+250	68471	daily	7	9	6	47	0	39
+250	68971	camera	758	UpdateStockpileRecords
+250	69671	daily	7	9	7	46	0	39
+250	70871	daily	7	10	7	46	0	39
+250	70971	camera	761	ConstructMechanisms
+250	72071	daily	7	10	7	46	0	39
+250	72971	camera	757	PlantSeeds
+250	73271	daily	7	10	7	46	19	38
+250	74471	daily	7	10	7	46	19	38
+250	74971	camera	762	ConstructBuilding
+250	75671	daily	7	11	7	46	19	37
+250	76871	daily	7	11	7	46	27	37
+250	76971	camera	760	PlantSeeds
+250	78071	daily	7	11	7	71	27	36
+250	78971	camera	759	PlantSeeds
+250	79271	daily	7	11	7	71	27	36
+250	80471	daily	7	11	7	71	32	36
+250	80971	camera	761	PlantSeeds
+250	81671	daily	7	11	7	70	32	36
+250	82871	daily	7	11	7	70	32	36
+250	82971	camera	757	CarveDownwardStaircase
+250	84071	daily	7	11	7	69	32	36
+250	84971	camera	762	StoreItemInStockpile
+250	85271	daily	7	11	7	68	36	36
+250	86471	daily	7	11	7	67	36	37
+250	86971	camera	759	PlantSeeds
+250	87671	daily	7	11	7	67	36	37
+250	88871	daily	7	11	7	67	36	37
+250	88971	camera	756	PlantSeeds
+250	90071	daily	7	11	7	66	36	37
+250	90971	camera	757	CarveUpwardStaircase
+250	91271	daily	7	11	7	65	36	37
+250	92471	daily	7	11	7	65	36	37
+250	92971	camera	762	StoreItemInStockpile
+250	93671	daily	7	11	7	65	36	38
+250	94871	daily	7	11	7	64	36	38
+250	94971	camera	760	PlantSeeds
+250	96071	daily	7	11	7	64	36	38
+250	96971	camera	758	PlantSeeds
+250	97271	daily	7	11	7	64	36	38
+250	98471	daily	7	11	7	64	36	38
+250	98971	camera	756	PlantSeeds
+250	99671	daily	7	11	7	64	33	48
+250	100871	daily	7	11	7	64	33	47
