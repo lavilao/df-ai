@@ -16,15 +16,16 @@ A clear and concise description of what you expected to happen.
 **Visual reference**
 If applicable, paste in a screenshot or a Twitch clip.
 
-**ai version:**
+**df-ai and DFHack versions**
 ```
 Run the following command in the DFHack console and paste the output here (between the triple backticks).
 
-    ai version
+    df-ai version
+    version
 
 ```
 
 **Additional context**
 Anything else you'd like to add?
 
-**If you have a df-ai-debug.log file, drag or paste the file into this issue.**
+**Attach the DFHack console error, df-ai status and relevant logs when available.**

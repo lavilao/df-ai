@@ -1,0 +1,20 @@
+{
+  "version": "53.16-r3",
+  "source_commit": "0bf381cc1615656acf756e6e67573fffca715125",
+  "upstream_fix": "96eedd893a149d56a3f6e5ba94b7de0300327309",
+  "release": "53.16-r3.13",
+  "platforms": {
+    "Linux-64bit": {
+      "archive": "dfhack-53.16-r3-Linux-64bit.tar.bz2",
+      "sha256": "5a7a2ba3aea93d7ff4f8c1b284e60140ca7db108e1884f0b046eb957a2d1e0fd",
+      "plugin": "hack/plugins/autolabor.plug.so",
+      "core": "hack/libdfhack.so"
+    },
+    "Windows-64bit": {
+      "archive": "dfhack-53.16-r3-Windows-64bit.zip",
+      "sha256": "8f391b5512bf42f887bb6cb7d55c8a4f1633f81a006dc7cfe9abde1e141886c3",
+      "plugin": "hack/plugins/autolabor.plug.dll",
+      "core": "hack/dfhack.dll"
+    }
+  }
+}

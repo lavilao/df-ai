@@ -1,15 +1,72 @@
-Watch Dwarf Fortress play itself!
+# df-ai
 
-Plugin for DFHack.
+Watch Dwarf Fortress play itself. df-ai automates fortress planning, construction,
+production, population management, trade and embark through DFHack's Lua API.
 
-**[Download a pre-built version from the releases page.](https://github.com/BenLubar/df-ai/releases)**
+**Lua is the main version of the project.** Development takes place on `main`,
+targeting **Dwarf Fortress 53.16 and DFHack 53.16-r3**.
 
-*Want the latest (probably broken) changes? Download the latest version of df-ai compiled for the current DFHack version from [BuildMaster](https://buildmaster.lubar.me/applications/2/overview).*
+## Install
 
-Run `enable df-ai` in the dfhack console to start. Run `help ai` for a list of [console commands](https://github.com/BenLubar/df-ai/wiki/Console-Commands).
+Download a complete package from [Releases](https://github.com/lavilao/df-ai/releases/latest).
+Choose Linux or Windows, 64-bit, and extract its contents into your Dwarf Fortress
+53.16 directory with the game closed. The package includes DFHack, Lua scripts,
+blueprints and the compiled autolabor correction. The game is supplied separately.
+No local compilation is required.
 
-Does not handle already started forts, but can resume from df-ai saves and handle fresh embarks. Check `dfhack-config/df-ai.json` for settings.
+Launch `./dfhack` on Linux or start the game on Windows. Open the DFHack console
+and run the following command.
 
-[![xkcd 1223](https://imgs.xkcd.com/comics/dwarf_fortress.png "I may be the kind of person who wastes a year implementing a Turing-complete computer in Dwarf Fortress, but that makes you the kind of person who wastes ten more getting that computer to run Minecraft.")](https://xkcd.com/1223/)
+```text
+enable df-ai
+```
 
-See the [df-ai wiki](https://github.com/BenLubar/df-ai/wiki) for more information.
+See [installation and upgrade instructions](INSTALL.md), including removal of an
+old `df-ai.plug.so` or `df-ai.plug.dll` when upgrading from C++. Back up saves first.
+
+## Controls and help
+
+- `df-ai status` shows the current state.
+- `df-ai enable camera` and `df-ai disable camera` control camera following.
+- `disable df-ai` stops the bot.
+- Search for `df-ai` in `gui/launcher` to read in-game help.
+
+Settings are saved in `dfhack-config/df-ai.json`. Existing fortress plans retain
+their saved layout. New fortresses use the blueprints in `df-ai-blueprints/`.
+
+## Included autolabor patch
+
+The packages include a native DFHack correction for a crash reproduced during
+the survival trial. GitHub Actions compiles the plugin for each supported
+platform from pinned source. Read the [patch note](docs/AUTOLABOR.md) for provenance,
+the equivalent upstream fix, compatibility and update precautions.
+
+## Development and tests
+
+The mod lives in `hack/scripts/df-ai.lua` and `hack/scripts/df-ai/`. Plans, room
+templates and schemas remain in `plans/`, `rooms/` and `schemas/`.
+
+With Lua 5.3 and Python 3.12 installed, run these regression checks.
+
+```sh
+python3 packaging/validate.py
+python3 -m unittest discover -s test -p 'test_packaging.py' -v
+```
+
+GitHub Actions also compiles the patched dependency, assembles complete packages
+and checks their contents and hashes. A version tag publishes the verified assets.
+
+The [three-year survival report](test/live_logs/supervivencia-3-anos.md) records
+the tested Linux Classic run and its recovery limitations. Windows packages are
+compiled and checked in CI. An equivalent prolonged Windows game test is pending.
+
+## Historical versions
+
+The former C++ mod is preserved in Git history, the `develop` branch and previous
+releases. Its source, build system and bundled headers have been removed from
+`main`. Historical comparisons remain in `test/live_logs/`.
+
+## License
+
+df-ai uses the [zlib license](LICENSE). Bundled DFHack files retain their original
+licenses in `hack/`.

@@ -1,3 +1,18 @@
+# r3.13
+
+- Promote the Lua implementation to the default `main` branch. Preserve historical
+  C++ releases and the `develop` branch.
+- Remove the former df-ai C++ source, native mod build system, bundled headers
+  and obsolete C++ migration instructions from `main`.
+- Publish complete Linux and Windows 64-bit packages with DFHack 53.16-r3,
+  Lua scripts, blueprints and a compiled autolabor correction.
+- Compile the native DFHack dependency in GitHub Actions from pinned source.
+  Include the patch, provenance, original licenses and SHA-256 manifests.
+- Document the autolabor crash, its equivalent upstream correction and the
+  compatibility precautions for future DFHack updates.
+- Preserve camera following, launcher help, regression suites and the three-year
+  Linux Classic survival evidence from the Lua development branch.
+
 # r3.12
 
 The "dwarves never build anything" release. The user fort had 455 rooms
