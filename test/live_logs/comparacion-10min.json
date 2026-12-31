@@ -1,0 +1,250 @@
+{
+  "duration_seconds": 600,
+  "games": {
+    "cpp": {
+      "pid": 16085,
+      "port": 5011,
+      "start_request": {
+        "event": "start",
+        "request_monotonic": 3013.790493769,
+        "return_monotonic": 3014.53872456,
+        "returncode": 0,
+        "output": "\u001b[0mstart\t1798716253\t250\t16801\t7\t0\t0\t60\t0\t15\t15\t15\t0\t0\t30\t0\t0\t0\t0\t0\n\u001b[0m",
+        "error": ""
+      }
+    },
+    "lua": {
+      "pid": 14612,
+      "port": 5012,
+      "start_request": {
+        "event": "start",
+        "request_monotonic": 3013.791964324,
+        "return_monotonic": 3014.597170199,
+        "returncode": 0,
+        "output": "\u001b[0mstart\t1798716253\t5\t19028\t7\t0\t0\t60\t0\t30\t15\t15\t0\t0\t30\t62\t0\t0\t0\t0\n\u001b[0m",
+        "error": ""
+      }
+    }
+  },
+  "complete": true,
+  "finished_unix": 1798716854.2001514,
+  "source_commit": "7f7a2c293383a0c49842e960c45256398136208c",
+  "observer_sha256": "6b99408458356c452671ecd40824d8d801b9d91d09e30b136921b2c4567ec5b3",
+  "cpp_plugin_sha256": "1a7a1fd83dbfb4921ec0148f3c5cf07fc007c2adcf2c0fdde08eb87e76f35458",
+  "lua_scripts_sha256": {
+    "hack/scripts/df-ai/blueprint.lua": "2c3e162481d9d7d38c6b4e01ffbfe85360a655bc3dde6a1d63fce733f44c99ee",
+    "hack/scripts/df-ai/camera.lua": "44d4a47d1466e58d822a7862a80a35247427a4fb18a959d69fa0c68e4a437d4b",
+    "hack/scripts/df-ai/compat.lua": "0317e6e21e2457dc7229bab58a8075e31c2d9596eaa6d97921ae1ae9613d514b",
+    "hack/scripts/df-ai/config.lua": "4648ed66127f4b0c7e5886d651e9b31711b5b689a34d0140921147f9ec110fb3",
+    "hack/scripts/df-ai/embark.lua": "0b54b2c6cdba3f425bb9eb59a1fd9ee0e1d7b6bffc30c65fa1e3c16339fc9dc2",
+    "hack/scripts/df-ai/persist.lua": "d6ed0b7c728e79d1d7299a188ba106368ad716cf67f4ae94e91cbb6f0c7bdd3f",
+    "hack/scripts/df-ai/plan.lua": "0b12ea388238f8ac31214d1db904e99708494af7b4aa56a39c1bdf013f58bcb6",
+    "hack/scripts/df-ai/population.lua": "0d68e5bccfb11c32b94e178f5bbb153ff6d93cfe56d2ff8be60cdcabd454a267",
+    "hack/scripts/df-ai/priorities.lua": "a1fb3762ee6bf988c7f8ac596eb41a0758f1484673deb57b373d5c965a601b80",
+    "hack/scripts/df-ai/rooms.lua": "58a045580b9f8d4a259c468369b8d33310c273ac2da6a46ad845ce155ac14fa3",
+    "hack/scripts/df-ai/stocks.lua": "f32957f82852309d87463c0253a27217a88068cbcb7ed3b71e0db369ca16c605",
+    "hack/scripts/df-ai/trade.lua": "e9bf894d6e9618cb4242075be57bbd6ac9626af81814d9f83acfe45f5e51c551",
+    "hack/scripts/df-ai/uihelp.lua": "e8842f571bb78789f036402c726debdccb493a998f8cf628754c60afa6cfc13c",
+    "hack/scripts/df-ai.lua": "ee4a7cd5bff512234f0b7cec1cc88d2b658d7c58813bf1b8a281717a01530a83"
+  },
+  "requests": [
+    {
+      "game": "cpp",
+      "event": "start",
+      "request_monotonic": 3013.790493769,
+      "return_monotonic": 3014.53872456,
+      "returncode": 0,
+      "output": "\u001b[0mstart\t1798716253\t250\t16801\t7\t0\t0\t60\t0\t15\t15\t15\t0\t0\t30\t0\t0\t0\t0\t0\n\u001b[0m",
+      "error": ""
+    },
+    {
+      "game": "lua",
+      "event": "start",
+      "request_monotonic": 3013.791964324,
+      "return_monotonic": 3014.597170199,
+      "returncode": 0,
+      "output": "\u001b[0mstart\t1798716253\t5\t19028\t7\t0\t0\t60\t0\t30\t15\t15\t0\t0\t30\t62\t0\t0\t0\t0\n\u001b[0m",
+      "error": ""
+    },
+    {
+      "game": "lua",
+      "event": "minute_1",
+      "request_monotonic": 3073.791747962,
+      "return_monotonic": 3073.836243025,
+      "returncode": 0,
+      "output": "\u001b[0mminute_1\t1798716313\t5\t25160\t7\t0\t0\t60\t0\t30\t15\t15\t0\t0\t30\t254\t12\t0\t0\t0\n\u001b[0m",
+      "error": ""
+    },
+    {
+      "game": "cpp",
+      "event": "minute_1",
+      "request_monotonic": 3073.794191178,
+      "return_monotonic": 3073.852410284,
+      "returncode": 0,
+      "output": "\u001b[0mminute_1\t1798716313\t250\t20359\t7\t0\t0\t60\t0\t15\t15\t15\t0\t0\t30\t0\t1\t0\t0\t0\n\u001b[0m",
+      "error": ""
+    },
+    {
+      "game": "cpp",
+      "event": "minute_2",
+      "request_monotonic": 3133.794151761,
+      "return_monotonic": 3133.995139152,
+      "returncode": 0,
+      "output": "\u001b[0mminute_2\t1798716373\t250\t26222\t7\t0\t1\t60\t0\t15\t15\t15\t0\t0\t30\t0\t8\t0\t0\t0\n\u001b[0m",
+      "error": ""
+    },
+    {
+      "game": "lua",
+      "event": "minute_2",
+      "request_monotonic": 3133.790921625,
+      "return_monotonic": 3134.073730549,
+      "returncode": 0,
+      "output": "\u001b[0mminute_2\t1798716373\t5\t30635\t7\t0\t0\t60\t0\t30\t15\t15\t0\t0\t24\t254\t24\t0\t0\t0\n\u001b[0m",
+      "error": ""
+    },
+    {
+      "game": "cpp",
+      "event": "minute_3",
+      "request_monotonic": 3193.810322502,
+      "return_monotonic": 3195.645075429,
+      "returncode": 0,
+      "output": "\u001b[0mminute_3\t1798716434\t250\t29683\t7\t0\t1\t60\t0\t15\t15\t15\t0\t0\t30\t0\t11\t0\t0\t0\n\u001b[0m",
+      "error": ""
+    },
+    {
+      "game": "lua",
+      "event": "minute_3",
+      "request_monotonic": 3193.813150103,
+      "return_monotonic": 3195.644099629,
+      "returncode": 0,
+      "output": "\u001b[0mminute_3\t1798716434\t5\t34168\t7\t0\t2\t60\t10\t30\t5\t15\t0\t0\t20\t254\t34\t0\t0\t0\n\u001b[0m",
+      "error": ""
+    },
+    {
+      "game": "cpp",
+      "event": "minute_4",
+      "request_monotonic": 3253.853045051,
+      "return_monotonic": 3254.166959353,
+      "returncode": 0,
+      "output": "\u001b[0mminute_4\t1798716493\t250\t32068\t7\t0\t1\t60\t0\t15\t15\t15\t0\t0\t29\t0\t12\t0\t0\t0\n\u001b[0m",
+      "error": ""
+    },
+    {
+      "game": "lua",
+      "event": "minute_4",
+      "request_monotonic": 3253.852250409,
+      "return_monotonic": 3254.221288664,
+      "returncode": 0,
+      "output": "\u001b[0mminute_4\t1798716493\t5\t37173\t7\t0\t2\t85\t20\t25\t0\t10\t0\t0\t25\t254\t42\t0\t0\t0\n\u001b[0m",
+      "error": ""
+    },
+    {
+      "game": "cpp",
+      "event": "minute_5",
+      "request_monotonic": 3313.794852349,
+      "return_monotonic": 3314.796225528,
+      "returncode": 0,
+      "output": "\u001b[0mminute_5\t1798716554\t250\t37329\t7\t0\t1\t60\t0\t15\t15\t15\t0\t0\t29\t0\t19\t0\t0\t0\n\u001b[0m",
+      "error": ""
+    },
+    {
+      "game": "lua",
+      "event": "minute_5",
+      "request_monotonic": 3313.794205302,
+      "return_monotonic": 3314.801360684,
+      "returncode": 0,
+      "output": "\u001b[0mminute_5\t1798716554\t5\t42850\t7\t0\t3\t103\t30\t20\t0\t0\t0\t0\t30\t253\t57\t0\t0\t0\n\u001b[0m",
+      "error": ""
+    },
+    {
+      "game": "cpp",
+      "event": "minute_6",
+      "request_monotonic": 3373.807241816,
+      "return_monotonic": 3374.231811276,
+      "returncode": 0,
+      "output": "\u001b[0mminute_6\t1798716613\t250\t41182\t7\t0\t1\t54\t0\t15\t15\t15\t0\t0\t29\t0\t24\t0\t0\t0\n\u001b[0m",
+      "error": ""
+    },
+    {
+      "game": "lua",
+      "event": "minute_6",
+      "request_monotonic": 3373.80223453,
+      "return_monotonic": 3374.246452341,
+      "returncode": 0,
+      "output": "\u001b[0mminute_6\t1798716613\t5\t46358\t7\t1\t3\t128\t30\t15\t0\t0\t0\t0\t35\t251\t63\t0\t0\t0\n\u001b[0m",
+      "error": ""
+    },
+    {
+      "game": "cpp",
+      "event": "minute_7",
+      "request_monotonic": 3433.796299613,
+      "return_monotonic": 3434.362902901,
+      "returncode": 0,
+      "output": "\u001b[0mminute_7\t1798716673\t250\t45909\t7\t0\t2\t53\t0\t15\t15\t15\t0\t0\t24\t0\t27\t0\t0\t1\n\u001b[0m",
+      "error": ""
+    },
+    {
+      "game": "lua",
+      "event": "minute_7",
+      "request_monotonic": 3433.794216739,
+      "return_monotonic": 3434.399113281,
+      "returncode": 0,
+      "output": "\u001b[0mminute_7\t1798716673\t5\t50957\t7\t1\t3\t128\t30\t15\t0\t0\t0\t0\t35\t249\t69\t0\t0\t0\n\u001b[0m",
+      "error": ""
+    },
+    {
+      "game": "cpp",
+      "event": "minute_8",
+      "request_monotonic": 3493.794276646,
+      "return_monotonic": 3494.678136469,
+      "returncode": 0,
+      "output": "\u001b[0mminute_8\t1798716733\t250\t50851\t7\t0\t4\t53\t0\t15\t15\t15\t0\t0\t24\t0\t31\t0\t0\t0\n\u001b[0m",
+      "error": ""
+    },
+    {
+      "game": "lua",
+      "event": "minute_8",
+      "request_monotonic": 3493.793834963,
+      "return_monotonic": 3494.847237424,
+      "returncode": 0,
+      "output": "\u001b[0mminute_8\t1798716734\t5\t54807\t7\t2\t3\t128\t30\t15\t0\t0\t0\t0\t35\t246\t79\t0\t0\t0\n\u001b[0m",
+      "error": ""
+    },
+    {
+      "game": "cpp",
+      "event": "minute_9",
+      "request_monotonic": 3553.798068301,
+      "return_monotonic": 3556.279378284,
+      "returncode": 0,
+      "output": "\u001b[0mminute_9\t1798716795\t250\t54377\t7\t0\t5\t53\t0\t15\t15\t15\t0\t0\t24\t0\t26\t0\t0\t2\n\u001b[0m",
+      "error": ""
+    },
+    {
+      "game": "lua",
+      "event": "minute_9",
+      "request_monotonic": 3553.797365741,
+      "return_monotonic": 3556.28410564,
+      "returncode": 0,
+      "output": "\u001b[0mminute_9\t1798716795\t5\t56970\t7\t3\t4\t128\t30\t15\t0\t0\t0\t0\t35\t245\t82\t0\t0\t0\n\u001b[0m",
+      "error": ""
+    },
+    {
+      "game": "cpp",
+      "event": "finish",
+      "request_monotonic": 3613.805715474,
+      "return_monotonic": 3614.832200288,
+      "returncode": 0,
+      "output": "\u001b[0mfinish\t1798716854\t250\t58634\t7\t0\t5\t52\t19\t14\t0\t10\t0\t0\t26\t0\t25\t0\t0\t2\n\u001b[0m",
+      "error": ""
+    },
+    {
+      "game": "lua",
+      "event": "finish",
+      "request_monotonic": 3613.796809866,
+      "return_monotonic": 3614.833701698,
+      "returncode": 0,
+      "output": "\u001b[0mfinish\t1798716854\t5\t59134\t7\t3\t4\t128\t30\t15\t0\t0\t0\t0\t39\t244\t84\t0\t4\t0\n\u001b[0m",
+      "error": ""
+    }
+  ]
+}

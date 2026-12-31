@@ -1,5 +1,7 @@
 # df-ai en C++ y Lua durante la primera primavera
 
+La [comparación de diez minutos reales](comparacion-10min.md) corresponde a otras dos fortalezas ejecutadas en paralelo y conserva sus recursos iniciales y finales. Este documento compara la primera primavera mediante tiempo del juego.
+
 En estas dos fortalezas la cámara siguió a los siete fundadores con la misma cadencia. Al entrar en verano, C++ tenía seis camas más. Lua tenía dos talleres más y 80 bebidas más. Cada versión se ejecutó una vez en un mundo distinto, por lo que estas diferencias describen las partidas y no permiten atribuir una ventaja al lenguaje ni al algoritmo.
 
 ## Partidas y medición
