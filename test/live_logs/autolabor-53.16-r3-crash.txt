@@ -1,0 +1,14 @@
+Thread 3 "dwarfort" received signal SIGSEGV, Segmentation fault.
+[Switching to Thread 0x7ffff56986c0 (LWP 87294)]
+0x00007ffff4c70f11 in jlfunc_make::get_labor(df::job*) () from /workspaces/df-ai-runtime/survival/hack/plugins/autolabor.plug.so
+
+Thread 3 (Thread 0x7ffff56986c0 (LWP 87294) "dwarfort"):
+#0  0x00007ffff4c70f11 in jlfunc_make::get_labor(df::job*) () from /workspaces/df-ai-runtime/survival/hack/plugins/autolabor.plug.so
+#1  0x00007ffff4c722db in autolabor::probe_labor_observation(df::unit*) () from /workspaces/df-ai-runtime/survival/hack/plugins/autolabor.plug.so
+#2  0x00007ffff4c7dad7 in LegacyEngine::update(DFHack::color_ostream&) () from /workspaces/df-ai-runtime/survival/hack/plugins/autolabor.plug.so
+#3  0x00007ffff4c66674 in plugin_onupdate () from /workspaces/df-ai-runtime/survival/hack/plugins/autolabor.plug.so
+#4  0x00007ffff3ef609d in DFHack::PluginManager::OnUpdate(DFHack::color_ostream&) () from /workspaces/df-ai-runtime/survival/hack/libdfhack.so
+#5  0x00007ffff3d81358 in DFHack::Core::onUpdate(DFHack::color_ostream&) () from /workspaces/df-ai-runtime/survival/hack/libdfhack.so
+#6  0x00007ffff3d8ed98 in DFHack::Core::doUpdate(DFHack::color_ostream&) () from /workspaces/df-ai-runtime/survival/hack/libdfhack.so
+#7  0x00007ffff3d91cf0 in DFHack::Core::Update() () from /workspaces/df-ai-runtime/survival/hack/libdfhack.so
+

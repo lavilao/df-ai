@@ -30,24 +30,35 @@
     "hack/scripts/df-ai/camera.lua": "44d4a47d1466e58d822a7862a80a35247427a4fb18a959d69fa0c68e4a437d4b",
     "hack/scripts/df-ai/population.lua": "0d68e5bccfb11c32b94e178f5bbb153ff6d93cfe56d2ff8be60cdcabd454a267"
   },
-  "checkpoint_utc": "2026-12-31T11:46:11.521481+00:00",
-  "last_sample": [
-    5,
-    279600
+  "runtime_adjustments": [
+    {
+      "unix": 1798717709.5084486,
+      "change": "Set enabler.gfps to 5 and recompute fps_per_gfps",
+      "reason": "Reduce headless rendering overhead under shared CPU load",
+      "response": "\u001b[0m50.0\t5.0\t1500.0\t5\t290622\n\u001b[0m"
+    }
   ],
-  "days": 219,
-  "daily_samples": 220,
+  "checkpoint_utc": "2026-12-31T13:13:01.083905+00:00",
+  "last_sample": [
+    7,
+    112800
+  ],
+  "days": 752,
+  "daily_samples": 753,
   "contiguous": true,
+  "complete": false,
   "events": {
     "map": 1,
-    "arrival": 19,
-    "daily": 220,
-    "housing": 220,
-    "uses": 462,
-    "workshop": 425,
-    "PlantSeeds": 75,
-    "HarvestPlants": 64,
-    "death": 1
+    "arrival": 43,
+    "daily": 753,
+    "housing": 753,
+    "uses": 1352,
+    "workshop": 1282,
+    "PlantSeeds": 939,
+    "HarvestPlants": 360,
+    "death": 3
   },
-  "observer_sha256": "1c2b501a5221eb993611f6daa6e6eb8aafcae32180b565f76deefae6b0074f10"
+  "observer_sha256": "1c2b501a5221eb993611f6daa6e6eb8aafcae32180b565f76deefae6b0074f10",
+  "checkpoint_note": "Original run before reload attempts; recovery has not yet progressed beyond saved season.",
+  "recovery_status": "Repeated reload failures, diagnosed SIGSEGV in native DFHack autolabor; no additional measured days"
 }

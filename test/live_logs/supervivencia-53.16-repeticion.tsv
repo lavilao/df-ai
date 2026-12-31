@@ -1485,3 +1485,4002 @@
 5	279600	uses	Craftsdwarfs	334	53	63	172	3	3	1
 5	279600	daily	18	7	44	103	26	2	6	17	14	280	287	0	31
 5	279600	housing	18	17	1	208	0
+5	279650	workshop	Carpenters	231	41	47	172	3	3	ConstructBed		4103
+5	279750	workshop	Masons	25	69	43	171	3	3	ConstructThrone		4102
+5	280800	daily	18	7	44	102	28	1	6	18	12	281	288	0	31
+5	280800	housing	18	17	1	208	0
+5	281350	HarvestPlants	4140	61	39	173
+5	281450	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		4144
+5	281450	workshop	Mechanics	45	53	51	171	3	3	ConstructMechanisms		4145
+5	282000	uses	Mechanics	45	53	51	171	3	3	77
+5	282000	uses	Masons	229	65	51	169	3	3	25
+5	282000	uses	Carpenters	231	41	47	172	3	3	15
+5	282000	uses	Fishery	244	57	55	171	3	3	22
+5	282000	uses	Still	329	69	15	170	3	3	2
+5	282000	uses	Loom	340	69	55	171	3	3	1
+5	282000	daily	18	11	44	93	29	0	6	18	12	284	287	0	31
+5	282000	housing	18	17	1	208	0
+5	282050	workshop	Masons	229	65	51	169	3	3	ConstructDoor		4158
+5	282250	PlantSeeds	4166	61	39	173
+5	282550	HarvestPlants	4175	62	40	173
+5	283200	uses	Masons	25	69	43	171	3	3	59
+5	283200	daily	18	8	43	80	29	0	6	18	13	282	286	0	31
+5	283200	housing	18	17	1	208	0
+5	283350	PlantSeeds	4196	29	39	169
+5	283450	PlantSeeds	4197	29	40	169
+5	283550	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		4191
+5	283550	PlantSeeds	4198	29	41	169
+5	283550	PlantSeeds	4199	30	39	169
+5	283650	PlantSeeds	4200	30	40	169
+5	283750	PlantSeeds	4210	62	40	173
+5	283950	PlantSeeds	4213	29	39	169
+5	284050	PlantSeeds	4214	29	40	169
+5	284150	PlantSeeds	4215	29	41	169
+5	284250	PlantSeeds	4232	29	39	169
+5	284350	PlantSeeds	4233	29	40	169
+5	284400	uses	Fishery	244	57	55	171	3	3	23
+5	284400	daily	18	9	43	102	26	1	6	18	13	277	284	0	31
+5	284400	housing	18	18	0	208	0
+5	284550	PlantSeeds	4245	29	39	169
+5	285050	PlantSeeds	4246	29	40	169
+5	285050	workshop	Mechanics	45	53	51	171	3	3	ConstructMechanisms		4264
+5	285150	workshop	Masons	229	65	51	169	3	3	ConstructDoor		4265
+5	285350	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		4269
+5	285550	HarvestPlants	4277	61	41	173
+5	285600	uses	Mechanics	45	53	51	171	3	3	78
+5	285600	uses	Masons	229	65	51	169	3	3	26
+5	285600	uses	Fishery	244	57	55	171	3	3	24
+5	285600	daily	18	11	43	70	33	0	7	18	12	277	284	0	31
+5	285600	housing	18	18	0	208	0
+5	285750	PlantSeeds	4282	29	39	169
+5	285850	PlantSeeds	4283	29	40	169
+5	286050	PlantSeeds	4291	61	41	173
+5	286150	PlantSeeds	4284	29	41	169
+5	286250	PlantSeeds	4285	30	39	169
+5	286800	uses	Fishery	244	57	55	171	3	3	25
+5	286800	daily	18	10	43	100	29	1	7	18	10	282	283	0	31
+5	286800	housing	18	18	0	208	0
+5	286950	workshop	Masons	25	69	43	171	3	3	ConstructBlocks		4314
+5	286950	PlantSeeds	4316	29	39	169
+5	287050	PlantSeeds	4317	29	40	169
+5	287150	PlantSeeds	4318	29	41	169
+5	287150	PlantSeeds	4321	31	39	169
+5	287250	PlantSeeds	4319	30	39	169
+5	287350	PlantSeeds	4320	30	41	169
+5	287350	PlantSeeds	4322	31	40	169
+5	287450	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		4328
+5	287750	workshop	Masons	229	65	51	169	3	3	ConstructDoor		4329
+5	288000	uses	Mechanics	45	53	51	171	3	3	79
+5	288000	uses	Masons	229	65	51	169	3	3	27
+5	288000	uses	Masons	351	69	39	171	3	3	1
+5	288000	daily	18	14	43	100	25	1	7	18	11	276	283	0	31
+5	288000	housing	18	18	0	208	0
+5	288350	workshop	Mechanics	45	53	51	171	3	3	ConstructMechanisms		4341
+5	288350	PlantSeeds	4346	29	41	169
+5	288450	PlantSeeds	4344	29	39	169
+5	288550	PlantSeeds	4345	29	40	169
+5	288650	PlantSeeds	4347	30	39	169
+5	289150	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		4374
+5	289200	uses	Masons	25	69	43	171	3	3	60
+5	289200	uses	Fishery	244	57	55	171	3	3	26
+5	289200	daily	18	13	43	100	29	1	7	18	12	276	283	0	31
+5	289200	housing	18	18	0	208	0
+5	289350	PlantSeeds	4377	29	39	169
+5	289450	PlantSeeds	4378	29	40	169
+5	289550	PlantSeeds	4379	29	41	169
+5	289650	PlantSeeds	4380	30	39	169
+5	289650	PlantSeeds	4384	31	41	169
+5	289750	PlantSeeds	4381	30	41	169
+5	289850	PlantSeeds	4382	31	39	169
+5	289950	workshop	Masons	229	65	51	169	3	3	ConstructDoor		4393
+5	290400	uses	Masons	229	65	51	169	3	3	28
+5	290400	daily	18	15	43	99	26	1	7	18	12	275	281	0	31
+5	290400	housing	18	18	0	208	0
+5	290550	PlantSeeds	4411	29	39	169
+5	290650	PlantSeeds	4412	29	40	169
+5	290750	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		4421
+5	290850	PlantSeeds	4413	29	41	169
+5	290950	PlantSeeds	4414	30	39	169
+5	291050	PlantSeeds	4415	30	41	169
+5	291600	uses	Mechanics	45	53	51	171	3	3	80
+5	291600	uses	Fishery	244	57	55	171	3	3	27
+5	291600	daily	18	15	40	98	28	1	8	18	12	275	281	0	31
+5	291600	housing	18	18	0	208	0
+5	291650	workshop	Still	329	69	15	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	4443
+5	291650	workshop	Kitchen	215	65	35	170	3	3	PrepareMeal		4444
+5	291650	workshop	Mechanics	45	53	51	171	3	3	ConstructMechanisms		4445
+5	291750	PlantSeeds	4449	29	39	169
+5	291850	PlantSeeds	4450	29	40	169
+5	291950	PlantSeeds	4451	29	41	169
+5	292050	PlantSeeds	4452	30	39	169
+5	292250	PlantSeeds	4453	30	41	169
+5	292650	workshop	Masons	229	65	51	169	3	3	ConstructDoor		4470
+5	292750	HarvestPlants	4482	61	40	173
+5	292800	uses	Masons	229	65	51	169	3	3	29
+5	292800	uses	Fishery	244	57	55	171	3	3	28
+5	292800	daily	18	13	40	97	28	0	8	18	9	281	281	0	31
+5	292800	housing	18	18	0	208	0
+5	292950	PlantSeeds	4485	29	39	169
+5	293050	PlantSeeds	4493	61	40	173
+5	293150	PlantSeeds	4486	29	40	169
+5	293250	PlantSeeds	4487	29	41	169
+5	293350	PlantSeeds	4488	30	39	169
+5	293450	PlantSeeds	4489	30	41	169
+5	294000	uses	Still	329	69	15	170	3	3	3
+5	294000	uses	Masons	358	69	35	171	3	3	1
+5	294000	uses	Tanners	360	41	47	171	3	3	1
+5	294000	daily	18	11	40	97	27	1	7	18	9	278	278	0	31
+5	294000	housing	18	18	0	208	0
+5	294050	HarvestPlants	4507	62	39	173
+5	294050	workshop	Still	329	69	15	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	4508
+5	294150	PlantSeeds	4510	29	39	169
+5	294250	PlantSeeds	4511	29	40	169
+5	294350	PlantSeeds	4512	29	41	169
+5	294550	PlantSeeds	4513	62	39	173
+5	294750	workshop	Mechanics	45	53	51	171	3	3	ConstructMechanisms		4517
+5	295200	uses	Mechanics	45	53	51	171	3	3	81
+5	295200	uses	Kitchen	215	65	35	170	3	3	6
+5	295200	daily	18	11	43	101	28	1	7	18	9	272	278	0	31
+5	295200	housing	18	18	0	208	0
+5	295250	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		4533
+5	295350	PlantSeeds	4536	29	39	169
+5	295450	PlantSeeds	4537	29	40	169
+5	295550	PlantSeeds	4538	29	41	169
+5	295650	PlantSeeds	4539	30	39	169
+5	295750	PlantSeeds	4540	30	41	169
+5	295850	PlantSeeds	4541	31	39	169
+5	296250	HarvestPlants	4562	62	41	173
+5	296400	uses	Still	329	69	15	170	3	3	4
+5	296400	daily	18	10	41	78	26	1	6	18	11	272	278	0	31
+5	296400	housing	18	18	0	208	0
+5	296450	PlantSeeds	4567	62	41	173
+5	296450	workshop	Kitchen	215	65	35	170	3	3	PrepareMeal		4568
+5	296650	PlantSeeds	4573	29	39	169
+5	296750	PlantSeeds	4574	29	40	169
+5	296850	PlantSeeds	4576	30	39	169
+5	296950	PlantSeeds	4575	29	41	169
+5	297050	PlantSeeds	4577	30	41	169
+5	297050	workshop	Mechanics	45	53	51	171	3	3	ConstructMechanisms		4584
+5	297150	workshop	Masons	229	65	51	169	3	3	ConstructDoor		4585
+5	297150	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		4587
+5	297600	uses	Mechanics	45	53	51	171	3	3	82
+5	297600	uses	Masons	229	65	51	169	3	3	30
+5	297600	uses	Fishery	244	57	55	171	3	3	29
+5	297600	daily	18	9	41	104	26	2	6	18	12	271	277	0	31
+5	297600	housing	18	18	0	208	0
+5	297650	workshop	Still	329	69	15	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	4603
+5	297750	PlantSeeds	4606	29	39	169
+5	297850	PlantSeeds	4607	29	40	169
+5	297950	PlantSeeds	4609	30	39	169
+5	297950	PlantSeeds	4611	31	39	169
+5	298050	PlantSeeds	4608	29	41	169
+5	298150	PlantSeeds	4610	30	41	169
+5	298250	PlantSeeds	4612	31	40	169
+5	298250	PlantSeeds	4613	31	41	169
+5	298350	HarvestPlants	4625	63	39	173
+5	298650	PlantSeeds	4636	63	39	173
+5	298800	uses	Mechanics	45	53	51	171	3	3	83
+5	298800	uses	Kitchen	215	65	35	170	3	3	7
+5	298800	uses	Fishery	244	57	55	171	3	3	30
+5	298800	daily	18	11	41	99	25	1	6	18	12	271	277	0	31
+5	298800	housing	18	18	0	208	0
+5	298850	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		4643
+5	298850	workshop	Mechanics	45	53	51	171	3	3	ConstructMechanisms		4645
+5	298950	PlantSeeds	4647	29	39	169
+5	299050	PlantSeeds	4648	29	40	169
+5	299050	PlantSeeds	4651	30	41	169
+5	299150	PlantSeeds	4649	29	41	169
+5	299250	PlantSeeds	4650	30	39	169
+5	299350	PlantSeeds	4652	31	39	169
+5	299450	PlantSeeds	4653	31	40	169
+5	299550	workshop	Masons	229	65	51	169	3	3	ConstructDoor		4661
+5	300000	uses	Masons	229	65	51	169	3	3	31
+5	300000	uses	Still	329	69	15	170	3	3	5
+5	300000	daily	18	9	44	102	24	2	5	18	12	271	277	0	31
+5	300000	housing	18	18	0	208	0
+5	300050	HarvestPlants	4677	63	40	173
+5	300050	workshop	Still	329	69	15	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	4678
+5	300250	PlantSeeds	4690	63	40	173
+5	300350	PlantSeeds	4681	29	39	169
+5	300450	PlantSeeds	4682	29	40	169
+5	300550	PlantSeeds	4683	29	41	169
+5	300650	PlantSeeds	4684	30	39	169
+5	300950	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		4707
+5	301200	uses	Fishery	244	57	55	171	3	3	31
+5	301200	daily	18	13	44	105	26	2	5	18	10	273	276	0	31
+5	301200	housing	18	18	0	208	0
+5	301350	PlantSeeds	4720	29	39	169
+5	301450	PlantSeeds	4721	29	40	169
+5	301550	PlantSeeds	4722	29	41	169
+5	301650	PlantSeeds	4723	30	39	169
+5	301750	PlantSeeds	4724	30	41	169
+5	301850	PlantSeeds	4725	31	39	169
+5	302400	uses	Mechanics	45	53	51	171	3	3	84
+5	302400	uses	Masons	229	65	51	169	3	3	32
+5	302400	daily	18	13	44	104	25	2	4	18	11	270	276	0	31
+5	302400	housing	18	18	0	208	0
+5	302550	workshop	Mechanics	45	53	51	171	3	3	ConstructMechanisms		4733
+5	302650	workshop	Masons	229	65	51	169	3	3	ConstructDoor		4734
+5	302750	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		4774
+5	303050	HarvestPlants	4782	63	41	173
+5	303600	uses	Fishery	244	57	55	171	3	3	32
+5	303600	uses	Still	329	69	15	170	3	3	6
+5	303600	daily	18	17	43	98	31	2	4	18	11	270	276	0	31
+5	303600	housing	18	18	0	208	0
+5	303650	workshop	Still	329	69	15	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	4795
+5	304050	PlantSeeds	4801	63	41	173
+5	304250	PlantSeeds	4806	29	41	169
+5	304250	workshop	Mechanics	45	53	51	171	3	3	ConstructMechanisms		4812
+5	304650	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		4819
+5	304800	uses	Mechanics	45	53	51	171	3	3	85
+5	304800	uses	Fishery	244	57	55	171	3	3	33
+5	304800	daily	18	16	43	105	30	2	4	18	12	272	275	0	31
+5	304800	housing	18	18	0	208	0
+5	304850	workshop	Carpenters	231	41	47	172	3	3	MakeBarrel		4828
+5	304950	PlantSeeds	4804	29	39	169
+5	305050	PlantSeeds	4805	29	40	169
+5	305150	PlantSeeds	4807	30	39	169
+5	305250	PlantSeeds	4808	30	41	169
+5	305250	PlantSeeds	4811	31	41	169
+5	305950	PlantSeeds	4810	31	40	169
+5	306000	uses	Mechanics	45	53	51	171	3	3	86
+5	306000	uses	Still	329	69	15	170	3	3	7
+5	306000	daily	18	17	43	104	24	2	4	18	10	269	275	0	31
+5	306000	housing	18	18	0	208	0
+5	306050	workshop	Mechanics	45	53	51	171	3	3	ConstructMechanisms		4845
+5	306150	PlantSeeds	4809	31	39	169
+5	306250	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		4848
+5	306350	workshop	Still	329	69	15	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	4844
+5	306750	workshop	Masons	229	65	51	169	3	3	ConstructDoor		4860
+5	307200	uses	Masons	229	65	51	169	3	3	33
+5	307200	uses	Carpenters	231	41	47	172	3	3	16
+5	307200	uses	Fishery	244	57	55	171	3	3	34
+5	307200	uses	Clothiers	373	73	47	170	3	3	1
+5	307200	daily	18	18	43	101	23	1	5	18	12	269	276	0	31
+5	307200	housing	18	18	0	208	0
+5	307850	workshop	Mechanics	45	53	51	171	3	3	ConstructMechanisms		4882
+5	308250	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		4888
+5	308400	uses	Mechanics	45	53	51	171	3	3	87
+5	308400	uses	Masons	229	65	51	169	3	3	34
+5	308400	uses	Fishery	244	57	55	171	3	3	35
+5	308400	daily	18	16	42	107	24	0	4	18	13	268	275	0	31
+5	308400	housing	18	18	0	208	0
+5	308450	workshop	Masons	229	65	51	169	3	3	ConstructDoor		4894
+5	308450	workshop	Kitchen	215	65	35	170	3	3	PrepareMeal		4895
+5	309600	uses	Still	329	69	15	170	3	3	8
+5	309600	daily	18	14	41	112	25	0	4	18	14	268	275	0	31
+5	309600	housing	18	18	0	208	0
+5	310150	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		4937
+5	310250	workshop	Mechanics	45	53	51	171	3	3	ConstructMechanisms		4942
+5	310800	uses	Mechanics	45	53	51	171	3	3	88
+5	310800	uses	Kitchen	215	65	35	170	3	3	8
+5	310800	uses	Masons	229	65	51	169	3	3	35
+5	310800	uses	Fishery	244	57	55	171	3	3	36
+5	310800	daily	18	14	40	92	25	0	4	18	13	268	275	0	31
+5	310800	housing	18	18	0	208	0
+5	310850	workshop	Masons	229	65	51	169	3	3	ConstructDoor		4952
+5	312000	daily	18	16	43	92	25	0	4	18	13	267	274	0	31
+5	312000	housing	18	18	0	208	0
+5	312150	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		4979
+5	312650	workshop	Masons	229	65	51	169	3	3	ConstructDoor		4997
+5	313200	uses	Masons	229	65	51	169	3	3	36
+5	313200	uses	Fishery	244	57	55	171	3	3	37
+5	313200	daily	18	16	43	92	25	0	4	18	10	265	272	0	31
+5	313200	housing	18	18	0	206	0
+5	313250	workshop	Masons	358	69	35	171	3	3	ConstructBlocks		5007
+5	313750	HarvestPlants	5014	61	39	173
+5	313850	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		5016
+5	313950	PlantSeeds	5019	61	39	173
+5	314050	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		5017
+5	314400	uses	Mechanics	45	53	51	171	3	3	89
+5	314400	uses	Fishery	244	57	55	171	3	3	38
+5	314400	uses	Mechanics	348	65	35	171	3	3	1
+5	314400	uses	Mechanics	367	53	59	171	3	3	1
+5	314400	uses	Loom	381	69	59	171	3	3	1
+5	314400	uses	Farmers	383	41	51	171	3	3	1
+5	314400	daily	18	19	43	109	25	0	4	18	11	265	272	0	31
+5	314400	housing	18	18	0	206	0
+5	315150	workshop	Masons	229	65	51	169	3	3	ConstructDoor		5042
+5	315350	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		5048
+5	315450	HarvestPlants	5051	62	40	173
+5	315600	uses	Masons	229	65	51	169	3	3	37
+5	315600	uses	Fishery	244	57	55	171	3	3	39
+5	315600	uses	Masons	358	69	35	171	3	3	2
+5	315600	daily	18	19	43	109	24	1	4	18	11	263	269	0	31
+5	315600	housing	18	18	0	206	0
+5	315650	PlantSeeds	5058	62	40	173
+5	315750	HarvestPlants	5061	30	40	169
+5	316350	PlantSeeds	5072	30	40	169
+5	316800	daily	18	18	43	92	23	2	4	18	9	259	262	0	31
+5	316800	housing	18	18	0	199	0
+5	317050	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		5081
+5	317150	workshop	Still	329	69	15	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	5059
+5	317550	HarvestPlants	5088	61	41	173
+5	318000	uses	Fishery	244	57	55	171	3	3	40
+5	318000	uses	Mechanics	331	53	55	171	3	3	1
+5	318000	uses	Mechanics	367	53	59	171	3	3	2
+5	318000	daily	18	20	43	107	22	3	4	18	9	259	262	0	31
+5	318000	housing	18	18	0	199	0
+5	318050	PlantSeeds	5096	61	41	173
+5	318050	workshop	Carpenters	231	41	47	172	3	3	MakeBarrel		5098
+5	318650	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		5105
+5	318650	workshop	Masons	229	65	51	169	3	3	ConstructDoor		5108
+5	319200	uses	Masons	229	65	51	169	3	3	38
+5	319200	uses	Fishery	244	57	55	171	3	3	41
+5	319200	uses	Still	388	73	43	170	3	3	1
+5	319200	daily	18	23	42	92	21	4	3	18	9	254	260	0	31
+5	319200	housing	18	18	0	199	0
+5	319850	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		5097
+5	320250	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		5137
+5	320400	uses	Carpenters	231	41	47	172	3	3	17
+5	320400	uses	Fishery	244	57	55	171	3	3	42
+5	320400	uses	Still	329	69	15	170	3	3	9
+5	320400	daily	18	20	42	102	21	4	4	18	11	253	259	0	31
+5	320400	housing	18	18	0	198	0
+5	320450	workshop	Kitchen	215	65	35	170	3	3	PrepareMeal		5144
+5	321050	workshop	Still	329	69	15	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	5160
+5	321050	workshop	Masons	229	65	51	169	3	3	ConstructDoor		5161
+5	321600	uses	Masons	229	65	51	169	3	3	39
+5	321600	uses	Fishery	244	57	55	171	3	3	43
+5	321600	daily	18	18	40	89	22	4	4	18	12	253	259	0	31
+5	321600	housing	18	18	0	198	0
+5	321750	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		5179
+5	322250	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		5186
+5	322250	workshop	Carpenters	231	41	47	172	3	3	MakeBarrel		5187
+5	322800	uses	Kitchen	215	65	35	170	3	3	9
+5	322800	uses	Masons	229	65	51	169	3	3	40
+5	322800	uses	Mechanics	367	53	59	171	3	3	3
+5	322800	daily	18	19	40	107	22	2	3	18	12	252	258	0	31
+5	322800	housing	18	18	0	197	0
+5	322850	workshop	Masons	229	65	51	169	3	3	ConstructDoor		5201
+5	323350	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		5214
+5	324000	uses	Carpenters	231	41	47	172	3	3	18
+5	324000	uses	Fishery	244	57	55	171	3	3	44
+5	324000	uses	Still	329	69	15	170	3	3	10
+5	324000	uses	Mechanics	367	53	59	171	3	3	4
+5	324000	daily	18	16	43	95	25	2	3	18	10	252	258	0	31
+5	324000	housing	18	18	0	197	0
+5	324050	HarvestPlants	5230	61	40	173
+5	324050	workshop	Still	329	69	15	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	5231
+5	324050	workshop	Kitchen	215	65	35	170	3	3	PrepareMeal		5232
+5	324750	workshop	Masons	229	65	51	169	3	3	ConstructDoor		5246
+5	324850	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		5253
+5	324950	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		5233
+5	324950	PlantSeeds	5249	61	40	173
+5	325200	uses	Masons	229	65	51	169	3	3	41
+5	325200	uses	Fishery	244	57	55	171	3	3	45
+5	325200	uses	Clothiers	393	77	47	170	3	3	1
+5	325200	daily	18	12	42	82	25	1	4	18	9	255	258	0	31
+5	325200	housing	18	18	0	197	0
+5	325250	workshop	Masons	358	69	35	171	3	3	ConstructBlocks		5265
+5	325250	workshop	Carpenters	231	41	47	172	3	3	MakeBarrel		5266
+5	326050	HarvestPlants	5281	62	39	173
+5	326250	PlantSeeds	5286	62	39	173
+5	326400	uses	Kitchen	215	65	35	170	3	3	10
+5	326400	uses	Still	329	69	15	170	3	3	11
+5	326400	uses	Mechanics	367	53	59	171	3	3	5
+5	326400	uses	Kitchen	397	69	35	170	3	3	1
+5	326400	daily	18	14	41	107	25	0	3	18	10	250	256	0	31
+5	326400	housing	18	18	0	197	0
+5	326750	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		5297
+5	327250	workshop	Masons	229	65	51	169	3	3	ConstructDoor		5309
+5	327550	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		5293
+5	327600	uses	Masons	229	65	51	169	3	3	42
+5	327600	uses	Carpenters	231	41	47	172	3	3	19
+5	327600	uses	Fishery	244	57	55	171	3	3	46
+5	327600	uses	Masons	358	69	35	171	3	3	3
+5	327600	daily	18	15	43	117	26	1	3	18	12	250	256	0	31
+5	327600	housing	18	18	0	197	0
+5	327650	workshop	Still	329	69	15	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	5324
+5	327950	HarvestPlants	5330	62	41	173
+5	328150	PlantSeeds	5334	62	41	173
+5	328450	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		5341
+5	328800	uses	Fishery	244	57	55	171	3	3	47
+5	328800	daily	18	18	43	115	27	1	4	18	13	250	256	0	31
+5	328800	housing	18	18	0	197	0
+5	328850	workshop	Carpenters	231	41	47	172	3	3	MakeBarrel		5353
+5	329550	workshop	Masons	229	65	51	169	3	3	ConstructDoor		5375
+5	329650	HarvestPlants	5380	63	39	173
+5	329950	PlantSeeds	5387	63	39	173
+5	330000	uses	Masons	229	65	51	169	3	3	43
+5	330000	uses	Fishery	244	57	55	171	3	3	48
+5	330000	daily	18	22	43	106	27	1	3	18	11	248	254	0	31
+5	330000	housing	18	18	0	197	0
+5	330150	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		5390
+5	331200	uses	Masons	229	65	51	169	3	3	44
+5	331200	uses	Carpenters	231	41	47	172	3	3	20
+5	331200	uses	Still	329	69	15	170	3	3	12
+5	331200	daily	18	24	43	114	26	3	4	18	12	248	255	0	31
+5	331200	housing	18	18	0	197	0
+5	331250	HarvestPlants	5417	63	40	173
+5	331250	workshop	Masons	229	65	51	169	3	3	ConstructDoor		5418
+5	331450	PlantSeeds	5421	63	40	173
+5	331750	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		5428
+5	332400	uses	Fishery	244	57	55	171	3	3	49
+5	332400	uses	Mechanics	367	53	59	171	3	3	6
+5	332400	uses	Farmers	402	37	51	171	3	3	1
+5	332400	daily	18	25	43	118	26	5	4	18	12	248	255	0	31
+5	332400	housing	18	18	0	197	0
+5	332750	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		5445
+5	333050	workshop	Masons	229	65	51	169	3	3	ConstructDoor		5464
+5	333350	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		5470
+5	333600	uses	Masons	229	65	51	169	3	3	45
+5	333600	uses	Fishery	244	57	55	171	3	3	50
+5	333600	daily	18	25	43	117	26	5	4	18	12	246	253	0	31
+5	333600	housing	18	18	0	197	0
+5	334800	uses	Fishery	244	57	55	171	3	3	51
+5	334800	uses	Mechanics	367	53	59	171	3	3	7
+5	334800	daily	18	22	43	116	26	5	4	18	12	245	252	0	31
+5	334800	housing	18	18	0	196	0
+5	334950	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		5508
+5	335050	HarvestPlants	5511	63	41	173
+5	335150	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		5503
+5	335250	PlantSeeds	5516	63	41	173
+5	336000	uses	Masons	409	65	55	169	3	3	1
+5	336000	daily	18	23	43	116	25	6	4	18	10	243	250	0	31
+5	336000	housing	18	18	0	196	0
+5	336350	HarvestPlants	5542	29	41	169
+5	336350	HarvestPlants	5543	29	40	169
+5	336650	workshop	Kitchen	397	69	35	170	3	3	PrepareMeal		5554
+5	336750	HarvestPlants	5556	29	39	169
+5	336850	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		5553
+5	337050	HarvestPlants	5567	30	39	169
+5	337050	HarvestPlants	5568	30	41	169
+5	337150	HarvestPlants	5570	31	41	169
+5	337200	uses	Masons	229	65	51	169	3	3	46
+5	337200	uses	Fishery	244	57	55	171	3	3	52
+5	337200	uses	Mechanics	367	53	59	171	3	3	8
+5	337200	daily	18	24	41	110	25	6	4	18	12	243	250	0	31
+5	337200	housing	18	18	0	196	0
+5	337250	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		5573
+5	337250	workshop	Masons	409	65	55	169	3	3	ConstructDoor		5574
+5	337750	workshop	Still	329	69	15	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	5572
+5	337750	PlantSeeds	5585	29	39	169
+5	337850	PlantSeeds	5586	29	40	169
+5	337950	PlantSeeds	5587	29	41	169
+5	338050	PlantSeeds	5588	30	39	169
+5	338150	HarvestPlants	5603	31	40	169
+5	338400	daily	18	15	41	114	24	12	4	18	13	243	250	0	31
+5	338400	housing	18	18	0	196	0
+5	338450	HarvestPlants	5612	31	39	169
+5	339050	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		5627
+5	339050	workshop	Carpenters	231	41	47	172	3	3	MakeBarrel		5629
+5	339150	PlantSeeds	5589	30	41	169
+5	339250	PlantSeeds	5590	31	41	169
+5	339600	uses	Fishery	244	57	55	171	3	3	53
+5	339600	uses	Mechanics	367	53	59	171	3	3	9
+5	339600	uses	Kitchen	397	69	35	170	3	3	2
+5	339600	daily	18	22	45	114	21	14	3	18	12	243	249	0	31
+5	339600	housing	18	18	0	196	0
+5	339650	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		5628
+5	340800	uses	Carpenters	231	41	47	172	3	3	21
+5	340800	uses	Fishery	244	57	55	171	3	3	54
+5	340800	uses	Still	329	69	15	170	3	3	13
+5	340800	uses	Masons	409	65	55	169	3	3	2
+5	340800	daily	18	21	45	116	20	14	3	18	10	243	249	0	31
+5	340800	housing	18	18	0	196	0
+5	340850	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		5661
+5	340850	workshop	Masons	409	65	55	169	3	3	ConstructDoor		5663
+5	341250	PlantSeeds	5672	31	39	169
+5	341350	PlantSeeds	5673	31	40	169
+5	342000	uses	Mechanics	367	53	59	171	3	3	10
+5	342000	uses	Masons	409	65	55	169	3	3	3
+5	342000	daily	18	22	45	112	18	14	4	18	10	243	249	0	31
+5	342000	housing	18	18	0	196	0
+5	342050	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		5690
+5	342050	workshop	Masons	409	65	55	169	3	3	ConstructDoor		5691
+5	342550	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		5701
+5	343200	uses	Fishery	244	57	55	171	3	3	55
+5	343200	uses	Still	414	77	43	170	3	3	1
+5	343200	daily	18	22	41	112	18	14	4	18	9	242	248	0	31
+5	343200	housing	18	18	0	196	0
+5	343250	workshop	Kitchen	397	69	35	170	3	3	PrepareMeal		5718
+5	344350	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		5742
+5	344400	uses	Fishery	244	57	55	171	3	3	56
+5	344400	uses	Mechanics	367	53	59	171	3	3	11
+5	344400	uses	Still	418	69	31	170	3	3	1
+5	344400	daily	18	17	41	114	18	14	4	18	11	241	247	0	31
+5	344400	housing	18	18	0	195	0
+5	344450	workshop	Masons	229	65	51	169	3	3	ConstructBlocks		5717
+5	344450	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		5747
+5	345600	uses	Kitchen	397	69	35	170	3	3	3
+5	345600	uses	Masons	409	65	55	169	3	3	4
+5	345600	daily	18	17	41	112	18	14	4	18	12	239	245	0	31
+5	345600	housing	18	18	0	195	0
+5	345650	HarvestPlants	5781	61	39	173
+5	345850	PlantSeeds	5791	61	39	173
+5	346050	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		5796
+5	346150	workshop	Masons	409	65	55	169	3	3	ConstructDoor		5783
+5	346800	uses	Fishery	244	57	55	171	3	3	57
+5	346800	daily	18	20	48	111	17	15	5	18	12	239	245	0	31
+5	346800	housing	18	18	0	195	0
+5	347550	HarvestPlants	5832	62	40	173
+5	347650	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		5834
+5	347850	PlantSeeds	5836	62	40	173
+5	347950	workshop	Still	329	69	15	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	5782
+5	348000	uses	Masons	229	65	51	169	3	3	47
+5	348000	uses	Fishery	244	57	55	171	3	3	58
+5	348000	uses	Masons	409	65	55	169	3	3	5
+5	348000	daily	18	19	48	97	17	15	5	18	10	242	245	0	31
+5	348000	housing	18	18	0	195	0
+5	348050	workshop	Masons	409	65	55	169	3	3	ConstructDoor		5830
+5	348350	HarvestPlants	5849	30	40	169
+5	348650	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		5855
+5	348950	PlantSeeds	5860	30	40	169
+5	349200	uses	Mechanics	367	53	59	171	3	3	12
+5	349200	uses	Kitchen	424	73	35	170	3	3	1
+5	349200	daily	18	15	46	97	16	13	5	18	9	238	244	0	31
+5	349200	housing	18	18	0	195	0
+5	349250	HarvestPlants	5867	61	41	173
+5	349250	workshop	Kitchen	424	73	35	170	3	3	PrepareMeal		5868
+5	349350	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		5870
+5	350400	uses	Fishery	244	57	55	171	3	3	59
+5	350400	uses	Still	329	69	15	170	3	3	14
+5	350400	uses	Masons	409	65	55	169	3	3	6
+5	350400	daily	18	15	45	107	15	14	5	18	10	238	244	0	31
+5	350400	housing	18	18	0	195	0
+5	350450	workshop	Masons	409	65	55	169	3	3	ConstructDoor		5887
+5	350850	PlantSeeds	5900	61	41	173
+5	351050	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		5906
+5	351150	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		5911
+5	351600	uses	Fishery	244	57	55	171	3	3	60
+5	351600	uses	Mechanics	367	53	59	171	3	3	13
+5	351600	uses	Kitchen	424	73	35	170	3	3	2
+5	351600	daily	18	17	44	107	16	13	5	18	11	238	244	0	31
+5	351600	housing	18	18	0	195	0
+5	352250	workshop	Masons	409	65	55	169	3	3	ConstructDoor		5951
+5	352800	uses	Fishery	244	57	55	171	3	3	61
+5	352800	uses	Masons	409	65	55	169	3	3	7
+5	352800	daily	18	16	49	115	21	11	5	18	14	237	243	0	31
+5	352800	housing	18	18	0	195	0
+5	352950	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		5968
+5	354000	uses	Mechanics	367	53	59	171	3	3	14
+5	354000	daily	18	20	49	115	21	11	6	18	14	237	243	0	31
+5	354000	housing	18	18	0	195	0
+5	354050	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		5998
+5	354650	workshop	Masons	409	65	55	169	3	3	ConstructDoor		6015
+5	354750	workshop	Still	329	69	15	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	5997
+5	354850	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		6014
+5	355200	uses	Fishery	244	57	55	171	3	3	62
+5	355200	uses	Masons	409	65	55	169	3	3	8
+5	355200	daily	18	21	49	106	21	11	6	18	10	249	243	0	31
+5	355200	housing	18	18	0	195	0
+5	355850	workshop	Masons	229	65	51	169	3	3	ConstructBlocks		6027
+5	355950	HarvestPlants	6038	61	40	173
+5	356250	PlantSeeds	6046	61	40	173
+5	356400	uses	Mechanics	367	53	59	171	3	3	15
+5	356400	uses	Masons	434	65	59	169	3	3	1
+5	356400	uses	Leatherworks	436	69	27	170	3	3	1
+5	356400	daily	18	21	49	106	21	10	5	18	10	235	241	0	31
+5	356400	housing	18	18	0	195	0
+5	356450	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		6051
+5	356850	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		6066
+5	357150	workshop	Masons	434	65	59	169	3	3	ConstructDoor		6070
+5	357250	HarvestPlants	6076	62	39	173
+5	357600	uses	Masons	229	65	51	169	3	3	48
+5	357600	uses	Fishery	244	57	55	171	3	3	63
+5	357600	uses	Still	329	69	15	170	3	3	15
+5	357600	uses	Masons	409	65	55	169	3	3	9
+5	357600	uses	Custom	427	69	55	169	3	3	1
+5	357600	daily	18	28	49	113	20	6	5	18	10	235	242	0	31
+5	357600	housing	18	18	0	195	0
+5	358050	PlantSeeds	6091	62	39	173
+5	358650	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		6106
+5	358800	uses	Fishery	244	57	55	171	3	3	64
+5	358800	daily	18	28	49	111	20	5	5	18	11	247	241	0	31
+5	358800	housing	18	18	0	195	0
+5	358850	workshop	Still	329	69	15	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	6113
+5	359150	HarvestPlants	6120	62	41	173
+5	359350	PlantSeeds	6128	62	41	173
+5	359650	workshop	Masons	434	65	59	169	3	3	ConstructDoor		6131
+5	360000	uses	Masons	434	65	59	169	3	3	2
+5	360000	daily	18	27	49	116	19	4	5	18	12	234	240	0	31
+5	360000	housing	18	18	0	195	0
+5	360350	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		6157
+5	360650	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		6169
+5	360950	HarvestPlants	6174	63	39	173
+5	361150	PlantSeeds	6183	63	39	173
+5	361200	uses	Fishery	244	57	55	171	3	3	65
+5	361200	uses	Mechanics	367	53	59	171	3	3	16
+5	361200	daily	18	27	49	116	19	4	4	18	10	232	238	0	31
+5	361200	housing	18	18	0	193	0
+5	362050	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		6205
+5	362400	uses	Fishery	244	57	55	171	3	3	66
+5	362400	uses	Still	329	69	15	170	3	3	16
+5	362400	daily	18	27	49	120	19	5	4	18	11	232	238	0	31
+5	362400	housing	18	18	0	193	0
+5	362450	HarvestPlants	6220	63	40	173
+5	362750	PlantSeeds	6234	63	40	173
+5	363050	workshop	Masons	434	65	59	169	3	3	ConstructDoor		6242
+5	363600	uses	Fishery	244	57	55	171	3	3	67
+5	363600	uses	Masons	434	65	59	169	3	3	3
+5	363600	daily	18	28	49	119	20	5	4	18	10	230	236	0	31
+5	363600	housing	18	18	0	193	0
+5	363650	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		6255
+5	364800	uses	Mechanics	367	53	59	171	3	3	17
+5	364800	uses	Masons	434	65	59	169	3	3	4
+5	364800	uses	Still	444	73	31	170	3	3	1
+5	364800	uses	Butchers	446	69	35	169	3	3	1
+5	364800	daily	18	24	49	118	20	4	4	18	7	233	235	0	31
+5	364800	housing	18	18	0	193	0
+5	364850	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		6285
+5	364850	workshop	Masons	434	65	59	169	3	3	ConstructBlocks		6286
+5	365150	workshop	Still	329	69	15	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	6284
+5	365450	workshop	Masons	409	65	55	169	3	3	ConstructDoor		6297
+5	365550	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		6296
+5	366000	uses	Fishery	244	57	55	171	3	3	68
+5	366000	daily	18	28	46	114	22	3	4	18	7	233	235	0	31
+5	366000	housing	18	18	0	193	0
+5	366050	workshop	Kitchen	424	73	35	170	3	3	PrepareMeal		6308
+5	366650	workshop	Still	329	69	15	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	6317
+5	366850	HarvestPlants	6320	63	41	173
+5	367200	uses	Fishery	244	57	55	171	3	3	69
+5	367200	uses	Still	329	69	15	170	3	3	17
+5	367200	uses	Mechanics	367	53	59	171	3	3	18
+5	367200	uses	Loom	449	33	43	170	3	3	1
+5	367200	daily	18	19	45	119	23	2	4	18	7	229	234	0	31
+5	367200	housing	18	18	0	193	0
+5	367250	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		6332
+5	367350	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		6326
+5	367750	PlantSeeds	6331	63	41	173
+5	368400	uses	Kitchen	424	73	35	170	3	3	3
+5	368400	uses	Masons	434	65	59	169	3	3	5
+5	368400	daily	18	21	44	118	22	2	4	18	9	229	234	0	31
+5	368400	housing	18	18	0	193	0
+5	368850	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		6372
+5	369250	HarvestPlants	6385	29	39	169
+5	369600	uses	Fishery	244	57	55	171	3	3	70
+5	369600	daily	18	24	49	117	22	3	5	18	10	235	234	0	31
+5	369600	housing	18	18	0	193	0
+5	369850	PlantSeeds	6402	29	39	169
+5	369950	HarvestPlants	6405	29	41	169
+5	369950	HarvestPlants	6406	29	40	169
+5	369950	HarvestPlants	6407	30	39	169
+5	370350	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		6416
+5	370800	uses	Fishery	244	57	55	171	3	3	71
+5	370800	uses	Still	329	69	15	170	3	3	18
+5	370800	uses	Mechanics	367	53	59	171	3	3	19
+5	370800	daily	18	27	49	108	23	5	4	18	10	227	232	0	31
+5	370800	housing	18	18	0	193	0
+5	370850	HarvestPlants	6430	31	41	169
+5	371150	HarvestPlants	6438	30	41	169
+5	371250	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		6431
+5	371450	workshop	Masons	434	65	59	169	3	3	ConstructDoor		6448
+5	371850	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		6455
+5	371950	PlantSeeds	6458	29	40	169
+5	372000	uses	Fishery	244	57	55	171	3	3	72
+5	372000	uses	Masons	409	65	55	169	3	3	10
+5	372000	daily	18	29	49	116	22	9	4	18	8	227	232	0	31
+5	372000	housing	18	18	0	193	0
+5	372050	PlantSeeds	6459	29	41	169
+5	372050	workshop	Still	329	69	15	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	6465
+5	372150	PlantSeeds	6461	30	41	169
+5	372250	PlantSeeds	6462	31	41	169
+5	372350	PlantSeeds	6460	30	39	169
+5	373200	uses	Loom	454	29	43	170	3	3	1
+5	373200	daily	18	29	49	118	17	9	4	18	9	236	232	0	31
+5	373200	housing	18	18	0	193	0
+5	373250	HarvestPlants	6491	31	40	169
+5	373250	HarvestPlants	6492	31	39	169
+5	373350	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		6496
+5	374050	workshop	Carpenters	231	41	47	172	3	3	MakeBarrel		6493
+5	374250	PlantSeeds	6518	31	39	169
+5	374400	uses	Fishery	244	57	55	171	3	3	73
+5	374400	daily	18	32	49	106	17	11	3	18	9	227	232	0	31
+5	374400	housing	18	18	0	193	0
+5	374650	PlantSeeds	6519	31	40	169
+5	374850	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		6530
+5	375050	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		6535
+5	375600	uses	Fishery	244	57	55	171	3	3	74
+5	375600	uses	Still	329	69	15	170	3	3	19
+5	375600	uses	Mechanics	367	53	59	171	3	3	20
+5	375600	uses	Masons	434	65	59	169	3	3	6
+5	375600	daily	18	35	49	117	15	11	3	18	8	227	232	0	31
+5	375600	housing	18	18	0	193	0
+5	375650	workshop	Masons	434	65	59	169	3	3	ConstructDoor		6546
+5	376350	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		6562
+5	376800	uses	Fishery	244	57	55	171	3	3	75
+5	376800	uses	Ashery	457	65	11	170	3	3	1
+5	376800	daily	18	40	49	111	16	11	3	18	7	233	232	0	31
+5	376800	housing	18	18	0	193	0
+5	376850	HarvestPlants	6572	61	39	173
+5	377050	PlantSeeds	6576	61	39	173
+5	377450	workshop	Still	329	69	15	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	6573
+5	377750	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		6589
+5	377850	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		6595
+5	378000	uses	Carpenters	231	41	47	172	3	3	22
+5	378000	uses	Fishery	244	57	55	171	3	3	76
+5	378000	uses	Mechanics	367	53	59	171	3	3	21
+5	378000	uses	Masons	434	65	59	169	3	3	7
+5	378000	daily	18	33	47	111	15	12	4	18	8	226	231	0	31
+5	378000	housing	18	18	0	193	0
+5	378050	workshop	Masons	434	65	59	169	3	3	ConstructDoor		6590
+5	378650	workshop	Carpenters	231	41	47	172	3	3	MakeBarrel		6613
+5	379200	uses	Still	461	69	11	170	3	3	1
+5	379200	daily	18	28	47	111	15	11	3	18	8	226	231	0	31
+5	379200	housing	18	18	0	193	0
+5	379450	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		6626
+5	379650	HarvestPlants	6629	62	40	173
+5	380400	uses	Carpenters	231	41	47	172	3	3	23
+5	380400	uses	Fishery	244	57	55	171	3	3	77
+5	380400	uses	Still	329	69	15	170	3	3	20
+5	380400	uses	Mechanics	367	53	59	171	3	3	22
+5	380400	uses	Masons	434	65	59	169	3	3	8
+5	380400	daily	18	30	47	124	16	11	3	18	10	229	231	0	31
+5	380400	housing	18	18	0	193	0
+5	380450	workshop	Masons	434	65	59	169	3	3	ConstructDoor		6654
+5	380750	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		6653
+5	380750	HarvestPlants	6658	30	40	169
+5	381150	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		6673
+5	381450	PlantSeeds	6664	62	40	173
+5	381600	uses	Fishery	244	57	55	171	3	3	78
+5	381600	daily	18	33	47	123	16	12	4	18	10	224	230	0	31
+5	381600	housing	18	18	0	193	0
+5	381950	HarvestPlants	6695	61	41	173
+5	382250	workshop	Masons	434	65	59	169	3	3	ConstructDoor		6702
+5	382800	uses	Fishery	244	57	55	171	3	3	79
+5	382800	uses	Masons	434	65	59	169	3	3	9
+5	382800	daily	18	33	47	116	15	15	4	18	9	223	229	0	31
+5	382800	housing	18	18	0	192	0
+5	382850	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		6708
+5	384000	daily	18	32	47	116	15	15	4	18	8	226	229	0	31
+5	384000	housing	18	18	0	192	0
+5	384350	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		6736
+5	384650	workshop	Masons	434	65	59	169	3	3	ConstructDoor		6746
+5	384950	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		6745
+5	385200	uses	Fishery	244	57	55	171	3	3	80
+5	385200	uses	Mechanics	367	53	59	171	3	3	23
+5	385200	uses	Masons	434	65	59	169	3	3	10
+5	385200	daily	18	34	47	121	15	15	4	18	8	222	228	0	31
+5	385200	housing	18	18	0	192	0
+5	386050	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		6787
+5	386400	uses	Fishery	244	57	55	171	3	3	81
+5	386400	uses	Still	468	69	7	170	3	3	1
+5	386400	daily	18	37	47	115	15	15	4	18	9	222	228	0	31
+5	386400	housing	18	18	0	192	0
+5	387600	daily	18	33	47	118	15	15	4	18	11	222	228	0	31
+5	387600	housing	18	18	0	192	0
+5	387750	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		6834
+5	388050	HarvestPlants	6845	61	40	173
+5	388150	workshop	Still	461	69	11	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	6767
+5	388250	workshop	Masons	434	65	59	169	3	3	ConstructDoor		6849
+5	388800	uses	Fishery	244	57	55	171	3	3	82
+5	388800	uses	Mechanics	367	53	59	171	3	3	24
+5	388800	uses	Masons	434	65	59	169	3	3	11
+5	388800	daily	18	35	42	115	15	14	4	18	9	220	226	0	31
+5	388800	housing	18	18	0	192	0
+5	388850	workshop	Kitchen	424	73	35	170	3	3	PrepareMeal		6862
+5	389150	HarvestPlants	6873	62	39	173
+5	389250	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		6861
+5	389350	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		6879
+5	390000	uses	Fishery	244	57	55	171	3	3	83
+5	390000	daily	18	29	42	113	15	16	3	18	10	222	228	0	31
+5	390000	housing	18	18	0	192	0
+5	390350	workshop	Carpenters	231	41	47	172	3	3	MakeBarrel		6884
+5	391150	HarvestPlants	6930	62	41	173
+5	391200	uses	Mechanics	367	53	59	171	3	3	25
+5	391200	uses	Kitchen	424	73	35	170	3	3	4
+5	391200	daily	18	24	41	115	15	10	3	18	11	222	228	0	31
+5	391200	housing	18	18	0	192	0
+5	391650	PlantSeeds	6948	30	40	169
+5	391850	workshop	Kitchen	424	73	35	170	3	3	PrepareMeal		6956
+5	392150	HarvestPlants	6961	63	39	173
+5	392350	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		6932
+5	392400	uses	Carpenters	231	41	47	172	3	3	24
+5	392400	uses	Fishery	244	57	55	171	3	3	84
+5	392400	uses	Still	461	69	11	170	3	3	2
+5	392400	daily	18	24	43	112	16	8	4	18	11	221	227	0	31
+5	392400	housing	18	18	0	192	0
+5	392450	PlantSeeds	6969	61	40	173
+5	392750	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		6973
+5	393350	workshop	Masons	434	65	59	169	3	3	ConstructDoor		6991
+5	393600	uses	Masons	434	65	59	169	3	3	12
+5	393600	daily	18	21	43	116	15	8	5	18	11	221	227	0	31
+5	393600	housing	18	18	0	192	0
+5	394250	workshop	Kitchen	424	73	35	170	3	3	PrepareMeal		7011
+5	394350	workshop	Fishery	244	57	55	171	3	3	PrepareRawFish		7014
+5	394450	HarvestPlants	7016	63	40	173
+5	394800	uses	Fishery	244	57	55	171	3	3	85
+5	394800	uses	Kitchen	424	73	35	170	3	3	5
+5	394800	uses	Fishery	476	57	59	171	3	3	1
+5	394800	daily	18	18	45	111	15	7	6	18	8	221	227	0	31
+5	394800	housing	18	18	0	192	0
+5	395550	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	7023
+5	396000	uses	Fishery	244	57	55	171	3	3	86
+5	396000	uses	Mechanics	367	53	59	171	3	3	26
+5	396000	uses	Masons	434	65	59	169	3	3	13
+5	396000	daily	18	14	45	114	15	8	6	18	9	223	229	0	31
+5	396000	housing	18	18	0	192	0
+5	396050	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		7049
+5	396150	workshop	Masons	434	65	59	169	3	3	ConstructDoor		7051
+5	396350	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		7050
+5	397200	uses	Kitchen	424	73	35	170	3	3	6
+5	397200	daily	18	14	51	114	15	7	5	18	9	223	229	0	31
+5	397200	housing	18	18	0	192	0
+5	397650	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		7087
+5	398400	uses	Masons	434	65	59	169	3	3	14
+5	398400	uses	Still	468	69	7	170	3	3	2
+5	398400	uses	Fishery	476	57	59	171	3	3	2
+5	398400	daily	18	15	50	113	15	6	5	18	9	223	229	0	31
+5	398400	housing	18	18	0	192	0
+5	398450	workshop	Masons	434	65	59	169	3	3	ConstructDoor		7104
+5	398750	HarvestPlants	7110	63	41	173
+5	399050	PlantSeeds	7116	61	41	173
+5	399350	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		7124
+5	399600	uses	Fishery	476	57	59	171	3	3	3
+5	399600	daily	18	17	50	117	16	7	5	18	8	224	227	0	31
+5	399600	housing	18	18	0	192	0
+5	400250	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		7147
+5	400250	workshop	Masons	434	65	59	169	3	3	ConstructDoor		7148
+5	400800	uses	Mechanics	367	53	59	171	3	3	27
+5	400800	uses	Masons	434	65	59	169	3	3	15
+5	400800	daily	18	10	50	116	15	7	5	18	10	221	227	0	31
+5	400800	housing	18	18	0	192	0
+5	401150	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		7173
+5	401950	HarvestPlants	7194	29	39	169
+5	402000	uses	Masons	434	65	59	169	3	3	16
+5	402000	uses	Fishery	476	57	59	171	3	3	4
+5	402000	daily	18	10	50	115	15	5	5	18	12	221	227	0	31
+5	402000	housing	18	18	0	192	0
+5	402450	workshop	Masons	434	65	59	169	3	3	ConstructDoor		7196
+5	402950	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		7222
+6	0	uses	Fishery	476	57	59	171	3	3	5
+6	0	daily	18	12	50	111	15	9	6	18	9	223	226	0	31
+6	0	housing	18	18	0	192	0
+6	50	PlantSeeds	7227	62	39	173
+6	150	PlantSeeds	7228	62	41	173
+6	250	PlantSeeds	7226	29	39	169
+6	350	PlantSeeds	7229	63	39	173
+6	450	PlantSeeds	7230	63	40	173
+6	450	workshop	Masons	409	65	55	169	3	3	ConstructBlocks		7231
+6	450	HarvestPlants	7241	29	40	169
+6	750	HarvestPlants	7248	29	41	169
+6	750	HarvestPlants	7249	30	41	169
+6	850	HarvestPlants	7256	31	41	169
+6	1050	HarvestPlants	7261	30	39	169
+6	1200	uses	Mechanics	367	53	59	171	3	3	28
+6	1200	daily	18	10	50	114	10	9	6	18	11	220	226	0	31
+6	1200	housing	18	18	0	192	0
+6	1450	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		7267
+6	1750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		7274
+6	2400	uses	Masons	409	65	55	169	3	3	11
+6	2400	uses	Masons	434	65	59	169	3	3	17
+6	2400	uses	Fishery	476	57	59	171	3	3	6
+6	2400	daily	18	11	50	114	10	15	6	18	11	220	226	0	31
+6	2400	housing	18	18	0	192	0
+6	2450	workshop	Masons	434	65	59	169	3	3	ConstructDoor		7293
+6	2950	HarvestPlants	7307	31	39	169
+6	3250	HarvestPlants	7315	31	40	169
+6	3600	uses	Fishery	476	57	59	171	3	3	7
+6	3600	uses	Bowyers	484	53	35	171	3	3	1
+6	3600	daily	18	12	50	111	10	13	6	18	11	218	225	0	31
+6	3600	housing	18	18	0	192	0
+6	3950	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		7322
+6	4650	PlantSeeds	7338	29	40	169
+6	4800	uses	Mechanics	367	53	59	171	3	3	29
+6	4800	uses	Masons	434	65	59	169	3	3	18
+6	4800	daily	18	18	48	110	13	13	6	18	10	218	225	0	31
+6	4800	housing	18	18	0	192	0
+6	4850	HarvestPlants	7352	61	39	173
+6	4850	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		7353
+6	5050	PlantSeeds	7339	29	41	169
+6	5050	workshop	Masons	434	65	59	169	3	3	ConstructDoor		7354
+6	5350	PlantSeeds	7366	63	41	173
+6	5450	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	7324
+6	5450	PlantSeeds	7340	30	39	169
+6	5550	PlantSeeds	7365	61	39	173
+6	5850	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		7379
+6	6000	uses	Fishery	476	57	59	171	3	3	8
+6	6000	daily	18	18	48	111	13	13	6	18	10	218	225	0	31
+6	6000	housing	18	18	0	192	0
+6	7200	uses	Mechanics	367	53	59	171	3	3	30
+6	7200	daily	18	16	47	97	11	11	6	18	9	220	224	0	31
+6	7200	housing	18	18	0	192	0
+6	7250	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		7414
+6	7450	PlantSeeds	7420	30	41	169
+6	7850	workshop	Masons	434	65	59	169	3	3	ConstructDoor		7430
+6	7950	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		7434
+6	8400	uses	Masons	434	65	59	169	3	3	19
+6	8400	uses	Still	468	69	7	170	3	3	3
+6	8400	uses	Fishery	476	57	59	171	3	3	9
+6	8400	uses	Tanners	491	37	47	171	3	3	1
+6	8400	daily	18	20	47	108	10	11	6	18	9	217	224	0	31
+6	8400	housing	18	18	0	192	0
+6	9050	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	7466
+6	9250	PlantSeeds	7472	31	39	169
+6	9600	uses	Fishery	476	57	59	171	3	3	10
+6	9600	daily	18	19	47	102	10	11	6	18	10	217	223	0	31
+6	9600	housing	18	18	0	192	0
+6	9650	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		7489
+6	10150	HarvestPlants	7508	62	40	173
+6	10800	uses	Mechanics	367	53	59	171	3	3	31
+6	10800	uses	Masons	434	65	59	169	3	3	20
+6	10800	daily	18	20	47	105	11	10	5	18	10	217	223	0	31
+6	10800	housing	18	18	0	192	0
+6	10850	workshop	Kitchen	424	73	35	170	3	3	PrepareMeal		7530
+6	10850	workshop	Masons	434	65	59	169	3	3	ConstructDoor		7532
+6	11450	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	7550
+6	12000	uses	Still	468	69	7	170	3	3	4
+6	12000	uses	Fishery	476	57	59	171	3	3	11
+6	12000	daily	18	17	44	113	11	10	5	18	9	215	221	0	31
+6	12000	housing	18	18	0	192	0
+6	12050	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		7531
+6	12150	PlantSeeds	7560	31	40	169
+6	13200	uses	Kitchen	424	73	35	170	3	3	7
+6	13200	uses	Masons	434	65	59	169	3	3	21
+6	13200	daily	18	17	44	112	10	9	4	18	8	215	221	0	31
+6	13200	housing	18	18	0	192	0
+6	13250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		7576
+6	13250	workshop	Masons	434	65	59	169	3	3	ConstructDoor		7577
+6	13250	workshop	Kitchen	424	73	35	170	3	3	PrepareMeal		7578
+6	14400	uses	Still	468	69	7	170	3	3	5
+6	14400	uses	Custom	498	69	59	169	3	3	1
+6	14400	daily	18	12	42	110	11	9	5	18	10	215	221	0	31
+6	14400	housing	18	18	0	192	0
+6	14950	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		7627
+6	14950	PlantSeeds	7628	31	41	169
+6	15600	uses	Mechanics	367	53	59	171	3	3	32
+6	15600	uses	Kitchen	424	73	35	170	3	3	8
+6	15600	uses	Masons	434	65	59	169	3	3	22
+6	15600	uses	Fishery	476	57	59	171	3	3	12
+6	15600	daily	18	12	42	116	10	8	5	18	10	214	220	0	31
+6	15600	housing	18	18	0	192	0
+6	15650	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		7649
+6	15650	workshop	Masons	434	65	59	169	3	3	ConstructDoor		7650
+6	16050	PlantSeeds	7668	62	40	173
+6	16650	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		7684
+6	16800	uses	Fishery	476	57	59	171	3	3	13
+6	16800	daily	18	13	47	101	11	8	5	18	10	214	220	0	31
+6	16800	housing	18	18	0	192	0
+6	16850	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	7687
+6	18000	daily	18	17	47	109	11	7	5	18	8	217	220	0	31
+6	18000	housing	18	18	0	192	0
+6	18450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		7713
+6	19200	uses	Fishery	476	57	59	171	3	3	14
+6	19200	daily	18	14	46	113	11	7	4	18	9	213	219	0	31
+6	19200	housing	18	18	0	192	0
+6	19650	HarvestPlants	7755	30	40	169
+6	19850	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		7766
+6	19950	workshop	Masons	434	65	59	169	3	3	ConstructDoor		7767
+6	20050	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		7773
+6	20400	uses	Mechanics	367	53	59	171	3	3	33
+6	20400	uses	Masons	434	65	59	169	3	3	23
+6	20400	uses	Still	468	69	7	170	3	3	6
+6	20400	uses	Fishery	476	57	59	171	3	3	15
+6	20400	uses	Leatherworks	502	73	27	170	3	3	1
+6	20400	daily	18	15	46	118	12	4	4	18	10	212	218	0	31
+6	20400	housing	18	18	0	191	0
+6	20850	PlantSeeds	7802	30	40	169
+6	21050	HarvestPlants	7806	61	40	173
+6	21250	PlantSeeds	7815	61	40	173
+6	21350	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	7790
+6	21600	daily	18	16	46	106	11	3	4	18	8	215	218	0	31
+6	21600	housing	18	18	0	191	0
+6	21650	workshop	Masons	409	65	55	169	3	3	ConstructBlocks		7825
+6	21850	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		7831
+6	22250	workshop	Carpenters	231	41	47	172	3	3	MakeBarrel		7842
+6	22800	uses	Masons	434	65	59	169	3	3	24
+6	22800	uses	Fishery	476	57	59	171	3	3	16
+6	22800	daily	18	16	46	116	10	3	3	18	11	211	217	0	31
+6	22800	housing	18	18	0	191	0
+6	22850	workshop	Masons	434	65	59	169	3	3	ConstructDoor		7862
+6	24000	uses	Carpenters	231	41	47	172	3	3	25
+6	24000	uses	Mechanics	367	53	59	171	3	3	34
+6	24000	uses	Masons	409	65	55	169	3	3	12
+6	24000	uses	Fishery	476	57	59	171	3	3	17
+6	24000	uses	Butchers	506	73	35	169	3	3	1
+6	24000	daily	18	13	46	116	10	3	3	18	11	211	217	0	31
+6	24000	housing	18	18	0	191	0
+6	24050	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		7899
+6	24650	workshop	Masons	434	65	59	169	3	3	ConstructDoor		7920
+6	25200	uses	Masons	434	65	59	169	3	3	25
+6	25200	uses	Still	468	69	7	170	3	3	7
+6	25200	daily	18	15	46	118	11	3	4	18	13	214	217	0	31
+6	25200	housing	18	18	0	191	0
+6	26400	uses	Mechanics	367	53	59	171	3	3	35
+6	26400	uses	Masons	434	65	59	169	3	3	26
+6	26400	daily	18	14	46	118	11	3	4	18	9	210	216	0	31
+6	26400	housing	18	18	0	191	0
+6	26450	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		7981
+6	26450	workshop	Masons	434	65	59	169	3	3	ConstructDoor		7982
+6	27450	HarvestPlants	8021	61	41	173
+6	27600	daily	18	14	46	108	11	3	4	18	9	210	214	0	31
+6	27600	housing	18	18	0	188	0
+6	27650	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	8026
+6	27750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		8030
+6	27750	PlantSeeds	8032	61	41	173
+6	28800	uses	Masons	434	65	59	169	3	3	27
+6	28800	uses	Ashery	510	65	7	170	3	3	1
+6	28800	daily	18	14	45	111	10	1	4	18	9	208	212	0	31
+6	28800	housing	18	18	0	188	0
+6	28850	workshop	Masons	434	65	59	169	3	3	ConstructDoor		8065
+6	29750	workshop	Carpenters	231	41	47	172	3	3	MakeBarrel		8074
+6	30000	arrival	317
+6	30000	uses	Mechanics	367	53	59	171	3	3	36
+6	30000	uses	Fishery	476	57	59	171	3	3	18
+6	30000	daily	19	16	44	115	10	1	3	18	9	205	212	0	31
+6	30000	housing	18	18	0	188	0
+6	30050	workshop	Kitchen	424	73	35	170	3	3	PrepareMeal		8086
+6	30350	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		8098
+6	30750	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		8085
+6	31200	uses	Still	468	69	7	170	3	3	8
+6	31200	daily	19	14	42	111	10	1	3	18	10	198	205	0	32
+6	31200	housing	18	18	0	181	0
+6	31850	workshop	Masons	434	65	59	169	3	3	ConstructDoor		8145
+6	32350	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		8167
+6	32400	arrival	319
+6	32400	arrival	320
+6	32400	uses	Carpenters	231	41	47	172	3	3	26
+6	32400	uses	Kitchen	424	73	35	170	3	3	9
+6	32400	uses	Masons	434	65	59	169	3	3	28
+6	32400	uses	Fishery	476	57	59	171	3	3	19
+6	32400	daily	21	12	41	118	12	1	4	18	11	198	202	0	32
+6	32400	housing	19	18	0	180	0
+6	32450	workshop	Kitchen	424	73	35	170	3	3	PrepareMeal		8172
+6	33600	daily	21	12	45	125	13	1	4	18	11	195	201	0	32
+6	33600	housing	20	18	0	180	0
+6	34250	workshop	Masons	434	65	59	169	3	3	ConstructThrone		8227
+6	34800	uses	Mechanics	367	53	59	171	3	3	37
+6	34800	uses	Kitchen	424	73	35	170	3	3	10
+6	34800	uses	Masons	434	65	59	169	3	3	29
+6	34800	uses	Fishery	476	57	59	171	3	3	20
+6	34800	daily	21	14	45	123	13	1	4	18	11	193	199	0	32
+6	34800	housing	21	18	0	173	0
+6	35350	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		8260
+6	35750	workshop	Masons	409	65	55	169	3	3	ConstructTable		8244
+6	35850	workshop	Masons	229	65	51	169	3	3	ConstructDoor		8264
+6	36000	uses	Masons	434	65	59	169	3	3	30
+6	36000	daily	21	12	47	123	13	1	5	18	9	200	199	0	32
+6	36000	housing	21	18	2	173	0
+6	36050	workshop	Masons	434	65	59	169	3	3	ConstructThrone		8271
+6	36150	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		8243
+6	36250	HarvestPlants	8274	29	41	169
+6	36650	workshop	Carpenters	231	41	47	172	3	3	ConstructBed		8284
+6	36750	PlantSeeds	8287	29	41	169
+6	37050	HarvestPlants	8297	29	40	169
+6	37150	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		8300
+6	37150	HarvestPlants	8301	63	41	173
+6	37200	uses	Masons	229	65	51	169	3	3	49
+6	37200	uses	Fishery	476	57	59	171	3	3	21
+6	37200	daily	21	9	47	123	13	1	5	18	8	194	200	0	32
+6	37200	housing	21	18	3	173	0
+6	37250	workshop	Masons	229	65	51	169	3	3	ConstructDoor		8303
+6	37350	HarvestPlants	8306	61	39	173
+6	37450	HarvestPlants	8309	30	39	169
+6	37650	PlantSeeds	8314	61	39	173
+6	37650	PlantSeeds	8315	63	41	173
+6	38250	workshop	Masons	409	65	55	169	3	3	ConstructTable		8321
+6	38400	uses	Carpenters	231	41	47	172	3	3	27
+6	38400	uses	Mechanics	367	53	59	171	3	3	38
+6	38400	uses	Masons	409	65	55	169	3	3	13
+6	38400	daily	21	12	47	122	10	8	6	21	8	193	199	0	32
+6	38400	housing	21	18	3	172	0
+6	38450	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	8336
+6	38850	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		8349
+6	39050	workshop	Masons	229	65	51	169	3	3	ConstructDoor		8356
+6	39250	workshop	Carpenters	231	41	47	172	3	3	ConstructBed		8337
+6	39250	HarvestPlants	8363	30	41	169
+6	39600	uses	Masons	229	65	51	169	3	3	50
+6	39600	uses	Fishery	476	57	59	171	3	3	22
+6	39600	daily	21	12	47	113	10	7	6	21	8	191	197	0	32
+6	39600	housing	21	18	3	170	0
+6	39950	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		8338
+6	40450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		8395
+6	40800	uses	Masons	229	65	51	169	3	3	51
+6	40800	uses	Masons	409	65	55	169	3	3	14
+6	40800	uses	Masons	434	65	59	169	3	3	31
+6	40800	uses	Still	468	69	7	170	3	3	9
+6	40800	uses	Fishery	476	57	59	171	3	3	23
+6	40800	daily	21	12	46	125	11	8	5	21	8	187	193	0	32
+6	40800	housing	21	21	0	170	0
+6	40850	workshop	Masons	434	65	59	169	3	3	ConstructDoor		8404
+6	41250	PlantSeeds	8415	29	40	169
+6	41450	HarvestPlants	8427	31	39	169
+6	41450	workshop	Carpenters	231	41	47	172	3	3	ConstructBed		8428
+6	42000	uses	Carpenters	231	41	47	172	3	3	28
+6	42000	uses	Fishery	476	57	59	171	3	3	24
+6	42000	daily	21	14	46	122	10	8	5	21	8	187	193	0	32
+6	42000	housing	21	21	0	170	0
+6	42050	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		8447
+6	42050	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	8449
+6	42650	workshop	Masons	434	65	59	169	3	3	ConstructDoor		8467
+6	43200	uses	Carpenters	231	41	47	172	3	3	29
+6	43200	uses	Mechanics	367	53	59	171	3	3	39
+6	43200	uses	Masons	434	65	59	169	3	3	32
+6	43200	daily	21	14	46	120	10	8	5	21	8	187	193	0	32
+6	43200	housing	21	21	0	170	0
+6	43650	HarvestPlants	8501	31	40	169
+6	44050	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		8509
+6	44250	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		8488
+6	44400	uses	Still	468	69	7	170	3	3	10
+6	44400	uses	Fishery	476	57	59	171	3	3	25
+6	44400	daily	21	20	45	133	12	7	4	21	8	185	191	0	32
+6	44400	housing	21	21	0	170	0
+6	44450	workshop	Kitchen	424	73	35	170	3	3	PrepareMeal		8528
+6	44750	PlantSeeds	8537	30	39	169
+6	44850	PlantSeeds	8538	30	41	169
+6	45600	uses	Masons	434	65	59	169	3	3	33
+6	45600	uses	Fishery	476	57	59	171	3	3	26
+6	45600	daily	21	14	42	132	12	9	4	21	8	185	191	0	32
+6	45600	housing	21	21	0	170	0
+6	45650	workshop	Masons	434	65	59	169	3	3	ConstructDoor		8564
+6	45750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		8572
+6	46650	PlantSeeds	8593	31	39	169
+6	46650	PlantSeeds	8594	31	40	169
+6	46800	uses	Kitchen	424	73	35	170	3	3	11
+6	46800	daily	21	17	42	128	12	9	4	21	9	185	191	0	32
+6	46800	housing	21	21	0	170	0
+6	47150	HarvestPlants	8611	31	41	169
+6	47450	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		8624
+6	47750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		8640
+6	47750	HarvestPlants	8641	62	40	173
+6	48000	uses	Mechanics	367	53	59	171	3	3	40
+6	48000	uses	Fishery	476	57	59	171	3	3	27
+6	48000	daily	21	17	48	130	10	9	5	21	9	183	189	0	32
+6	48000	housing	21	21	0	170	0
+6	48650	workshop	Masons	434	65	59	169	3	3	ConstructDoor		8662
+6	49200	uses	Masons	434	65	59	169	3	3	34
+6	49200	daily	21	20	48	128	10	11	5	21	9	183	189	0	32
+6	49200	housing	21	21	0	170	0
+6	49550	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		8688
+6	50400	uses	Fishery	476	57	59	171	3	3	28
+6	50400	daily	21	24	46	128	10	11	5	21	9	186	190	0	32
+6	50400	housing	21	21	0	170	0
+6	50450	workshop	Kitchen	424	73	35	170	3	3	PrepareMeal		8715
+6	51150	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		8745
+6	51600	uses	Fishery	476	57	59	171	3	3	29
+6	51600	daily	21	20	46	123	10	11	5	21	9	182	189	0	32
+6	51600	housing	21	21	0	170	0
+6	51650	HarvestPlants	8764	62	41	173
+6	51750	HarvestPlants	8763	62	39	173
+6	51950	HarvestPlants	8776	63	39	173
+6	52150	HarvestPlants	8783	30	40	169
+6	52250	HarvestPlants	8787	29	39	169
+6	52350	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		8788
+6	52450	workshop	Masons	434	65	59	169	3	3	ConstructDoor		8789
+6	52750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		8808
+6	52800	uses	Mechanics	367	53	59	171	3	3	41
+6	52800	uses	Kitchen	424	73	35	170	3	3	12
+6	52800	uses	Masons	434	65	59	169	3	3	35
+6	52800	uses	Fishery	476	57	59	171	3	3	30
+6	52800	daily	21	21	46	113	10	15	6	21	9	182	189	0	32
+6	52800	housing	21	21	0	170	0
+6	52850	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	8812
+6	52950	HarvestPlants	8815	61	40	173
+6	54000	daily	21	23	52	121	10	19	6	21	9	182	189	0	32
+6	54000	housing	21	21	0	170	0
+6	54350	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		8847
+6	55200	uses	Still	468	69	7	170	3	3	11
+6	55200	uses	Fishery	476	57	59	171	3	3	31
+6	55200	daily	21	21	52	126	11	19	5	21	9	184	188	0	32
+6	55200	housing	21	21	0	170	0
+6	55550	PlantSeeds	8889	29	39	169
+6	55850	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		8901
+6	56400	uses	Mechanics	367	53	59	171	3	3	42
+6	56400	uses	Masons	434	65	59	169	3	3	36
+6	56400	uses	Fishery	476	57	59	171	3	3	32
+6	56400	daily	21	24	52	116	10	19	5	21	8	181	187	0	32
+6	56400	housing	21	21	0	170	0
+6	56450	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		8927
+6	56450	workshop	Masons	434	65	59	169	3	3	ConstructDoor		8928
+6	57550	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		8937
+6	57600	uses	Fishery	476	57	59	171	3	3	33
+6	57600	daily	21	20	52	123	10	16	5	21	8	181	187	0	32
+6	57600	housing	21	21	0	170	0
+6	58250	workshop	Masons	434	65	59	169	3	3	ConstructDoor		8943
+6	58800	uses	Mechanics	367	53	59	171	3	3	43
+6	58800	uses	Masons	434	65	59	169	3	3	37
+6	58800	daily	21	16	52	119	10	14	6	21	8	181	187	0	32
+6	58800	housing	21	21	0	170	0
+6	58850	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		8961
+6	59250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		8971
+6	59450	HarvestPlants	8979	61	41	173
+6	60000	uses	Fishery	476	57	59	171	3	3	34
+6	60000	daily	21	19	52	119	10	13	6	21	8	180	186	0	32
+6	60000	housing	21	21	0	170	0
+6	60650	workshop	Masons	434	65	59	169	3	3	ConstructDoor		9018
+6	60850	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		9027
+6	61200	uses	Masons	434	65	59	169	3	3	38
+6	61200	uses	Fishery	476	57	59	171	3	3	35
+6	61200	daily	21	19	52	119	10	14	6	21	8	180	186	0	32
+6	61200	housing	21	21	0	170	0
+6	62350	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		9075
+6	62400	uses	Fishery	476	57	59	171	3	3	36
+6	62400	daily	21	21	52	119	10	14	6	21	8	180	186	0	32
+6	62400	housing	21	21	0	170	0
+6	63050	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		9101
+6	63050	workshop	Masons	434	65	59	169	3	3	ConstructDoor		9102
+6	63600	uses	Mechanics	367	53	59	171	3	3	44
+6	63600	uses	Masons	434	65	59	169	3	3	39
+6	63600	uses	Fishery	476	57	59	171	3	3	37
+6	63600	daily	21	21	52	118	10	14	6	21	8	178	184	0	32
+6	63600	housing	21	21	0	170	0
+6	63750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		9132
+6	64800	daily	21	23	52	116	10	11	7	21	8	178	184	0	32
+6	64800	housing	21	21	0	170	0
+6	65450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		9174
+6	65450	workshop	Masons	434	65	59	169	3	3	ConstructDoor		9176
+6	65550	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		9175
+6	66000	uses	Mechanics	367	53	59	171	3	3	45
+6	66000	uses	Masons	434	65	59	169	3	3	40
+6	66000	uses	Fishery	476	57	59	171	3	3	38
+6	66000	daily	21	30	52	117	10	11	7	21	8	177	183	0	32
+6	66000	housing	21	21	0	170	0
+6	66950	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		9225
+6	67200	uses	Fishery	476	57	59	171	3	3	39
+6	67200	daily	21	25	52	111	10	11	7	21	8	177	183	0	32
+6	67200	housing	21	21	0	170	0
+6	67250	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	9235
+6	67850	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		9256
+6	67850	workshop	Masons	434	65	59	169	3	3	ConstructDoor		9257
+6	68400	uses	Mechanics	367	53	59	171	3	3	46
+6	68400	uses	Masons	434	65	59	169	3	3	41
+6	68400	uses	Fishery	476	57	59	171	3	3	40
+6	68400	daily	21	27	52	114	10	6	8	21	8	177	183	0	32
+6	68400	housing	21	21	0	170	0
+6	68450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		9279
+6	68850	HarvestPlants	9290	61	39	173
+6	69250	HarvestPlants	9309	63	41	173
+6	69350	HarvestPlants	9313	29	41	169
+6	69600	uses	Mechanics	367	53	59	171	3	3	47
+6	69600	uses	Still	468	69	7	170	3	3	12
+6	69600	daily	21	30	52	129	13	6	7	21	9	177	183	0	32
+6	69600	housing	21	21	0	170	0
+6	69650	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		9324
+6	69950	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		9337
+6	69950	PlantSeeds	9340	29	41	169
+6	70150	PlantSeeds	9352	61	39	173
+6	70250	PlantSeeds	9341	30	40	169
+6	70250	workshop	Masons	434	65	59	169	3	3	ConstructDoor		9357
+6	70800	uses	Masons	434	65	59	169	3	3	42
+6	70800	uses	Fishery	476	57	59	171	3	3	41
+6	70800	daily	21	31	52	129	11	8	7	21	9	175	181	0	32
+6	70800	housing	21	21	0	170	0
+6	71750	PlantSeeds	9413	61	40	173
+6	71850	PlantSeeds	9414	61	41	173
+6	71950	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		9405
+6	72000	uses	Fishery	476	57	59	171	3	3	42
+6	72000	daily	21	30	52	122	12	8	7	21	9	175	181	0	32
+6	72000	housing	21	21	0	170	0
+6	73200	uses	Mechanics	367	53	59	171	3	3	48
+6	73200	daily	21	29	46	123	10	4	7	21	9	174	181	0	32
+6	73200	housing	21	21	0	170	0
+6	73350	HarvestPlants	9476	29	40	169
+6	73850	workshop	Kitchen	424	73	35	170	3	3	PrepareMeal		9472
+6	73850	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		9473
+6	73850	workshop	Masons	434	65	59	169	3	3	ConstructDoor		9496
+6	74050	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	9471
+6	74050	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		9505
+6	74400	uses	Masons	434	65	59	169	3	3	43
+6	74400	uses	Fishery	476	57	59	171	3	3	43
+6	74400	daily	21	30	46	114	10	4	7	21	9	174	181	0	32
+6	74400	housing	21	21	0	170	0
+6	75550	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		9544
+6	75600	uses	Fishery	476	57	59	171	3	3	44
+6	75600	daily	21	26	45	121	10	3	7	21	9	174	181	0	32
+6	75600	housing	21	21	0	170	0
+6	75950	HarvestPlants	9557	30	39	169
+6	76650	HarvestPlants	9586	30	41	169
+6	76800	uses	Kitchen	424	73	35	170	3	3	13
+6	76800	uses	Still	468	69	7	170	3	3	13
+6	76800	daily	21	26	45	126	11	3	7	21	9	173	180	0	32
+6	76800	housing	21	21	0	170	0
+6	76850	PlantSeeds	9593	62	39	173
+6	76950	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		9598
+6	77450	workshop	Masons	434	65	59	169	3	3	ConstructDoor		9614
+6	78000	uses	Mechanics	367	53	59	171	3	3	49
+6	78000	uses	Masons	434	65	59	169	3	3	44
+6	78000	uses	Fishery	476	57	59	171	3	3	45
+6	78000	daily	21	28	49	124	10	6	7	21	9	173	180	0	32
+6	78000	housing	21	21	0	170	0
+6	78050	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		9642
+6	78350	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		9662
+6	78650	HarvestPlants	9677	31	39	169
+6	78750	HarvestPlants	9682	31	40	169
+6	79200	uses	Masons	434	65	59	169	3	3	45
+6	79200	uses	Fishery	476	57	59	171	3	3	46
+6	79200	daily	21	31	47	121	10	6	7	21	9	173	180	0	32
+6	79200	housing	21	21	0	170	0
+6	79250	workshop	Masons	434	65	59	169	3	3	ConstructDoor		9698
+6	79250	workshop	Kitchen	424	73	35	170	3	3	PrepareMeal		9699
+6	79750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		9720
+6	80400	uses	Fishery	476	57	59	171	3	3	47
+6	80400	daily	21	25	47	120	10	8	7	21	8	172	178	0	32
+6	80400	housing	21	21	0	170	0
+6	81250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		9768
+6	81600	uses	Mechanics	367	53	59	171	3	3	50
+6	81600	uses	Masons	434	65	59	169	3	3	46
+6	81600	uses	Fishery	476	57	59	171	3	3	48
+6	81600	daily	21	20	47	115	10	8	8	21	8	172	178	0	32
+6	81600	housing	21	21	0	170	0
+6	81650	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		9780
+6	81650	workshop	Masons	434	65	59	169	3	3	ConstructDoor		9781
+6	82800	uses	Kitchen	424	73	35	170	3	3	14
+6	82800	uses	Fishery	476	57	59	171	3	3	49
+6	82800	daily	21	22	53	119	10	8	8	21	8	170	176	0	32
+6	82800	housing	21	21	0	170	0
+6	82850	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		9826
+6	83450	workshop	Masons	434	65	59	169	3	3	ConstructDoor		9848
+6	84000	uses	Masons	434	65	59	169	3	3	47
+6	84000	daily	21	23	53	119	10	8	9	21	8	170	176	0	32
+6	84000	housing	21	21	0	170	0
+6	84350	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		9886
+6	85200	uses	Mechanics	367	53	59	171	3	3	51
+6	85200	uses	Masons	434	65	59	169	3	3	48
+6	85200	uses	Fishery	476	57	59	171	3	3	50
+6	85200	daily	21	23	53	118	10	6	9	21	8	170	176	0	32
+6	85200	housing	21	21	0	170	0
+6	85250	workshop	Masons	434	65	59	169	3	3	ConstructDoor		9917
+6	85350	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		9916
+6	85850	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		9948
+6	85950	PlantSeeds	9952	29	40	169
+6	86250	PlantSeeds	9959	62	40	173
+6	86400	uses	Fishery	476	57	59	171	3	3	51
+6	86400	daily	21	23	53	118	12	4	9	21	8	170	176	0	32
+6	86400	housing	21	21	0	170	0
+6	87600	uses	Mechanics	367	53	59	171	3	3	52
+6	87600	uses	Fishery	476	57	59	171	3	3	52
+6	87600	daily	21	20	51	118	12	4	9	21	8	170	176	0	32
+6	87600	housing	21	21	0	170	0
+6	87650	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	10007
+6	87650	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		10008
+6	87850	PlantSeeds	10015	30	39	169
+6	87850	PlantSeeds	10018	31	40	169
+6	87950	PlantSeeds	10016	30	41	169
+6	87950	PlantSeeds	10017	31	39	169
+6	88050	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		10000
+6	88800	uses	Masons	434	65	59	169	3	3	49
+6	88800	daily	21	18	51	105	10	2	9	21	8	170	176	0	32
+6	88800	housing	21	21	0	170	0
+6	89950	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		10086
+6	90000	uses	Mechanics	367	53	59	171	3	3	53
+6	90000	uses	Still	468	69	7	170	3	3	14
+6	90000	uses	Fishery	476	57	59	171	3	3	53
+6	90000	daily	21	20	51	124	12	2	8	21	8	170	176	0	32
+6	90000	housing	21	21	0	170	0
+6	90050	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		10092
+6	90450	PlantSeeds	10112	31	41	169
+6	90450	PlantSeeds	10113	62	41	173
+6	91200	daily	21	21	51	124	10	1	8	21	8	170	176	0	32
+6	91200	housing	21	21	0	170	0
+6	91750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		10169
+6	92400	uses	Fishery	476	57	59	171	3	3	54
+6	92400	daily	21	19	50	124	10	1	8	21	8	170	176	0	32
+6	92400	housing	21	21	0	170	0
+6	93600	uses	Mechanics	367	53	59	171	3	3	54
+6	93600	uses	Fishery	476	57	59	171	3	3	55
+6	93600	daily	21	21	50	118	10	1	8	21	9	170	176	0	32
+6	93600	housing	21	21	0	170	0
+6	93650	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		10256
+6	93750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		10238
+6	94800	daily	21	23	50	117	10	0	8	21	9	170	176	0	32
+6	94800	housing	21	21	0	170	0
+6	95250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		10334
+6	96000	uses	Mechanics	367	53	59	171	3	3	55
+6	96000	uses	Fishery	476	57	59	171	3	3	56
+6	96000	daily	21	24	50	110	10	0	10	21	9	170	176	0	32
+6	96000	housing	21	21	0	170	0
+6	96050	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		10359
+6	96850	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		10391
+6	97200	uses	Fishery	476	57	59	171	3	3	57
+6	97200	daily	21	26	50	115	10	0	10	21	9	170	177	0	32
+6	97200	housing	21	21	0	170	0
+6	98400	uses	Mechanics	367	53	59	171	3	3	56
+6	98400	uses	Fishery	476	57	59	171	3	3	58
+6	98400	daily	21	26	50	116	10	0	10	21	9	170	177	0	32
+6	98400	housing	21	21	0	170	0
+6	98450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		10452
+6	98450	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		10453
+6	99600	daily	21	28	50	112	10	0	11	21	9	170	177	0	32
+6	99600	housing	21	21	0	170	0
+6	99950	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		10510
+6	100800	uses	Mechanics	367	53	59	171	3	3	57
+6	100800	uses	Fishery	476	57	59	171	3	3	59
+6	100800	daily	21	27	50	114	10	0	11	21	9	170	177	0	32
+6	100800	housing	21	21	0	170	0
+6	101250	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		10552
+6	101350	PlantSeeds	10569	63	39	173
+6	101350	PlantSeeds	10571	63	41	173
+6	101550	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		10579
+6	101650	PlantSeeds	10570	63	40	173
+6	101750	HarvestPlants	10592	61	39	173
+6	102000	uses	Fishery	476	57	59	171	3	3	60
+6	102000	daily	21	34	50	112	8	0	11	21	9	170	177	0	32
+6	102000	housing	21	21	0	170	0
+6	102050	HarvestPlants	10602	29	41	169
+6	102050	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	10603
+6	102350	HarvestPlants	10610	30	40	169
+6	102750	HarvestPlants	10621	61	40	173
+6	103200	uses	Fishery	476	57	59	171	3	3	61
+6	103200	daily	21	31	50	108	6	1	11	21	9	170	177	0	32
+6	103200	housing	21	21	0	170	0
+6	103250	PlantSeeds	10638	29	41	169
+6	103350	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		10632
+6	103650	HarvestPlants	10646	61	41	173
+6	103850	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		10649
+6	104400	uses	Mechanics	367	53	59	171	3	3	58
+6	104400	uses	Still	468	69	7	170	3	3	15
+6	104400	daily	21	30	50	113	6	3	11	21	8	170	176	0	32
+6	104400	housing	21	21	0	170	0
+6	104750	PlantSeeds	10679	29	41	169
+6	105250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		10702
+6	105600	uses	Fishery	476	57	59	171	3	3	62
+6	105600	daily	21	28	50	109	5	4	11	21	8	170	176	0	32
+6	105600	housing	21	21	0	170	0
+6	106800	daily	21	31	50	113	5	4	11	21	8	170	176	0	32
+6	106800	housing	21	21	0	170	0
+6	107050	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		10774
+6	107450	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		10793
+6	107650	HarvestPlants	10803	29	39	169
+6	108000	uses	Mechanics	367	53	59	171	3	3	59
+6	108000	uses	Fishery	476	57	59	171	3	3	63
+6	108000	daily	21	33	50	113	5	4	11	21	8	170	176	0	32
+6	108000	housing	21	21	0	170	0
+6	108450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		10843
+6	108450	HarvestPlants	10844	62	39	173
+6	109200	uses	Fishery	476	57	59	171	3	3	64
+6	109200	daily	21	32	50	108	5	6	12	21	8	170	176	0	32
+6	109200	housing	21	21	0	170	0
+6	110050	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	10883
+6	110400	uses	Fishery	476	57	59	171	3	3	65
+6	110400	daily	21	30	50	102	5	6	12	21	8	170	176	0	32
+6	110400	housing	21	21	0	170	0
+6	111350	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		10957
+6	111450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		10929
+6	111600	uses	Mechanics	367	53	59	171	3	3	60
+6	111600	daily	21	36	50	109	5	5	11	21	8	170	176	0	32
+6	111600	housing	21	21	0	170	0
+6	112800	uses	Still	468	69	7	170	3	3	16
+6	112800	daily	21	35	50	114	6	5	11	21	8	170	176	0	32
+6	112800	housing	21	21	0	170	0
+6	113350	PlantSeeds	11034	29	39	169
+6	113450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		11039
+6	114000	uses	Mechanics	367	53	59	171	3	3	61
+6	114000	uses	Fishery	476	57	59	171	3	3	66
+6	114000	daily	21	34	49	111	5	5	11	21	8	170	176	0	32
+6	114000	housing	21	21	0	170	0
+6	114050	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		11059
+6	115050	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		11101
+6	115150	PlantSeeds	11106	61	39	173
+6	115200	uses	Fishery	476	57	59	171	3	3	67
+6	115200	daily	21	31	49	107	5	4	11	21	8	170	176	0	32
+6	115200	housing	21	21	0	170	0
+6	115250	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	11111
+6	116400	uses	Mechanics	367	53	59	171	3	3	62
+6	116400	daily	21	32	49	110	5	3	11	21	8	170	176	0	32
+6	116400	housing	21	21	0	170	0
+6	116450	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		11165
+6	116750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		11178
+6	117050	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	11192
+6	117600	uses	Still	468	69	7	170	3	3	17
+6	117600	uses	Fishery	476	57	59	171	3	3	68
+6	117600	daily	21	30	48	99	6	3	11	21	9	170	176	0	32
+6	117600	housing	21	21	0	170	0
+6	117850	HarvestPlants	11202	29	40	169
+6	117950	HarvestPlants	11204	62	40	173
+6	118150	PlantSeeds	11207	61	40	173
+6	118250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		11210
+6	118800	uses	Fishery	476	57	59	171	3	3	69
+6	118800	daily	20	41	48	111	5	3	10	21	9	170	176	0	32
+6	118800	housing	21	21	0	170	0
+6	119450	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		11253
+6	119750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		11268
+6	119850	HarvestPlants	11275	31	40	169
+6	119950	HarvestPlants	11280	31	39	169
+6	119950	HarvestPlants	11281	30	41	169
+6	120000	uses	Mechanics	367	53	59	171	3	3	63
+6	120000	uses	Still	468	69	7	170	3	3	18
+6	120000	uses	Fishery	476	57	59	171	3	3	70
+6	120000	daily	20	36	48	114	6	4	10	21	9	170	176	0	32
+6	120000	housing	21	21	0	170	0
+6	120050	HarvestPlants	11285	30	39	169
+6	120150	PlantSeeds	11293	61	41	173
+6	121200	uses	Fishery	476	57	59	171	3	3	71
+6	121200	daily	20	38	48	114	5	10	10	21	9	170	177	0	32
+6	121200	housing	21	21	0	170	0
+6	121250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		11316
+6	121350	HarvestPlants	11318	62	41	173
+6	121950	PlantSeeds	11339	29	40	169
+6	121950	PlantSeeds	11340	30	39	169
+6	122350	HarvestPlants	11358	31	41	169
+6	122400	uses	Mechanics	367	53	59	171	3	3	64
+6	122400	daily	20	41	48	114	5	11	11	21	9	170	177	0	32
+6	122400	housing	21	21	0	170	0
+6	122450	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		11363
+6	122750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		11377
+6	123600	uses	Fishery	476	57	59	171	3	3	72
+6	123600	daily	20	43	48	99	5	11	12	21	9	170	177	0	32
+6	123600	housing	21	21	0	170	0
+6	123650	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	11413
+6	124250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		11437
+6	124800	uses	Mechanics	367	53	59	171	3	3	65
+6	124800	uses	Fishery	476	57	59	171	3	3	73
+6	124800	daily	20	48	48	111	5	10	12	21	9	170	177	0	32
+6	124800	housing	21	21	0	170	0
+6	124850	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		11461
+6	125450	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	11497
+6	125750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		11510
+6	126000	uses	Still	468	69	7	170	3	3	19
+6	126000	uses	Fishery	476	57	59	171	3	3	74
+6	126000	daily	20	45	48	108	6	9	11	21	9	170	177	0	32
+6	126000	housing	21	21	0	170	0
+6	126250	PlantSeeds	11535	30	41	169
+6	126950	PlantSeeds	11552	62	39	173
+6	127150	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		11557
+6	127200	uses	Mechanics	367	53	59	171	3	3	66
+6	127200	uses	Still	468	69	7	170	3	3	20
+6	127200	uses	Fishery	476	57	59	171	3	3	75
+6	127200	daily	20	44	48	111	7	7	10	21	8	170	176	0	32
+6	127200	housing	21	21	0	170	0
+6	127250	workshop	Kitchen	424	73	35	170	3	3	PrepareMeal		11563
+6	127450	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		11562
+6	127750	PlantSeeds	11577	31	39	169
+6	127750	PlantSeeds	11578	31	40	169
+6	128400	daily	20	37	46	119	5	6	10	21	8	170	176	0	32
+6	128400	housing	21	21	0	170	0
+6	128450	PlantSeeds	11605	62	40	173
+6	128450	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	11606
+6	128650	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		11610
+6	129600	uses	Mechanics	367	53	59	171	3	3	67
+6	129600	uses	Fishery	476	57	59	171	3	3	76
+6	129600	daily	20	41	46	112	5	5	10	21	8	170	176	0	32
+6	129600	housing	21	21	0	170	0
+6	129850	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		11631
+6	130050	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		11644
+6	130800	uses	Kitchen	424	73	35	170	3	3	15
+6	130800	uses	Still	468	69	7	170	3	3	21
+6	130800	uses	Fishery	476	57	59	171	3	3	77
+6	130800	daily	20	38	51	104	5	5	9	21	8	170	176	0	32
+6	130800	housing	21	21	0	170	0
+6	131550	PlantSeeds	11696	31	41	169
+6	132000	uses	Fishery	476	57	59	171	3	3	78
+6	132000	daily	20	41	51	115	5	5	9	21	8	170	176	0	32
+6	132000	housing	21	21	0	170	0
+6	132450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		11695
+6	132650	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		11740
+6	133200	uses	Mechanics	367	53	59	171	3	3	68
+6	133200	daily	20	41	51	119	5	5	9	21	8	170	176	0	32
+6	133200	housing	21	21	0	170	0
+6	134250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		11806
+6	134400	uses	Fishery	476	57	59	171	3	3	79
+6	134400	daily	20	44	50	119	5	5	9	21	8	170	176	0	32
+6	134400	housing	21	21	0	170	0
+6	135050	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		11840
+6	135600	uses	Mechanics	367	53	59	171	3	3	69
+6	135600	uses	Fishery	476	57	59	171	3	3	80
+6	135600	daily	20	44	50	119	5	5	9	21	8	170	176	0	32
+6	135600	housing	21	21	0	170	0
+6	135650	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		11870
+6	135850	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	11874
+6	136050	HarvestPlants	11892	29	41	169
+6	136800	daily	20	44	50	107	5	2	9	21	8	170	176	0	32
+6	136800	housing	21	21	0	170	0
+6	137050	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		11930
+6	138000	uses	Fishery	476	57	59	171	3	3	81
+6	138000	daily	20	46	50	112	5	5	8	21	8	170	176	0	32
+6	138000	housing	21	21	0	170	0
+6	138450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		11978
+6	138650	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		11987
+6	139200	uses	Mechanics	367	53	59	171	3	3	70
+6	139200	uses	Still	468	69	7	170	3	3	22
+6	139200	uses	Fishery	476	57	59	171	3	3	82
+6	139200	daily	20	44	50	126	8	4	9	21	8	170	176	0	32
+6	139200	housing	21	21	0	170	0
+6	139650	PlantSeeds	12020	29	41	169
+6	139950	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		12031
+6	140400	uses	Fishery	476	57	59	171	3	3	83
+6	140400	daily	20	47	50	125	7	4	9	21	9	170	176	0	32
+6	140400	housing	21	21	0	170	0
+6	141050	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		12080
+6	141350	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		12093
+6	141600	uses	Mechanics	367	53	59	171	3	3	71
+6	141600	uses	Fishery	476	57	59	171	3	3	84
+6	141600	daily	20	41	50	123	7	3	10	21	9	170	176	0	32
+6	141600	housing	21	21	0	170	0
+6	142750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		12145
+6	142800	uses	Fishery	476	57	59	171	3	3	85
+6	142800	daily	20	43	50	124	7	3	10	21	9	170	176	0	32
+6	142800	housing	21	21	0	170	0
+6	143750	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		12178
+6	144000	uses	Mechanics	367	53	59	171	3	3	72
+6	144000	uses	Fishery	476	57	59	171	3	3	86
+6	144000	daily	20	42	50	123	7	3	10	21	9	170	177	0	32
+6	144000	housing	21	21	0	170	0
+6	144050	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	12208
+6	144150	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		12213
+6	144650	HarvestPlants	12232	29	39	169
+6	145200	daily	20	39	50	104	7	0	10	21	9	170	177	0	32
+6	145200	housing	21	21	0	170	0
+6	145250	PlantSeeds	12258	29	39	169
+6	146150	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		12276
+6	146400	uses	Mechanics	367	53	59	171	3	3	73
+6	146400	uses	Still	468	69	7	170	3	3	23
+6	146400	uses	Fishery	476	57	59	171	3	3	87
+6	146400	daily	20	44	50	136	9	4	10	21	9	170	177	0	32
+6	146400	housing	21	21	0	170	0
+6	146450	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		12309
+6	146850	HarvestPlants	12329	61	39	173
+6	147150	PlantSeeds	12344	61	39	173
+6	147150	PlantSeeds	12345	62	41	173
+6	147550	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		12364
+6	147600	uses	Fishery	476	57	59	171	3	3	88
+6	147600	daily	20	44	50	118	9	4	10	21	9	170	177	0	32
+6	147600	housing	21	21	0	170	0
+6	147650	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	12368
+6	148800	daily	20	45	50	134	7	1	9	21	9	170	177	0	32
+6	148800	housing	21	21	0	170	0
+6	149450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		12428
+6	149450	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		12429
+6	149950	HarvestPlants	12448	61	40	173
+6	150000	uses	Mechanics	367	53	59	171	3	3	74
+6	150000	uses	Still	468	69	7	170	3	3	24
+6	150000	uses	Fishery	476	57	59	171	3	3	89
+6	150000	daily	20	43	50	154	11	1	9	21	9	170	177	0	32
+6	150000	housing	21	21	0	170	0
+6	150750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		12491
+6	151200	uses	Fishery	476	57	59	171	3	3	90
+6	151200	daily	20	39	50	120	11	2	9	21	8	170	176	0	32
+6	151200	housing	21	21	0	170	0
+6	151750	HarvestPlants	12529	61	41	173
+6	151950	PlantSeeds	12536	61	40	173
+6	152050	PlantSeeds	12537	61	41	173
+6	152150	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		12547
+6	152400	uses	Mechanics	367	53	59	171	3	3	75
+6	152400	uses	Fishery	476	57	59	171	3	3	91
+6	152400	daily	20	40	50	120	11	2	9	21	8	170	176	0	32
+6	152400	housing	21	21	0	170	0
+6	152450	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		12564
+6	153050	HarvestPlants	12589	63	41	173
+6	153050	HarvestPlants	12590	63	39	173
+6	153150	HarvestPlants	12594	29	40	169
+6	153150	HarvestPlants	12595	63	41	173
+6	153450	HarvestPlants	12604	63	40	173
+6	153550	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		12607
+6	153600	uses	Fishery	476	57	59	171	3	3	92
+6	153600	daily	20	41	50	150	9	2	9	21	8	170	176	0	32
+6	153600	housing	21	21	0	170	0
+6	153750	PlantSeeds	12614	29	40	169
+6	153950	HarvestPlants	12618	30	39	169
+6	154150	PlantSeeds	12623	63	39	173
+6	154250	PlantSeeds	12624	63	40	173
+6	154350	PlantSeeds	12625	63	41	173
+6	154450	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	12611
+6	154550	HarvestPlants	12636	30	40	169
+6	154800	daily	20	40	50	132	8	9	9	21	8	170	176	0	32
+6	154800	housing	21	21	0	170	0
+6	155150	PlantSeeds	12654	30	39	169
+6	155650	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		12662
+6	156000	uses	Mechanics	367	53	59	171	3	3	76
+6	156000	uses	Fishery	476	57	59	171	3	3	93
+6	156000	daily	20	41	49	149	5	12	8	21	8	170	176	0	32
+6	156000	housing	21	21	0	170	0
+6	156050	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		12673
+6	156650	PlantSeeds	12688	30	40	169
+6	156650	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	12689
+6	157200	uses	Still	468	69	7	170	3	3	25
+6	157200	uses	Fishery	476	57	59	171	3	3	94
+6	157200	daily	20	43	49	153	8	11	8	21	8	170	176	0	32
+6	157200	housing	21	21	0	170	0
+6	157450	PlantSeeds	12725	30	40	169
+6	157550	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		12715
+6	157750	HarvestPlants	12734	30	41	169
+6	158400	arrival	321
+6	158400	uses	Still	468	69	7	170	3	3	26
+6	158400	daily	21	42	49	150	9	6	7	21	8	170	176	0	32
+6	158400	housing	21	21	0	170	0
+6	158450	HarvestPlants	12757	62	39	173
+6	159150	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		12780
+6	159250	PlantSeeds	12789	62	39	173
+6	159350	PlantSeeds	12794	30	40	169
+6	159350	HarvestPlants	12796	62	40	173
+6	159450	PlantSeeds	12795	30	41	169
+6	159550	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		12806
+6	159550	HarvestPlants	12807	31	39	169
+6	159550	HarvestPlants	12808	31	40	169
+6	159600	arrival	322
+6	159600	arrival	323
+6	159600	uses	Mechanics	367	53	59	171	3	3	77
+6	159600	uses	Fishery	476	57	59	171	3	3	95
+6	159600	daily	23	40	49	146	10	8	7	21	8	170	176	0	33
+6	159600	housing	21	21	0	170	0
+6	159650	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	12814
+6	159850	HarvestPlants	12828	62	40	173
+6	160150	PlantSeeds	12842	30	40	169
+6	160150	PlantSeeds	12845	31	40	169
+6	160250	PlantSeeds	12843	30	41	169
+6	160350	PlantSeeds	12853	30	40	169
+6	160350	PlantSeeds	12854	30	41	169
+6	160350	PlantSeeds	12856	31	40	169
+6	160450	PlantSeeds	12855	31	39	169
+6	160800	daily	23	39	49	153	12	10	7	21	8	170	176	0	33
+6	160800	housing	21	21	0	170	0
+6	161050	PlantSeeds	12876	62	40	173
+6	161250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		12885
+6	162000	uses	Still	468	69	7	170	3	3	27
+6	162000	uses	Fishery	476	57	59	171	3	3	96
+6	162000	daily	23	39	49	153	9	10	6	21	9	170	176	0	33
+6	162000	housing	22	21	0	170	0
+6	162750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		12933
+6	162750	HarvestPlants	12935	31	41	169
+6	163200	uses	Fishery	476	57	59	171	3	3	97
+6	163200	daily	23	40	48	160	9	10	6	21	10	170	176	0	33
+6	163200	housing	23	21	0	170	0
+6	163250	PlantSeeds	12949	31	41	169
+6	163850	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		12971
+6	164250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		12991
+6	164400	uses	Mechanics	367	53	59	171	3	3	78
+6	164400	uses	Fishery	476	57	59	171	3	3	98
+6	164400	daily	23	37	48	167	9	13	6	21	14	174	180	0	33
+6	164400	housing	23	21	2	170	0
+6	164450	workshop	Carpenters	231	41	47	172	3	3	ConstructBed		13009
+6	164650	workshop	Masons	434	65	59	169	3	3	ConstructDoor		13008
+6	165600	daily	23	39	48	144	9	13	6	23	10	174	180	0	33
+6	165600	housing	24	21	2	170	0
+6	165750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		13055
+6	166250	workshop	Carpenters	231	41	47	172	3	3	ConstructBed		13078
+6	166800	uses	Carpenters	231	41	47	172	3	3	30
+6	166800	uses	Mechanics	367	53	59	171	3	3	79
+6	166800	uses	Masons	434	65	59	169	3	3	50
+6	166800	uses	Fishery	476	57	59	171	3	3	99
+6	166800	daily	23	40	48	166	9	13	6	23	9	172	178	0	33
+6	166800	housing	24	23	1	170	0
+6	166850	workshop	Masons	434	65	59	169	3	3	ConstructDoor		13103
+6	167150	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		13077
+6	167750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		13138
+6	168000	uses	Carpenters	231	41	47	172	3	3	31
+6	168000	uses	Fishery	476	57	59	171	3	3	100
+6	168000	daily	23	41	48	166	9	10	6	24	9	172	179	0	33
+6	168000	housing	24	23	1	170	0
+6	168050	workshop	Carpenters	231	41	47	172	3	3	ConstructBed		13155
+6	169200	uses	Masons	434	65	59	169	3	3	51
+6	169200	daily	23	38	47	154	15	9	6	24	9	172	179	0	33
+6	169200	housing	24	23	1	170	0
+6	169250	workshop	Masons	434	65	59	169	3	3	ConstructDoor		13186
+6	169250	workshop	Kitchen	424	73	35	170	3	3	PrepareMeal		13187
+6	169650	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		13202
+6	170400	uses	Carpenters	231	41	47	172	3	3	32
+6	170400	uses	Mechanics	367	53	59	171	3	3	80
+6	170400	uses	Fishery	476	57	59	171	3	3	101
+6	170400	daily	23	41	46	154	17	9	6	24	9	170	177	0	33
+6	170400	housing	24	24	0	170	0
+6	170450	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		13223
+6	171150	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		13236
+6	171350	HarvestPlants	13244	29	41	169
+6	171600	uses	Masons	434	65	59	169	3	3	52
+6	171600	uses	Fishery	476	57	59	171	3	3	102
+6	171600	daily	23	38	46	164	17	9	6	24	9	170	177	0	33
+6	171600	housing	24	24	0	170	0
+6	171850	PlantSeeds	13250	29	41	169
+6	172350	PlantSeeds	13264	29	41	169
+6	172750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		13273
+6	172800	uses	Mechanics	367	53	59	171	3	3	81
+6	172800	uses	Kitchen	424	73	35	170	3	3	16
+6	172800	uses	Fishery	476	57	59	171	3	3	103
+6	172800	daily	23	39	51	163	16	10	6	24	9	170	177	0	33
+6	172800	housing	24	24	0	170	0
+6	172850	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	13278
+6	172950	PlantSeeds	13286	29	41	169
+6	173950	PlantSeeds	13301	29	41	169
+6	174000	daily	23	31	51	143	16	3	6	24	9	170	177	0	33
+6	174000	housing	24	24	0	170	0
+6	174150	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		13279
+6	174150	PlantSeeds	13315	29	41	169
+6	174250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		13319
+6	174750	PlantSeeds	13333	29	41	169
+6	175200	death	132	NONE
+6	175200	uses	Still	468	69	7	170	3	3	28
+6	175200	uses	Fishery	476	57	59	171	3	3	104
+6	175200	daily	23	32	51	170	18	3	6	24	8	170	176	0	33
+6	175200	housing	23	23	0	170	0
+6	175350	PlantSeeds	13349	29	41	169
+6	175950	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		13367
+6	175950	PlantSeeds	13368	29	41	169
+6	176400	uses	Mechanics	367	53	59	171	3	3	82
+6	176400	uses	Fishery	476	57	59	171	3	3	105
+6	176400	daily	23	31	51	170	18	3	6	24	8	170	176	0	33
+6	176400	housing	23	23	0	170	0
+6	176650	PlantSeeds	13388	29	41	169
+6	176650	HarvestPlants	13392	29	39	169
+6	176850	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		13385
+6	177250	PlantSeeds	13408	29	39	169
+6	177600	uses	Fishery	476	57	59	171	3	3	106
+6	177600	daily	23	24	51	166	18	3	6	24	8	170	176	0	33
+6	177600	housing	23	23	0	170	0
+6	178050	PlantSeeds	13436	29	39	169
+6	178050	HarvestPlants	13447	61	39	173
+6	178250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		13431
+6	178250	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	13452
+6	178350	PlantSeeds	13456	61	39	173
+6	178450	PlantSeeds	13455	29	39	169
+6	178800	daily	23	30	51	130	18	6	6	24	8	170	176	0	33
+6	178800	housing	23	23	0	170	0
+6	178850	HarvestPlants	13470	62	41	173
+6	179650	PlantSeeds	13497	29	39	169
+6	180000	uses	Mechanics	367	53	59	171	3	3	83
+6	180000	uses	Still	468	69	7	170	3	3	29
+6	180000	daily	23	30	51	138	18	3	5	24	8	170	176	0	33
+6	180000	housing	23	23	0	170	0
+6	180350	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		13521
+6	180550	PlantSeeds	13527	29	39	169
+6	180750	PlantSeeds	13534	62	41	173
+6	180850	PlantSeeds	13533	29	39	169
+6	181200	uses	Fishery	476	57	59	171	3	3	107
+6	181200	daily	23	33	51	172	19	2	5	24	8	170	176	0	33
+6	181200	housing	23	23	0	170	0
+6	181450	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		13513
+6	181450	PlantSeeds	13553	29	39	169
+6	181450	PlantSeeds	13554	29	41	169
+6	181950	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		13574
+6	182050	PlantSeeds	13576	29	39	169
+6	182400	uses	Fishery	476	57	59	171	3	3	108
+6	182400	daily	23	32	51	179	21	2	5	24	8	170	176	0	33
+6	182400	housing	23	23	0	170	0
+6	182550	PlantSeeds	13592	29	39	169
+6	182850	PlantSeeds	13593	29	41	169
+6	183350	PlantSeeds	13607	29	39	169
+6	183450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		13616
+6	183600	uses	Fishery	476	57	59	171	3	3	109
+6	183600	daily	23	35	51	178	21	2	5	24	8	170	176	0	33
+6	183600	housing	23	23	0	170	0
+6	183750	PlantSeeds	13623	29	39	169
+6	183750	HarvestPlants	13625	61	40	173
+6	184050	PlantSeeds	13624	29	41	169
+6	184150	PlantSeeds	13632	61	40	173
+6	184150	HarvestPlants	13636	61	41	173
+6	184350	PlantSeeds	13639	29	39	169
+6	184800	uses	Mechanics	367	53	59	171	3	3	84
+6	184800	uses	Fishery	476	57	59	171	3	3	110
+6	184800	daily	23	37	51	178	20	3	5	24	8	170	176	0	33
+6	184800	housing	23	23	0	170	0
+6	184950	PlantSeeds	13659	29	39	169
+6	185050	PlantSeeds	13660	29	41	169
+6	185150	HarvestPlants	13667	29	40	169
+6	185250	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		13656
+6	185450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		13655
+6	185650	HarvestPlants	13681	63	39	173
+6	185850	HarvestPlants	13687	63	40	173
+6	185950	PlantSeeds	13684	29	39	169
+6	185950	HarvestPlants	13690	63	41	173
+6	186000	daily	23	43	51	167	20	4	5	24	8	170	176	0	33
+6	186000	housing	23	23	0	170	0
+6	186150	PlantSeeds	13695	29	39	169
+6	186250	PlantSeeds	13701	61	41	173
+6	186250	PlantSeeds	13704	63	41	173
+6	186350	PlantSeeds	13702	63	39	173
+6	186450	PlantSeeds	13696	29	40	169
+6	186550	PlantSeeds	13703	63	40	173
+6	186650	PlantSeeds	13697	29	41	169
+6	186650	HarvestPlants	13707	30	39	169
+6	186950	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		13715
+6	187150	PlantSeeds	13719	29	39	169
+6	187200	uses	Fishery	476	57	59	171	3	3	111
+6	187200	daily	23	40	51	161	16	8	5	24	8	170	176	0	33
+6	187200	housing	23	23	0	170	0
+6	187350	PlantSeeds	13722	29	39	169
+6	187350	PlantSeeds	13725	30	39	169
+6	187450	PlantSeeds	13723	29	40	169
+6	187550	PlantSeeds	13724	29	41	169
+6	187950	PlantSeeds	13737	29	39	169
+6	188350	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		13752
+6	188400	uses	Mechanics	367	53	59	171	3	3	85
+6	188400	uses	Fishery	476	57	59	171	3	3	112
+6	188400	daily	23	43	51	173	14	10	5	24	9	170	176	0	33
+6	188400	housing	23	23	0	170	0
+6	188550	PlantSeeds	13755	29	39	169
+6	188550	PlantSeeds	13758	30	39	169
+6	188650	PlantSeeds	13756	29	40	169
+6	188950	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		13753
+6	188950	PlantSeeds	13757	29	41	169
+6	189150	PlantSeeds	13772	29	39	169
+6	189600	daily	23	46	51	170	14	10	5	24	9	170	176	0	33
+6	189600	housing	23	23	0	170	0
+6	189750	PlantSeeds	13802	29	39	169
+6	189750	PlantSeeds	13805	30	39	169
+6	189850	PlantSeeds	13803	29	40	169
+6	190250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		13808
+6	190350	PlantSeeds	13825	29	39	169
+6	190800	uses	Fishery	476	57	59	171	3	3	113
+6	190800	daily	23	49	51	172	18	10	5	24	9	170	176	0	33
+6	190800	housing	23	23	0	170	0
+6	190950	PlantSeeds	13840	29	39	169
+6	190950	PlantSeeds	13843	30	39	169
+6	191050	PlantSeeds	13842	29	41	169
+6	191050	HarvestPlants	13846	62	39	173
+6	191250	PlantSeeds	13841	29	40	169
+6	191350	PlantSeeds	13851	62	39	173
+6	191450	PlantSeeds	13850	61	41	173
+6	191650	PlantSeeds	13862	29	39	169
+6	191850	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		13873
+6	192000	uses	Fishery	476	57	59	171	3	3	114
+6	192000	daily	23	45	51	171	13	11	5	24	9	170	177	0	33
+6	192000	housing	23	23	0	170	0
+6	192150	PlantSeeds	13881	29	39	169
+6	192150	PlantSeeds	13884	30	39	169
+6	192250	PlantSeeds	13882	29	40	169
+6	192350	PlantSeeds	13883	29	41	169
+6	192650	HarvestPlants	13898	62	40	173
+6	192750	PlantSeeds	13902	29	39	169
+6	193200	uses	Mechanics	367	53	59	171	3	3	86
+6	193200	uses	Fishery	476	57	59	171	3	3	115
+6	193200	daily	23	45	51	171	12	10	5	24	9	170	177	0	33
+6	193200	housing	23	23	0	170	0
+6	193250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		13924
+6	193350	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		13899
+6	193350	PlantSeeds	13927	29	39	169
+6	193350	PlantSeeds	13930	30	39	169
+6	193450	PlantSeeds	13928	29	40	169
+6	194050	PlantSeeds	13950	29	39	169
+6	194400	daily	23	45	51	166	13	11	5	24	9	170	177	0	33
+6	194400	housing	23	23	0	170	0
+6	194550	PlantSeeds	13976	29	39	169
+6	194550	PlantSeeds	13979	30	39	169
+6	194750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		13984
+6	194950	PlantSeeds	13977	29	40	169
+6	195150	PlantSeeds	13999	29	39	169
+6	195600	uses	Mechanics	367	53	59	171	3	3	87
+6	195600	uses	Fishery	476	57	59	171	3	3	116
+6	195600	daily	23	47	51	168	13	11	6	24	9	170	177	0	33
+6	195600	housing	23	23	0	170	0
+6	195650	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		14012
+6	195750	PlantSeeds	14017	29	39	169
+6	195750	PlantSeeds	14020	30	39	169
+6	195850	PlantSeeds	14018	29	40	169
+6	195950	PlantSeeds	14019	29	41	169
+6	196150	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		14032
+6	196800	uses	Fishery	476	57	59	171	3	3	117
+6	196800	daily	23	47	51	167	12	10	6	24	9	170	177	0	33
+6	196800	housing	23	23	0	170	0
+6	196950	PlantSeeds	14064	29	39	169
+6	197050	PlantSeeds	14065	29	40	169
+6	197550	PlantSeeds	14076	29	39	169
+6	197850	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		14074
+6	198000	uses	Fishery	476	57	59	171	3	3	118
+6	198000	daily	23	44	51	167	15	10	7	24	9	170	177	0	33
+6	198000	housing	23	23	0	170	0
+6	198150	PlantSeeds	14095	29	39	169
+6	198250	PlantSeeds	14096	29	40	169
+6	198350	PlantSeeds	14097	29	41	169
+6	198550	PlantSeeds	14098	30	39	169
+6	198750	PlantSeeds	14120	29	39	169
+6	198850	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		14115
+6	199200	uses	Mechanics	367	53	59	171	3	3	88
+6	199200	daily	23	45	51	164	13	8	7	24	8	170	176	0	33
+6	199200	housing	23	23	0	170	0
+6	199250	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	14141
+6	199350	PlantSeeds	14143	29	39	169
+6	199450	PlantSeeds	14144	29	40	169
+6	199550	PlantSeeds	14145	29	41	169
+6	199650	PlantSeeds	14146	30	39	169
+6	199850	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		14158
+6	199950	PlantSeeds	14167	29	39	169
+6	200400	uses	Fishery	476	57	59	171	3	3	119
+6	200400	daily	23	44	51	155	14	5	6	24	8	170	176	0	33
+6	200400	housing	23	23	0	170	0
+6	200950	PlantSeeds	14191	29	39	169
+6	201050	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	14197
+6	201150	PlantSeeds	14192	29	40	169
+6	201250	PlantSeeds	14194	30	39	169
+6	201550	PlantSeeds	14193	29	41	169
+6	201600	uses	Mechanics	367	53	59	171	3	3	89
+6	201600	uses	Still	468	69	7	170	3	3	30
+6	201600	uses	Fishery	476	57	59	171	3	3	120
+6	201600	daily	23	43	51	140	20	5	8	24	8	170	176	0	33
+6	201600	housing	23	23	0	170	0
+6	201650	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		14214
+6	202750	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		14198
+6	202750	PlantSeeds	14264	29	39	169
+6	202750	PlantSeeds	14265	29	40	169
+6	202800	uses	Still	468	69	7	170	3	3	31
+6	202800	daily	23	39	51	141	23	4	7	24	8	170	176	0	33
+6	202800	housing	23	23	0	170	0
+6	202950	PlantSeeds	14271	29	39	169
+6	203450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		14283
+6	203550	PlantSeeds	14289	29	41	169
+6	203650	PlantSeeds	14287	29	39	169
+6	203750	PlantSeeds	14288	29	40	169
+6	203850	PlantSeeds	14290	30	39	169
+6	204000	uses	Fishery	476	57	59	171	3	3	121
+6	204000	daily	23	42	51	162	22	4	7	24	8	170	176	0	33
+6	204000	housing	23	23	0	170	0
+6	204750	PlantSeeds	14336	29	41	169
+6	204850	PlantSeeds	14334	29	39	169
+6	204850	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		14341
+6	204950	PlantSeeds	14335	29	40	169
+6	205050	PlantSeeds	14337	30	39	169
+6	205200	uses	Fishery	476	57	59	171	3	3	122
+6	205200	daily	23	40	50	165	23	4	7	24	8	170	176	0	33
+6	205200	housing	23	23	0	170	0
+6	205850	PlantSeeds	14355	29	39	169
+6	205950	PlantSeeds	14382	29	39	169
+6	206050	PlantSeeds	14383	29	40	169
+6	206150	PlantSeeds	14384	29	41	169
+6	206250	PlantSeeds	14385	30	39	169
+6	206400	uses	Mechanics	367	53	59	171	3	3	90
+6	206400	daily	23	43	50	158	24	2	7	24	8	170	176	0	33
+6	206400	housing	23	23	0	170	0
+6	206550	PlantSeeds	14405	29	39	169
+6	206850	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		14422
+6	207150	PlantSeeds	14427	29	39	169
+6	207250	PlantSeeds	14428	29	40	169
+6	207350	PlantSeeds	14430	30	39	169
+6	207450	PlantSeeds	14429	29	41	169
+6	207550	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		14379
+6	207600	uses	Fishery	476	57	59	171	3	3	123
+6	207600	daily	23	43	50	161	23	1	7	24	8	170	176	0	33
+6	207600	housing	23	23	0	170	0
+6	207750	PlantSeeds	14447	29	39	169
+6	208350	PlantSeeds	14464	29	39	169
+6	208450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		14471
+6	208750	PlantSeeds	14465	29	40	169
+6	208800	uses	Fishery	476	57	59	171	3	3	124
+6	208800	daily	23	42	50	156	23	0	7	24	8	170	176	0	33
+6	208800	housing	23	23	0	170	0
+6	208950	PlantSeeds	14485	29	39	169
+6	209550	PlantSeeds	14505	29	39	169
+6	209650	PlantSeeds	14508	30	39	169
+6	209750	PlantSeeds	14507	29	41	169
+6	209850	PlantSeeds	14506	29	40	169
+6	209850	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		14516
+6	210000	uses	Fishery	476	57	59	171	3	3	125
+6	210000	daily	23	46	49	160	26	0	7	24	8	170	176	0	33
+6	210000	housing	23	23	0	170	0
+6	210050	HarvestPlants	14522	61	39	173
+6	210050	workshop	Kitchen	424	73	35	170	3	3	PrepareMeal		14523
+6	210150	PlantSeeds	14526	29	39	169
+6	210450	PlantSeeds	14536	61	39	173
+6	210550	PlantSeeds	14537	62	40	173
+6	210750	PlantSeeds	14551	29	40	169
+6	211200	uses	Fishery	476	57	59	171	3	3	126
+6	211200	daily	23	43	48	159	24	0	7	24	8	170	176	0	33
+6	211200	housing	23	23	0	170	0
+6	211250	PlantSeeds	14550	29	39	169
+6	211250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		14566
+6	211350	PlantSeeds	14578	29	39	169
+6	211450	HarvestPlants	14581	30	40	169
+6	211550	HarvestPlants	14588	62	41	173
+6	211950	PlantSeeds	14599	29	39	169
+6	211950	PlantSeeds	14603	30	40	169
+6	212050	PlantSeeds	14600	29	40	169
+6	212150	HarvestPlants	14612	31	40	169
+6	212400	uses	Mechanics	367	53	59	171	3	3	91
+6	212400	daily	23	40	48	159	23	1	8	24	9	170	176	0	33
+6	212400	housing	23	23	0	170	0
+6	212450	HarvestPlants	14620	30	41	169
+6	212450	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		14621
+6	212550	HarvestPlants	14624	31	39	169
+6	212750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		14632
+6	213050	PlantSeeds	14643	29	39	169
+6	213150	PlantSeeds	14649	29	39	169
+6	213600	uses	Kitchen	424	73	35	170	3	3	17
+6	213600	uses	Fishery	476	57	59	171	3	3	127
+6	213600	daily	23	41	53	157	26	7	8	24	9	170	176	0	33
+6	213600	housing	23	23	0	170	0
+6	214150	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		14692
+6	214250	PlantSeeds	14678	29	39	169
+6	214350	PlantSeeds	14701	29	39	169
+6	214650	HarvestPlants	14720	31	41	169
+6	214800	uses	Fishery	476	57	59	171	3	3	128
+6	214800	daily	23	41	53	158	26	7	8	24	9	170	176	0	33
+6	214800	housing	23	23	0	170	0
+6	215150	PlantSeeds	14744	29	39	169
+6	215450	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		14755
+6	215550	PlantSeeds	14759	29	39	169
+6	215650	PlantSeeds	14760	29	40	169
+6	215950	HarvestPlants	14782	61	40	173
+6	216000	uses	Mechanics	367	53	59	171	3	3	92
+6	216000	daily	23	40	53	134	25	8	8	24	9	170	177	0	33
+6	216000	housing	23	23	0	170	0
+6	216250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		14797
+6	216550	PlantSeeds	14790	61	40	173
+6	216650	PlantSeeds	14791	62	41	173
+6	216750	PlantSeeds	14816	29	39	169
+6	216850	PlantSeeds	14817	29	40	169
+6	216950	PlantSeeds	14820	30	40	169
+6	217050	PlantSeeds	14818	29	41	169
+6	217200	uses	Fishery	476	57	59	171	3	3	129
+6	217200	daily	23	40	53	155	25	8	9	24	9	170	177	0	33
+6	217200	housing	23	23	0	170	0
+6	217250	PlantSeeds	14819	30	39	169
+6	217350	PlantSeeds	14846	29	39	169
+6	217750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		14859
+6	217850	HarvestPlants	14863	63	41	173
+6	217850	HarvestPlants	14864	63	39	173
+6	218150	HarvestPlants	14885	63	40	173
+6	218350	HarvestPlants	14897	63	40	173
+6	218400	uses	Mechanics	367	53	59	171	3	3	93
+6	218400	uses	Fishery	476	57	59	171	3	3	130
+6	218400	daily	23	34	53	139	24	8	9	24	9	170	177	0	33
+6	218400	housing	23	23	0	170	0
+6	218450	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		14904
+6	219450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		14924
+6	219600	uses	Fishery	476	57	59	171	3	3	131
+6	219600	daily	23	34	53	151	24	11	9	24	9	170	177	0	33
+6	219600	housing	23	23	0	170	0
+6	219650	PlantSeeds	14953	63	39	173
+6	220450	PlantSeeds	14954	63	40	173
+6	220800	daily	23	35	53	136	24	11	9	24	9	170	177	0	33
+6	220800	housing	23	23	0	170	0
+6	220850	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	15017
+6	221250	PlantSeeds	14955	63	41	173
+6	221250	PlantSeeds	15021	29	39	169
+6	221450	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		15039
+6	221550	PlantSeeds	15042	29	39	169
+6	221650	PlantSeeds	15043	29	40	169
+6	221650	PlantSeeds	15046	30	41	169
+6	221750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		15038
+6	221750	PlantSeeds	15044	29	41	169
+6	221850	PlantSeeds	15045	30	39	169
+6	222000	uses	Mechanics	367	53	59	171	3	3	94
+6	222000	uses	Fishery	476	57	59	171	3	3	132
+6	222000	daily	23	36	53	136	22	9	8	24	8	170	176	0	33
+6	222000	housing	23	23	0	170	0
+6	222050	PlantSeeds	15047	31	39	169
+6	222150	PlantSeeds	15070	29	39	169
+6	222650	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	15088
+6	222750	PlantSeeds	15089	29	39	169
+6	222850	PlantSeeds	15090	29	40	169
+6	222950	PlantSeeds	15091	29	41	169
+6	223050	PlantSeeds	15093	30	41	169
+6	223050	HarvestPlants	15099	62	39	173
+6	223150	PlantSeeds	15092	30	39	169
+6	223150	HarvestPlants	15101	61	41	173
+6	223200	uses	Still	468	69	7	170	3	3	32
+6	223200	daily	23	29	53	112	23	9	9	24	8	170	176	0	33
+6	223200	housing	23	23	0	170	0
+6	223350	PlantSeeds	15105	29	39	169
+6	223650	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		15114
+6	223750	PlantSeeds	15118	62	39	173
+6	223850	PlantSeeds	15117	61	41	173
+6	223950	PlantSeeds	15119	29	39	169
+6	224050	PlantSeeds	15122	30	39	169
+6	224150	PlantSeeds	15123	30	41	169
+6	224250	PlantSeeds	15120	29	40	169
+6	224400	uses	Mechanics	367	53	59	171	3	3	95
+6	224400	uses	Still	468	69	7	170	3	3	33
+6	224400	uses	Fishery	476	57	59	171	3	3	133
+6	224400	daily	23	32	53	149	20	10	8	24	8	170	176	0	33
+6	224400	housing	23	23	0	170	0
+6	224550	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		15138
+6	224550	PlantSeeds	15141	29	39	169
+6	224650	PlantSeeds	15142	29	40	169
+6	225050	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		15160
+6	225150	PlantSeeds	15164	29	39	169
+6	225600	uses	Fishery	476	57	59	171	3	3	134
+6	225600	daily	23	35	53	145	21	10	8	24	8	170	176	0	33
+6	225600	housing	23	23	0	170	0
+6	225750	PlantSeeds	15183	29	39	169
+6	226250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		15195
+6	226550	PlantSeeds	15199	29	39	169
+6	226750	PlantSeeds	15200	29	40	169
+6	226800	uses	Mechanics	367	53	59	171	3	3	96
+6	226800	uses	Fishery	476	57	59	171	3	3	135
+6	226800	daily	23	39	53	152	22	10	8	24	8	170	176	0	33
+6	226800	housing	23	23	0	170	0
+6	226950	PlantSeeds	15224	29	39	169
+6	227050	PlantSeeds	15225	29	40	169
+6	227350	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		15220
+6	227550	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		15240
+6	227550	PlantSeeds	15241	29	39	169
+6	227650	PlantSeeds	15243	29	41	169
+6	227750	PlantSeeds	15244	30	39	169
+6	227850	PlantSeeds	15242	29	40	169
+6	227950	PlantSeeds	15246	31	39	169
+6	228000	uses	Fishery	476	57	59	171	3	3	136
+6	228000	daily	23	39	53	145	21	10	8	24	8	170	176	0	33
+6	228000	housing	23	23	0	170	0
+6	228050	PlantSeeds	15245	30	41	169
+6	228150	PlantSeeds	15268	29	39	169
+6	228150	PlantSeeds	15269	29	40	169
+6	228850	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		15287
+6	229200	uses	Fishery	476	57	59	171	3	3	137
+6	229200	daily	23	40	53	130	21	10	8	24	8	170	176	0	33
+6	229200	housing	23	23	0	170	0
+6	229250	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	15298
+6	229350	PlantSeeds	15302	29	39	169
+6	229950	PlantSeeds	15322	29	39	169
+6	230150	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		15338
+6	230350	PlantSeeds	15323	29	40	169
+6	230400	uses	Mechanics	367	53	59	171	3	3	97
+6	230400	uses	Fishery	476	57	59	171	3	3	138
+6	230400	daily	23	41	53	147	21	9	7	24	8	170	176	0	33
+6	230400	housing	23	23	0	170	0
+6	230550	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		15348
+6	230550	PlantSeeds	15352	29	39	169
+6	231150	PlantSeeds	15375	29	39	169
+6	231250	PlantSeeds	15378	30	39	169
+6	231350	PlantSeeds	15376	29	40	169
+6	231450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		15393
+6	231550	PlantSeeds	15377	29	41	169
+6	231600	uses	Still	468	69	7	170	3	3	34
+6	231600	uses	Fishery	476	57	59	171	3	3	139
+6	231600	daily	23	49	53	152	22	9	7	24	8	170	176	0	33
+6	231600	housing	23	23	0	170	0
+6	231650	PlantSeeds	15379	30	41	169
+6	231750	PlantSeeds	15402	29	39	169
+6	231850	PlantSeeds	15403	29	40	169
+6	232350	PlantSeeds	15425	29	39	169
+6	232350	PlantSeeds	15430	31	39	169
+6	232450	PlantSeeds	15426	29	40	169
+6	232550	PlantSeeds	15427	29	41	169
+6	232650	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		15441
+6	232750	PlantSeeds	15431	31	40	169
+6	232750	PlantSeeds	15432	31	41	169
+6	232800	arrival	343
+6	232800	arrival	344
+6	232800	arrival	345
+6	232800	uses	Fishery	476	57	59	171	3	3	140
+6	232800	daily	26	41	53	152	21	5	7	24	8	170	176	0	34
+6	232800	housing	24	24	0	170	0
+6	232850	PlantSeeds	15428	30	39	169
+6	232950	PlantSeeds	15452	29	39	169
+6	233050	PlantSeeds	15453	29	40	169
+6	233550	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		15473
+6	233550	PlantSeeds	15477	29	39	169
+6	233650	PlantSeeds	15480	30	39	169
+6	233750	PlantSeeds	15478	29	40	169
+6	233850	PlantSeeds	15481	30	41	169
+6	233950	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		15501
+6	234000	arrival	346
+6	234000	uses	Mechanics	367	53	59	171	3	3	98
+6	234000	uses	Fishery	476	57	59	171	3	3	141
+6	234000	daily	27	43	53	147	21	4	7	24	8	170	176	0	34
+6	234000	housing	24	24	0	170	0
+6	234050	PlantSeeds	15483	31	40	169
+6	234150	PlantSeeds	15507	29	39	169
+6	234150	PlantSeeds	15508	29	40	169
+6	234750	PlantSeeds	15529	29	39	169
+6	234850	PlantSeeds	15532	30	39	169
+6	234950	PlantSeeds	15530	29	40	169
+6	234950	PlantSeeds	15534	31	39	169
+6	235050	PlantSeeds	15533	30	41	169
+6	235150	PlantSeeds	15531	29	41	169
+6	235200	uses	Fishery	476	57	59	171	3	3	142
+6	235200	daily	27	43	53	151	21	4	7	24	9	170	176	0	34
+6	235200	housing	24	24	0	170	0
+6	235250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		15559
+6	235350	PlantSeeds	15567	29	39	169
+6	235450	PlantSeeds	15568	29	40	169
+6	235950	PlantSeeds	15591	29	39	169
+6	235950	PlantSeeds	15596	31	39	169
+6	236050	PlantSeeds	15592	29	40	169
+6	236150	PlantSeeds	15593	29	41	169
+6	236250	PlantSeeds	15595	30	41	169
+6	236400	uses	Mechanics	367	53	59	171	3	3	99
+6	236400	uses	Fishery	476	57	59	171	3	3	143
+6	236400	daily	27	47	53	146	21	4	7	24	9	170	176	0	34
+6	236400	housing	24	24	0	170	0
+6	236550	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		15615
+6	236550	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		15618
+6	236550	PlantSeeds	15619	29	39	169
+6	236650	PlantSeeds	15620	29	40	169
+6	237150	PlantSeeds	15645	29	39	169
+6	237550	PlantSeeds	15647	29	41	169
+6	237600	daily	27	46	53	149	21	4	8	24	9	170	176	0	34
+6	237600	housing	24	24	0	170	0
+6	237750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		15676
+6	237850	PlantSeeds	15677	29	39	169
+6	238050	PlantSeeds	15678	29	40	169
+6	238350	PlantSeeds	15693	29	39	169
+6	238350	PlantSeeds	15697	30	41	169
+6	238750	PlantSeeds	15696	30	39	169
+6	238800	uses	Fishery	476	57	59	171	3	3	144
+6	238800	daily	27	48	53	148	21	2	8	24	9	170	177	0	34
+6	238800	housing	24	24	0	170	0
+6	238950	PlantSeeds	15720	29	39	169
+6	239050	PlantSeeds	15721	29	40	169
+6	239550	PlantSeeds	15740	29	39	169
+6	239850	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		15727
+6	239850	PlantSeeds	15741	29	40	169
+6	239950	PlantSeeds	15743	30	39	169
+6	240000	uses	Mechanics	367	53	59	171	3	3	100
+6	240000	uses	Fishery	476	57	59	171	3	3	145
+6	240000	daily	27	48	53	145	21	2	8	24	9	170	177	0	34
+6	240000	housing	24	24	0	170	0
+6	240050	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		15762
+6	240150	PlantSeeds	15765	29	39	169
+6	240650	PlantSeeds	15766	29	40	169
+6	240750	PlantSeeds	15788	29	39	169
+6	241050	PlantSeeds	15789	29	40	169
+6	241200	daily	27	47	52	147	22	1	8	24	9	170	177	0	34
+6	241200	housing	24	24	0	170	0
+6	241250	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	15813
+6	241350	PlantSeeds	15816	29	39	169
+6	241350	PlantSeeds	15817	29	40	169
+6	241350	HarvestPlants	15818	62	40	173
+6	241850	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		15832
+6	241950	PlantSeeds	15836	29	39	169
+6	242050	HarvestPlants	15853	61	39	173
+6	242400	uses	Fishery	476	57	59	171	3	3	146
+6	242400	daily	27	52	52	116	23	0	7	24	9	170	177	0	34
+6	242400	housing	24	24	0	170	0
+6	242450	PlantSeeds	15858	61	39	173
+6	243050	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		15880
+6	243050	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	15881
+6	243150	PlantSeeds	15884	29	40	169
+6	243150	PlantSeeds	15885	29	41	169
+6	243600	uses	Still	468	69	7	170	3	3	35
+6	243600	uses	Fishery	476	57	59	171	3	3	147
+6	243600	daily	27	55	52	134	24	2	8	24	9	170	177	0	34
+6	243600	housing	24	24	0	170	0
+6	243750	PlantSeeds	15904	29	40	169
+6	243850	PlantSeeds	15905	29	41	169
+6	243850	PlantSeeds	15906	30	39	169
+6	243950	PlantSeeds	15907	30	41	169
+6	244350	PlantSeeds	15926	29	40	169
+6	244350	PlantSeeds	15927	29	41	169
+6	244450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		15925
+6	244800	uses	Mechanics	367	53	59	171	3	3	101
+6	244800	uses	Still	468	69	7	170	3	3	36
+6	244800	uses	Fishery	476	57	59	171	3	3	148
+6	244800	daily	27	56	52	115	20	1	8	24	9	170	177	0	34
+6	244800	housing	24	24	0	170	0
+6	244850	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	15943
+6	244850	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		15944
+6	244950	PlantSeeds	15948	29	40	169
+6	245050	PlantSeeds	15949	29	41	169
+6	245150	PlantSeeds	15950	30	39	169
+6	245250	PlantSeeds	15952	31	39	169
+6	245250	PlantSeeds	15954	31	41	169
+6	245350	PlantSeeds	15951	30	41	169
+6	245450	PlantSeeds	15953	31	40	169
+6	245550	PlantSeeds	15970	29	40	169
+6	245550	PlantSeeds	15971	29	41	169
+6	246000	daily	27	51	52	143	18	0	7	24	8	170	176	0	34
+6	246000	housing	24	24	0	170	0
+6	246150	PlantSeeds	15987	29	40	169
+6	246250	PlantSeeds	15989	30	39	169
+6	246350	PlantSeeds	15988	29	41	169
+6	246450	PlantSeeds	15990	30	41	169
+6	246450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		16003
+6	246550	PlantSeeds	15991	31	39	169
+6	246550	PlantSeeds	15993	31	41	169
+6	246750	PlantSeeds	16014	29	40	169
+6	246850	PlantSeeds	16015	29	41	169
+6	247200	uses	Still	468	69	7	170	3	3	37
+6	247200	uses	Fishery	476	57	59	171	3	3	149
+6	247200	daily	27	52	51	151	20	0	7	24	8	170	176	0	34
+6	247200	housing	24	24	0	170	0
+6	247350	PlantSeeds	16040	29	40	169
+6	247350	HarvestPlants	16047	61	40	173
+6	247450	PlantSeeds	16041	29	41	169
+6	247550	PlantSeeds	16042	30	39	169
+6	247650	PlantSeeds	16043	30	41	169
+6	247750	PlantSeeds	16060	61	40	173
+6	247850	PlantSeeds	16044	31	39	169
+6	248150	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		16074
+6	248400	uses	Mechanics	367	53	59	171	3	3	102
+6	248400	uses	Fishery	476	57	59	171	3	3	150
+6	248400	daily	27	50	51	151	20	1	7	24	8	170	176	0	34
+6	248400	housing	24	24	0	170	0
+6	248450	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		16088
+6	248550	HarvestPlants	16092	30	40	169
+6	248550	HarvestPlants	16093	62	40	173
+6	249050	PlantSeeds	16113	30	41	169
+6	249050	PlantSeeds	16117	62	40	173
+6	249050	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	16118
+6	249550	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		16132
+6	249600	uses	Fishery	476	57	59	171	3	3	151
+6	249600	daily	27	51	51	142	24	4	7	24	8	170	176	0	34
+6	249600	housing	24	24	0	170	0
+6	249650	HarvestPlants	16135	62	41	173
+6	249750	PlantSeeds	16140	30	41	169
+6	250050	PlantSeeds	16137	29	40	169
+6	250550	HarvestPlants	16160	63	39	173
+6	250800	uses	Still	468	69	7	170	3	3	38
+6	250800	daily	27	49	51	144	23	4	6	24	9	170	176	0	34
+6	250800	housing	25	24	0	170	0
+6	250850	workshop	Kitchen	424	73	35	170	3	3	PrepareMeal		16173
+6	250950	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		16177
+6	251350	HarvestPlants	16188	63	40	173
+6	251750	PlantSeeds	16205	62	41	173
+6	251850	PlantSeeds	16206	63	39	173
+6	251950	PlantSeeds	16207	63	40	173
+6	252000	uses	Mechanics	367	53	59	171	3	3	103
+6	252000	uses	Fishery	476	57	59	171	3	3	152
+6	252000	daily	27	45	48	150	25	5	6	24	10	170	176	0	34
+6	252000	housing	25	24	0	170	0
+6	252150	PlantSeeds	16224	29	40	169
+6	252150	HarvestPlants	16231	63	41	173
+6	252350	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		16220
+6	252450	PlantSeeds	16225	29	41	169
+6	252450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		16244
+6	252550	PlantSeeds	16226	30	39	169
+6	252650	PlantSeeds	16227	30	41	169
+6	253200	uses	Kitchen	424	73	35	170	3	3	18
+6	253200	uses	Fishery	476	57	59	171	3	3	153
+6	253200	daily	27	42	48	146	19	8	6	24	12	172	178	0	34
+6	253200	housing	26	24	1	170	0
+6	253250	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	16278
+6	253350	PlantSeeds	16283	29	40	169
+6	253450	workshop	Carpenters	231	41	47	172	3	3	ConstructBed		16279
+6	253650	workshop	Masons	434	65	59	169	3	3	ConstructDoor		16280
+6	254350	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		16324
+6	254400	uses	Fishery	476	57	59	171	3	3	154
+6	254400	daily	27	42	56	143	21	5	6	25	10	172	178	0	34
+6	254400	housing	26	24	1	170	0
+6	254550	PlantSeeds	16333	29	40	169
+6	254650	PlantSeeds	16334	29	41	169
+6	255350	workshop	Masons	409	65	55	169	3	3	ConstructThrone		16364
+6	255450	HarvestPlants	16386	62	39	173
+6	255600	uses	Carpenters	231	41	47	172	3	3	33
+6	255600	uses	Mechanics	367	53	59	171	3	3	104
+6	255600	uses	Still	468	69	7	170	3	3	39
+6	255600	daily	27	40	56	159	23	5	6	25	8	177	183	0	34
+6	255600	housing	26	25	1	170	0
+6	255650	HarvestPlants	16394	61	41	173
+6	255650	workshop	Carpenters	231	41	47	172	3	3	ConstructBed		16395
+6	255650	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		16396
+6	255650	workshop	Masons	229	65	51	169	3	3	ConstructTable		16397
+6	255750	PlantSeeds	16401	29	40	169
+6	255850	PlantSeeds	16407	62	39	173
+6	256050	PlantSeeds	16402	29	41	169
+6	256350	PlantSeeds	16408	63	41	173
+6	256450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		16431
+6	256800	uses	Masons	434	65	59	169	3	3	53
+6	256800	uses	Fishery	476	57	59	171	3	3	155
+6	256800	daily	27	43	56	160	22	7	6	26	9	177	183	0	34
+6	256800	housing	27	25	1	170	0
+6	256850	workshop	Masons	434	65	59	169	3	3	ConstructDoor		16443
+6	256950	PlantSeeds	16447	29	40	169
+6	257050	PlantSeeds	16448	29	41	169
+6	257150	PlantSeeds	16449	30	39	169
+6	257250	PlantSeeds	16450	30	41	169
+6	257350	PlantSeeds	16452	31	40	169
+6	257450	PlantSeeds	16451	31	39	169
+6	257450	workshop	Masons	409	65	55	169	3	3	ConstructThrone		16468
+6	258000	uses	Masons	229	65	51	169	3	3	52
+6	258000	uses	Carpenters	231	41	47	172	3	3	34
+6	258000	uses	Masons	409	65	55	169	3	3	15
+6	258000	uses	Fishery	476	57	59	171	3	3	156
+6	258000	daily	27	39	56	159	18	7	6	26	11	173	179	0	34
+6	258000	housing	27	26	1	170	0
+6	258050	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		16488
+6	258050	workshop	Masons	229	65	51	169	3	3	ConstructTable		16489
+6	258050	workshop	Carpenters	231	41	47	172	3	3	ConstructBed		16490
+6	258150	PlantSeeds	16497	29	40	169
+6	258250	PlantSeeds	16498	29	41	169
+6	258350	PlantSeeds	16499	30	39	169
+6	258450	PlantSeeds	16500	30	41	169
+6	258550	PlantSeeds	16503	31	41	169
+6	258650	PlantSeeds	16502	31	40	169
+6	258950	workshop	Masons	434	65	59	169	3	3	ConstructDoor		16508
+6	259200	uses	Mechanics	367	53	59	171	3	3	105
+6	259200	uses	Masons	434	65	59	169	3	3	54
+6	259200	daily	27	36	56	155	18	7	7	27	9	173	179	0	34
+6	259200	housing	27	26	1	170	0
+6	259350	PlantSeeds	16536	30	39	169
+6	259450	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		16531
+6	259450	PlantSeeds	16534	29	40	169
+6	259550	PlantSeeds	16538	31	39	169
+6	259550	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		16544
+6	259650	PlantSeeds	16535	29	41	169
+6	259750	PlantSeeds	16537	30	41	169
+6	259850	PlantSeeds	16539	31	40	169
+6	260400	uses	Carpenters	231	41	47	172	3	3	35
+6	260400	uses	Masons	409	65	55	169	3	3	16
+6	260400	uses	Fishery	476	57	59	171	3	3	157
+6	260400	daily	27	33	56	155	18	7	7	27	9	173	179	0	34
+6	260400	housing	27	26	1	170	0
+6	260550	PlantSeeds	16577	29	40	169
+6	260650	PlantSeeds	16580	30	41	169
+6	260750	PlantSeeds	16578	29	41	169
+6	260850	PlantSeeds	16579	30	39	169
+6	260950	PlantSeeds	16581	31	39	169
+6	261550	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		16609
+6	261600	uses	Masons	229	65	51	169	3	3	53
+6	261600	uses	Fishery	476	57	59	171	3	3	158
+6	261600	daily	27	33	56	155	18	7	7	27	9	170	176	0	34
+6	261600	housing	27	27	0	170	0
+6	261750	PlantSeeds	16618	29	40	169
+6	261850	PlantSeeds	16621	30	41	169
+6	261950	PlantSeeds	16619	29	41	169
+6	262050	PlantSeeds	16623	31	40	169
+6	262150	PlantSeeds	16620	30	39	169
+6	262250	PlantSeeds	16624	31	41	169
+6	262800	uses	Mechanics	367	53	59	171	3	3	106
+6	262800	uses	Masons	434	65	59	169	3	3	55
+6	262800	daily	27	37	56	155	20	6	7	27	9	169	176	0	34
+6	262800	housing	27	27	0	169	0
+6	262850	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		16656
+6	262850	workshop	Masons	434	65	59	169	3	3	ConstructDoor		16657
+6	262950	PlantSeeds	16663	29	40	169
+6	262950	PlantSeeds	16666	30	41	169
+6	263050	PlantSeeds	16665	30	39	169
+6	263150	PlantSeeds	16664	29	41	169
+6	263450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		16690
+6	264000	uses	Fishery	476	57	59	171	3	3	159
+6	264000	daily	27	36	56	155	21	6	8	27	9	169	176	0	34
+6	264000	housing	27	27	0	169	0
+6	264050	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	16716
+6	264150	PlantSeeds	16721	29	40	169
+6	264150	PlantSeeds	16726	31	40	169
+6	264250	PlantSeeds	16724	30	41	169
+6	264350	PlantSeeds	16722	29	41	169
+6	264450	PlantSeeds	16723	30	39	169
+6	264550	PlantSeeds	16727	31	41	169
+6	264650	PlantSeeds	16725	31	39	169
+6	264950	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		16760
+6	265200	uses	Fishery	476	57	59	171	3	3	160
+6	265200	daily	27	36	56	129	18	5	7	27	9	168	175	0	34
+6	265200	housing	27	27	0	168	0
+6	265350	PlantSeeds	16780	29	40	169
+6	265450	PlantSeeds	16781	29	41	169
+6	265850	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	16790
+6	266250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		16800
+6	266400	uses	Masons	434	65	59	169	3	3	56
+6	266400	uses	Still	468	69	7	170	3	3	40
+6	266400	uses	Fishery	476	57	59	171	3	3	161
+6	266400	daily	27	32	56	140	23	5	7	27	9	168	175	0	34
+6	266400	housing	27	27	0	168	0
+6	266550	PlantSeeds	16810	29	40	169
+6	266550	PlantSeeds	16814	31	39	169
+6	266650	PlantSeeds	16812	30	39	169
+6	266750	PlantSeeds	16811	29	41	169
+6	266850	PlantSeeds	16813	30	41	169
+6	266950	PlantSeeds	16815	31	40	169
+6	267050	PlantSeeds	16816	31	41	169
+6	267150	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		16834
+6	267550	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		16857
+6	267600	uses	Mechanics	367	53	59	171	3	3	107
+6	267600	uses	Still	468	69	7	170	3	3	41
+6	267600	uses	Fishery	476	57	59	171	3	3	162
+6	267600	daily	27	30	56	147	19	4	6	27	9	168	175	0	34
+6	267600	housing	27	27	0	168	0
+6	267750	PlantSeeds	16866	29	40	169
+6	267750	PlantSeeds	16868	30	39	169
+6	267850	PlantSeeds	16867	29	41	169
+6	268800	daily	27	28	56	151	23	4	7	27	8	168	174	0	34
+6	268800	housing	27	27	0	168	0
+6	268950	PlantSeeds	16913	29	40	169
+6	268950	PlantSeeds	16917	31	39	169
+6	269050	PlantSeeds	16914	29	41	169
+6	269150	PlantSeeds	16915	30	39	169
+6	269250	PlantSeeds	16916	30	41	169
+6	269350	PlantSeeds	16918	31	40	169
+6	269450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		16937
+6	270000	uses	Fishery	476	57	59	171	3	3	163
+6	270000	daily	27	36	56	147	20	4	7	27	8	168	174	0	34
+6	270000	housing	27	27	0	168	0
+6	270150	PlantSeeds	16968	29	41	169
+6	270150	PlantSeeds	16970	30	41	169
+6	270150	PlantSeeds	16973	31	41	169
+6	270250	PlantSeeds	16967	29	40	169
+6	270250	PlantSeeds	16972	31	40	169
+6	270350	PlantSeeds	16971	31	39	169
+6	270450	PlantSeeds	16969	30	39	169
+6	270750	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	16989
+6	270750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		16992
+6	271200	uses	Mechanics	367	53	59	171	3	3	108
+6	271200	uses	Fishery	476	57	59	171	3	3	164
+6	271200	daily	27	39	56	139	19	3	7	27	8	168	174	0	34
+6	271200	housing	27	27	0	168	0
+6	271350	PlantSeeds	17010	29	40	169
+6	271350	PlantSeeds	17013	30	41	169
+6	271450	PlantSeeds	17011	29	41	169
+6	271550	PlantSeeds	17012	30	39	169
+6	271650	PlantSeeds	17014	31	39	169
+6	271750	PlantSeeds	17015	31	40	169
+6	271850	PlantSeeds	17016	31	41	169
+6	271950	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		17008
+6	272050	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		17040
+6	272400	uses	Fishery	476	57	59	171	3	3	165
+6	272400	daily	27	42	56	134	20	1	6	27	8	168	174	0	34
+6	272400	housing	27	27	0	168	0
+6	272550	PlantSeeds	17060	29	40	169
+6	272550	PlantSeeds	17064	31	39	169
+6	272650	PlantSeeds	17061	29	41	169
+6	273150	HarvestPlants	17084	29	39	169
+6	273250	HarvestPlants	17091	61	39	173
+6	273450	PlantSeeds	17098	61	39	173
+6	273600	uses	Still	468	69	7	170	3	3	42
+6	273600	daily	26	37	48	159	25	0	6	27	8	168	174	0	34
+6	273600	housing	27	27	0	168	0
+6	273650	workshop	Kitchen	424	73	35	170	3	3	PrepareMeal		17106
+6	273750	PlantSeeds	17110	29	39	169
+6	274350	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		17121
+6	274800	uses	Fishery	476	57	59	171	3	3	166
+6	274800	daily	26	47	47	155	28	4	6	27	8	168	174	0	34
+6	274800	housing	26	26	0	168	0
+6	274850	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	17138
+6	274950	PlantSeeds	17142	29	39	169
+6	274950	PlantSeeds	17146	30	41	169
+6	275450	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		17156
+6	276000	uses	Mechanics	367	53	59	171	3	3	109
+6	276000	daily	26	39	46	146	27	2	5	27	8	168	174	0	34
+6	276000	housing	26	26	0	168	0
+6	276150	PlantSeeds	17170	29	39	169
+6	276150	PlantSeeds	17175	31	39	169
+6	276250	PlantSeeds	17172	29	41	169
+6	276350	PlantSeeds	17173	30	39	169
+6	276350	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		17184
+6	276450	PlantSeeds	17171	29	40	169
+6	276550	PlantSeeds	17176	31	40	169
+6	276650	PlantSeeds	17177	31	41	169
+6	277200	uses	Still	468	69	7	170	3	3	43
+6	277200	uses	Fishery	476	57	59	171	3	3	167
+6	277200	daily	26	37	46	154	23	2	6	27	8	168	174	0	34
+6	277200	housing	26	26	0	168	0
+6	277350	PlantSeeds	17218	29	39	169
+6	277350	PlantSeeds	17222	30	41	169
+6	277450	PlantSeeds	17219	29	40	169
+6	277550	PlantSeeds	17220	29	41	169
+6	277650	PlantSeeds	17221	30	39	169
+6	277850	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		17240
+6	278400	uses	Kitchen	424	73	35	170	3	3	19
+6	278400	uses	Fishery	476	57	59	171	3	3	168
+6	278400	daily	26	47	53	164	24	2	6	27	8	168	174	0	34
+6	278400	housing	26	26	0	168	0
+6	278550	HarvestPlants	17263	30	40	169
+6	279050	PlantSeeds	17280	29	39	169
+6	279050	PlantSeeds	17284	30	41	169
+6	279050	HarvestPlants	17288	61	40	173
+6	279150	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		17292
+6	279250	PlantSeeds	17298	61	40	173
+6	279250	PlantSeeds	17299	61	41	173
+6	279350	HarvestPlants	17303	30	40	169
+6	279600	uses	Mechanics	367	53	59	171	3	3	110
+6	279600	uses	Fishery	476	57	59	171	3	3	169
+6	279600	daily	26	41	53	163	31	5	6	27	8	168	174	0	34
+6	279600	housing	26	26	0	168	0
+6	279650	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		17314
+6	279750	PlantSeeds	17318	29	39	169
+6	279850	PlantSeeds	17319	29	40	169
+6	280050	PlantSeeds	17321	30	39	169
+6	280150	PlantSeeds	17322	30	41	169
+6	280150	HarvestPlants	17340	62	40	173
+6	280250	PlantSeeds	17320	29	41	169
+6	280450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		17350
+6	280800	uses	Fishery	476	57	59	171	3	3	170
+6	280800	daily	26	38	53	153	26	6	7	27	8	168	174	0	34
+6	280800	housing	26	26	0	168	0
+6	280950	PlantSeeds	17368	29	39	169
+6	280950	PlantSeeds	17369	29	40	169
+6	281050	PlantSeeds	17370	29	41	169
+6	281150	PlantSeeds	17371	30	39	169
+6	281850	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		17411
+6	282000	uses	Fishery	476	57	59	171	3	3	171
+6	282000	daily	26	41	53	161	27	8	7	27	9	168	174	0	34
+6	282000	housing	26	26	0	168	0
+6	282150	PlantSeeds	17427	29	39	169
+6	282150	PlantSeeds	17432	31	39	169
+6	282250	PlantSeeds	17428	29	40	169
+6	282350	PlantSeeds	17431	30	41	169
+6	282450	PlantSeeds	17430	30	39	169
+6	282550	PlantSeeds	17429	29	41	169
+6	282950	HarvestPlants	17463	62	41	173
+6	283150	PlantSeeds	17472	62	40	173
+6	283150	PlantSeeds	17473	62	41	173
+6	283200	daily	26	41	53	160	25	7	7	27	9	168	174	0	34
+6	283200	housing	26	26	0	168	0
+6	283550	HarvestPlants	17495	63	39	173
+6	283650	HarvestPlants	17504	63	40	173
+6	283650	HarvestPlants	17505	63	39	173
+6	283750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		17509
+6	283850	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		17513
+6	284400	uses	Mechanics	367	53	59	171	3	3	111
+6	284400	uses	Fishery	476	57	59	171	3	3	172
+6	284400	daily	26	43	53	152	30	12	7	27	9	168	174	0	34
+6	284400	housing	26	26	0	168	0
+6	284550	PlantSeeds	17542	29	39	169
+6	284650	PlantSeeds	17543	29	40	169
+6	284750	PlantSeeds	17545	30	39	169
+6	284850	PlantSeeds	17544	29	41	169
+6	284950	PlantSeeds	17560	63	40	173
+6	285050	PlantSeeds	17559	63	39	173
+6	285600	daily	26	42	53	152	25	12	7	27	9	168	175	0	34
+6	285600	housing	26	26	0	168	0
+6	285750	PlantSeeds	17598	29	39	169
+6	285750	PlantSeeds	17601	30	39	169
+6	285850	PlantSeeds	17599	29	40	169
+6	285950	PlantSeeds	17600	29	41	169
+6	286050	PlantSeeds	17602	30	41	169
+6	286050	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		17615
+6	286150	PlantSeeds	17603	31	39	169
+6	286250	PlantSeeds	17604	31	40	169
+6	286250	PlantSeeds	17605	31	41	169
+6	286800	uses	Fishery	476	57	59	171	3	3	173
+6	286800	daily	26	49	53	151	22	11	7	27	9	168	175	0	34
+6	286800	housing	26	26	0	168	0
+6	286850	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	17646
+6	286950	PlantSeeds	17653	29	39	169
+6	287050	PlantSeeds	17654	29	40	169
+6	287150	PlantSeeds	17655	29	41	169
+6	287250	PlantSeeds	17656	30	39	169
+6	287350	PlantSeeds	17657	30	41	169
+6	287350	PlantSeeds	17660	31	41	169
+6	287450	PlantSeeds	17658	31	39	169
+6	287450	HarvestPlants	17671	62	39	173
+6	287850	HarvestPlants	17679	63	41	173
+6	288000	uses	Mechanics	367	53	59	171	3	3	112
+6	288000	daily	26	48	53	145	23	10	6	27	9	168	175	0	34
+6	288000	housing	26	26	0	168	0
+6	288050	PlantSeeds	17685	62	39	173
+6	288150	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		17690
+6	288550	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		17687
+6	288650	PlantSeeds	17686	63	41	173
+6	288650	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	17718
+6	289200	uses	Still	468	69	7	170	3	3	44
+6	289200	uses	Fishery	476	57	59	171	3	3	174
+6	289200	daily	26	53	53	141	29	12	6	27	9	168	175	0	34
+6	289200	housing	26	26	0	168	0
+6	289350	PlantSeeds	17748	29	39	169
+6	289650	PlantSeeds	17749	29	40	169
+6	290250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		17781
+6	290400	uses	Still	468	69	7	170	3	3	45
+6	290400	uses	Fishery	476	57	59	171	3	3	175
+6	290400	daily	26	50	53	151	26	10	5	27	9	168	175	0	34
+6	290400	housing	26	26	0	168	0
+6	290750	PlantSeeds	17799	29	39	169
+6	290750	PlantSeeds	17803	30	41	169
+6	291600	daily	26	50	53	150	28	10	5	27	9	168	175	0	34
+6	291600	housing	26	26	0	168	0
+6	291750	PlantSeeds	17834	29	39	169
+6	291750	PlantSeeds	17839	31	39	169
+6	292250	PlantSeeds	17837	30	39	169
+6	292250	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		17852
+6	292800	uses	Mechanics	367	53	59	171	3	3	113
+6	292800	uses	Fishery	476	57	59	171	3	3	176
+6	292800	daily	26	53	52	147	29	9	5	27	8	168	174	0	34
+6	292800	housing	26	26	0	168	0
+6	292950	PlantSeeds	17875	29	39	169
+6	293350	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		17874
+6	294000	daily	26	56	51	153	31	6	5	27	8	168	174	0	34
+6	294000	housing	26	26	0	168	0
+6	294050	workshop	Kitchen	424	73	35	170	3	3	PrepareMeal		17905
+6	294150	HarvestPlants	17908	30	40	169
+6	294650	PlantSeeds	17922	29	39	169
+6	294650	PlantSeeds	17927	30	41	169
+6	295200	uses	Mechanics	367	53	59	171	3	3	114
+6	295200	uses	Fishery	476	57	59	171	3	3	177
+6	295200	daily	26	55	51	153	33	7	5	27	8	168	174	0	34
+6	295200	housing	26	26	0	168	0
+6	295250	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		17952
+6	295350	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		17957
+6	295350	PlantSeeds	17959	29	39	169
+6	295350	PlantSeeds	17963	30	40	169
+6	295450	PlantSeeds	17960	29	40	169
+6	295550	PlantSeeds	17962	30	39	169
+6	295650	PlantSeeds	17961	29	41	169
+6	295750	PlantSeeds	17964	30	41	169
+6	295850	PlantSeeds	17965	31	39	169
+6	296400	uses	Kitchen	424	73	35	170	3	3	20
+6	296400	daily	26	57	51	147	27	7	5	27	8	168	174	0	34
+6	296400	housing	26	26	0	168	0
+6	296550	PlantSeeds	18009	29	39	169
+6	296550	PlantSeeds	18012	30	39	169
+6	296650	PlantSeeds	18011	29	41	169
+6	296950	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		18027
+6	297600	uses	Fishery	476	57	59	171	3	3	178
+6	297600	daily	26	56	57	148	30	7	5	27	8	168	174	0	34
+6	297600	housing	26	26	0	168	0
+6	297750	PlantSeeds	18054	29	39	169
+6	298550	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		18082
+6	298800	uses	Mechanics	367	53	59	171	3	3	115
+6	298800	uses	Fishery	476	57	59	171	3	3	179
+6	298800	daily	26	53	56	148	32	7	7	27	8	168	174	0	34
+6	298800	housing	26	26	0	168	0
+6	298850	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		18092
+6	298950	PlantSeeds	18096	29	39	169
+6	300000	uses	Fishery	476	57	59	171	3	3	180
+6	300000	daily	26	50	56	147	32	6	7	27	8	168	174	0	34
+6	300000	housing	26	26	0	168	0
+6	300150	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		18143
+6	300150	PlantSeeds	18144	29	39	169
+6	300150	PlantSeeds	18149	30	41	169
+6	301200	daily	26	51	56	133	31	6	8	27	8	168	174	0	34
+6	301200	housing	26	26	0	168	0
+6	301350	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		18184
+6	301350	PlantSeeds	18185	29	39	169
+6	301350	PlantSeeds	18188	30	39	169
+6	301350	PlantSeeds	18191	31	40	169
+6	301350	PlantSeeds	18192	31	41	169
+6	301450	PlantSeeds	18186	29	40	169
+6	302400	uses	Mechanics	367	53	59	171	3	3	116
+6	302400	uses	Fishery	476	57	59	171	3	3	181
+6	302400	daily	26	48	56	145	27	6	8	27	8	168	174	0	34
+6	302400	housing	26	26	0	168	0
+6	302550	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		18237
+6	302950	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		18248
+6	303350	PlantSeeds	18259	29	39	169
+6	303450	PlantSeeds	18260	29	40	169
+6	303600	uses	Fishery	476	57	59	171	3	3	182
+6	303600	daily	26	49	56	140	34	4	8	27	8	168	174	0	34
+6	303600	housing	26	26	0	168	0
+6	304250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		18282
+6	304750	HarvestPlants	18294	61	39	173
+6	304800	uses	Fishery	476	57	59	171	3	3	183
+6	304800	daily	26	53	56	144	33	1	8	27	8	168	174	0	34
+6	304800	housing	26	26	0	168	0
+6	305250	PlantSeeds	18320	31	41	169
+6	305250	PlantSeeds	18321	61	39	173
+6	305350	PlantSeeds	18315	29	41	169
+6	305450	PlantSeeds	18316	30	39	169
+6	305550	PlantSeeds	18318	31	39	169
+6	305550	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		18329
+6	305650	PlantSeeds	18319	31	40	169
+6	305750	PlantSeeds	18317	30	41	169
+6	306000	uses	Fishery	476	57	59	171	3	3	184
+6	306000	daily	26	48	56	140	31	2	8	27	9	168	174	0	34
+6	306000	housing	26	26	0	168	0
+6	307050	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		18358
+6	307200	uses	Mechanics	367	53	59	171	3	3	117
+6	307200	uses	Fishery	476	57	59	171	3	3	185
+6	307200	daily	26	37	56	142	27	2	8	27	9	168	174	0	34
+6	307200	housing	26	26	0	168	0
+6	307350	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		18379
+6	307850	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	18402
+6	308400	daily	26	39	56	112	27	2	8	27	9	168	174	0	34
+6	308400	housing	26	26	0	168	0
+6	309600	uses	Still	468	69	7	170	3	3	46
+6	309600	uses	Fishery	476	57	59	171	3	3	186
+6	309600	daily	26	35	56	136	27	1	7	27	9	168	175	0	34
+6	309600	housing	26	26	0	168	0
+6	309950	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		18461
+6	310550	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		18482
+6	310800	uses	Mechanics	367	53	59	171	3	3	118
+6	310800	daily	26	36	56	130	27	1	7	27	9	168	175	0	34
+6	310800	housing	26	26	0	168	0
+6	310950	HarvestPlants	18511	61	41	173
+6	311150	PlantSeeds	18517	61	41	173
+6	311650	HarvestPlants	18541	61	40	173
+6	312000	uses	Fishery	476	57	59	171	3	3	187
+6	312000	daily	26	39	56	130	27	2	7	27	9	168	175	0	34
+6	312000	housing	26	26	0	168	0
+6	312050	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	18556
+6	312550	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		18548
+6	312750	PlantSeeds	18586	61	40	173
+6	313200	daily	26	39	56	122	27	2	7	27	9	168	175	0	34
+6	313200	housing	26	26	0	168	0
+6	313850	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	18621
+6	313950	HarvestPlants	18624	62	40	173
+6	314400	uses	Mechanics	367	53	59	171	3	3	119
+6	314400	uses	Still	468	69	7	170	3	3	47
+6	314400	daily	26	45	55	128	27	1	7	27	9	168	175	0	34
+6	314400	housing	26	26	0	168	0
+6	314450	PlantSeeds	18637	62	40	173
+6	314850	HarvestPlants	18652	62	41	173
+6	315250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		18666
+6	315350	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		18638
+6	315600	uses	Still	468	69	7	170	3	3	48
+6	315600	uses	Fishery	476	57	59	171	3	3	188
+6	315600	daily	26	47	54	136	28	2	6	27	8	168	174	0	34
+6	315600	housing	26	26	0	168	0
+6	316450	HarvestPlants	18698	63	40	173
+6	316550	HarvestPlants	18703	63	39	173
+6	316650	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		18707
+6	316800	uses	Fishery	476	57	59	171	3	3	189
+6	316800	daily	26	42	54	136	29	3	6	27	8	168	174	0	34
+6	316800	housing	26	26	0	168	0
+6	316850	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	18713
+6	316950	PlantSeeds	18717	62	41	173
+6	316950	PlantSeeds	18719	63	40	173
+6	317050	PlantSeeds	18718	63	39	173
+6	318000	uses	Fishery	476	57	59	171	3	3	190
+6	318000	daily	26	39	54	131	26	4	6	27	8	168	174	0	34
+6	318000	housing	26	26	0	168	0
+6	318050	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		18744
+6	318950	HarvestPlants	18767	62	39	173
+6	319050	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		18758
+6	319150	PlantSeeds	18770	62	39	173
+6	319200	uses	Mechanics	367	53	59	171	3	3	120
+6	319200	uses	Still	468	69	7	170	3	3	49
+6	319200	daily	26	44	54	135	25	4	6	27	8	168	174	0	34
+6	319200	housing	26	26	0	168	0
+6	319950	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		18797
+6	320050	HarvestPlants	18804	63	41	173
+6	320250	PlantSeeds	18812	63	41	173
+6	320400	uses	Fishery	476	57	59	171	3	3	191
+6	320400	daily	26	51	54	142	25	5	6	27	8	168	174	0	34
+6	320400	housing	26	26	0	168	0
+6	321350	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		18847
+6	321600	uses	Fishery	476	57	59	171	3	3	192
+6	321600	daily	26	50	54	140	25	5	6	27	8	168	174	0	34
+6	321600	housing	26	26	0	168	0
+6	322550	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		18872
+6	322650	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		18884
+6	322800	uses	Mechanics	367	53	59	171	3	3	121
+6	322800	uses	Fishery	476	57	59	171	3	3	193
+6	322800	daily	26	51	54	135	26	5	6	27	8	168	174	0	34
+6	322800	housing	26	26	0	168	0
+6	324000	daily	26	54	54	135	26	4	7	27	8	168	174	0	34
+6	324000	housing	26	26	0	168	0
+6	324750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		18946
+6	325200	uses	Fishery	476	57	59	171	3	3	194
+6	325200	daily	26	57	54	138	28	4	7	27	8	168	174	0	34
+6	325200	housing	26	26	0	168	0
+6	325950	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		18989
+6	326400	uses	Mechanics	367	53	59	171	3	3	122
+6	326400	daily	26	53	54	135	28	4	7	27	8	168	174	0	34
+6	326400	housing	26	26	0	168	0
+6	326750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		19015
+6	327600	uses	Fishery	476	57	59	171	3	3	195
+6	327600	daily	26	53	54	135	28	4	7	27	8	168	174	0	34
+6	327600	housing	26	26	0	168	0
+6	328050	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		19032
+6	328800	uses	Fishery	476	57	59	171	3	3	196
+6	328800	daily	26	54	54	135	28	4	7	27	9	168	174	0	34
+6	328800	housing	26	26	0	168	0
+6	328850	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	19055
+6	330000	uses	Mechanics	367	53	59	171	3	3	123
+6	330000	uses	Fishery	476	57	59	171	3	3	197
+6	330000	daily	26	54	54	122	28	3	7	27	9	168	174	0	34
+6	330000	housing	26	26	0	168	0
+6	330050	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		19076
+6	330850	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		19078
+6	331200	uses	Still	468	69	7	170	3	3	50
+6	331200	daily	26	65	54	134	29	2	7	27	9	168	174	0	34
+6	331200	housing	26	26	0	168	0
+6	331250	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	19120
+6	331350	HarvestPlants	19124	30	40	169
+6	331850	PlantSeeds	19139	30	40	169
+6	332400	daily	26	63	54	126	31	3	6	27	9	168	175	0	34
+6	332400	housing	26	26	0	168	0
+6	332750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		19174
+6	333600	uses	Mechanics	367	53	59	171	3	3	124
+6	333600	uses	Still	468	69	7	170	3	3	51
+6	333600	uses	Fishery	476	57	59	171	3	3	198
+6	333600	daily	26	67	54	130	31	3	6	27	9	168	175	0	34
+6	333600	housing	26	26	0	168	0
+6	333650	workshop	Kitchen	424	73	35	170	3	3	PrepareMeal		19206
+6	334050	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		19205
+6	334450	HarvestPlants	19233	29	39	169
+6	334750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		19243
+6	334800	uses	Fishery	476	57	59	171	3	3	199
+6	334800	daily	26	66	51	117	31	3	6	27	9	168	175	0	34
+6	334800	housing	26	26	0	168	0
+6	334850	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	19248
+6	335050	PlantSeeds	19254	29	39	169
+6	335250	HarvestPlants	19257	29	40	169
+6	336000	uses	Kitchen	424	73	35	170	3	3	21
+6	336000	daily	26	60	51	132	31	4	5	27	9	168	175	0	34
+6	336000	housing	26	26	0	168	0
+6	336050	HarvestPlants	19280	61	39	173
+6	336250	PlantSeeds	19288	61	39	173
+6	336550	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		19297
+6	337200	uses	Still	468	69	7	170	3	3	52
+6	337200	uses	Fishery	476	57	59	171	3	3	200
+6	337200	daily	26	68	59	142	31	4	5	27	9	168	175	0	34
+6	337200	housing	26	26	0	168	0
+6	337250	HarvestPlants	19316	30	39	169
+6	337350	HarvestPlants	19325	31	41	169
+6	337350	HarvestPlants	19326	31	39	169
+6	337350	HarvestPlants	19327	29	41	169
+6	337550	HarvestPlants	19331	31	40	169
+6	337750	HarvestPlants	19336	30	41	169
+6	337850	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		19340
+6	338250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		19343
+6	338350	PlantSeeds	19353	29	40	169
+6	338400	uses	Mechanics	367	53	59	171	3	3	125
+6	338400	uses	Fishery	476	57	59	171	3	3	201
+6	338400	daily	26	65	59	133	31	6	5	27	9	168	175	0	34
+6	338400	housing	26	26	0	168	0
+6	338450	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	19360
+6	339450	PlantSeeds	19354	29	41	169
+6	339600	daily	26	66	58	138	32	9	5	27	8	168	174	0	34
+6	339600	housing	26	26	0	168	0
+6	339650	PlantSeeds	19355	30	39	169
+6	339750	PlantSeeds	19356	30	41	169
+6	339850	PlantSeeds	19357	31	39	169
+6	339950	PlantSeeds	19358	31	40	169
+6	340150	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		19401
+6	340250	PlantSeeds	19359	31	41	169
+6	340800	uses	Mechanics	367	53	59	171	3	3	126
+6	340800	uses	Still	468	69	7	170	3	3	53
+6	340800	uses	Fishery	476	57	59	171	3	3	202
+6	340800	daily	26	67	58	142	28	9	4	27	8	168	174	0	34
+6	340800	housing	26	26	0	168	0
+6	340850	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		19415
+6	341850	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		19445
+6	342000	uses	Fishery	476	57	59	171	3	3	203
+6	342000	daily	26	69	58	141	27	9	4	27	8	168	174	0	34
+6	342000	housing	26	26	0	168	0
+6	342750	HarvestPlants	19473	61	41	173
+6	342950	PlantSeeds	19480	61	41	173
+6	343150	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		19485
+6	343200	uses	Fishery	476	57	59	171	3	3	204
+6	343200	daily	26	65	57	134	27	9	5	27	8	168	174	0	34
+6	343200	housing	26	26	0	168	0
+6	344050	HarvestPlants	19505	61	40	173
+6	344350	PlantSeeds	19514	61	40	173
+6	344400	uses	Fishery	476	57	59	171	3	3	205
+6	344400	daily	26	60	57	138	26	9	6	27	8	168	174	0	34
+6	344400	housing	26	26	0	168	0
+6	344450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		19517
+6	345050	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		19534
+6	345600	uses	Mechanics	367	53	59	171	3	3	127
+6	345600	daily	26	57	57	137	26	10	6	27	8	168	174	0	34
+6	345600	housing	26	26	0	168	0
+6	346550	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		19583
+6	346650	HarvestPlants	19589	62	40	173
+6	346800	uses	Fishery	476	57	59	171	3	3	206
+6	346800	daily	26	57	57	137	27	9	6	27	8	168	174	0	34
+6	346800	housing	26	26	0	168	0
+6	346950	PlantSeeds	19600	62	40	173
+6	347750	HarvestPlants	19625	62	41	173
+6	347950	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		19632
+6	347950	PlantSeeds	19633	62	41	173
+6	348000	uses	Fishery	476	57	59	171	3	3	207
+6	348000	daily	26	62	57	134	26	10	6	27	8	168	174	0	34
+6	348000	housing	26	26	0	168	0
+6	348550	HarvestPlants	19647	63	40	173
+6	348850	HarvestPlants	19656	63	39	173
+6	348950	PlantSeeds	19661	63	39	173
+6	348950	PlantSeeds	19662	63	40	173
+6	349200	uses	Fishery	476	57	59	171	3	3	208
+6	349200	daily	26	60	57	134	26	12	6	27	8	168	174	0	34
+6	349200	housing	26	26	0	168	0
+6	349250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		19672
+6	349950	HarvestPlants	19698	62	39	173
+6	350400	uses	Mechanics	367	53	59	171	3	3	128
+6	350400	uses	Fishery	476	57	59	171	3	3	209
+6	350400	daily	26	65	57	123	25	13	6	27	8	168	174	0	34
+6	350400	housing	26	26	0	168	0
+6	350450	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	19716
+6	350550	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		19694
+6	350550	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		19719
+6	350650	PlantSeeds	19722	62	39	173
+6	351550	HarvestPlants	19749	63	41	173
+6	351600	daily	26	59	57	131	24	13	7	27	8	168	174	0	34
+6	351600	housing	26	26	0	168	0
+6	351850	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		19760
+6	352800	uses	Still	468	69	7	170	3	3	54
+6	352800	uses	Fishery	476	57	59	171	3	3	210
+6	352800	daily	26	64	57	128	25	14	7	27	9	168	174	0	34
+6	352800	housing	26	26	0	168	0
+6	352950	PlantSeeds	19802	63	41	173
+6	353150	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		19809
+6	354000	uses	Fishery	476	57	59	171	3	3	211
+6	354000	daily	26	71	57	123	24	14	7	27	9	168	174	0	34
+6	354000	housing	26	26	0	168	0
+6	354550	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		19858
+6	355200	uses	Mechanics	367	53	59	171	3	3	129
+6	355200	uses	Fishery	476	57	59	171	3	3	212
+6	355200	daily	26	69	57	123	24	13	7	27	9	168	174	0	34
+6	355200	housing	26	26	0	168	0
+6	355250	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	19886
+6	355450	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		19887
+6	356400	daily	26	69	56	118	24	10	6	27	9	168	175	0	34
+6	356400	housing	26	26	0	168	0
+6	356450	workshop	Kitchen	424	73	35	170	3	3	PrepareMeal		19917
+6	356550	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		19922
+6	357600	uses	Still	468	69	7	170	3	3	55
+6	357600	uses	Fishery	476	57	59	171	3	3	213
+6	357600	daily	26	66	47	128	25	10	7	27	9	168	175	0	34
+6	357600	housing	26	26	0	168	0
+6	358050	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		19980
+6	358800	uses	Kitchen	424	73	35	170	3	3	22
+6	358800	uses	Fishery	476	57	59	171	3	3	214
+6	358800	daily	26	64	47	131	25	4	7	27	9	168	175	0	34
+6	358800	housing	26	26	0	168	0
+6	358850	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	20009
+6	358850	workshop	Kitchen	424	73	35	170	3	3	PrepareMeal		20010
+6	359350	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		20030
+6	359750	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		20036
+6	360000	uses	Mechanics	367	53	59	171	3	3	130
+6	360000	uses	Still	468	69	7	170	3	3	56
+6	360000	uses	Fishery	476	57	59	171	3	3	215
+6	360000	daily	26	63	53	120	27	3	7	27	9	168	175	0	34
+6	360000	housing	26	26	0	168	0
+6	360650	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		20067
+6	361200	uses	Kitchen	424	73	35	170	3	3	23
+6	361200	uses	Fishery	476	57	59	171	3	3	216
+6	361200	daily	26	60	53	133	27	3	8	27	9	168	175	0	34
+6	361200	housing	26	26	0	168	0
+6	361950	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		20095
+6	362400	uses	Fishery	476	57	59	171	3	3	217
+6	362400	daily	26	58	60	128	28	3	8	27	9	168	175	0	34
+6	362400	housing	26	26	0	168	0
+6	363250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		20127
+6	363250	HarvestPlants	20128	30	40	169
+6	363600	uses	Mechanics	367	53	59	171	3	3	131
+6	363600	uses	Fishery	476	57	59	171	3	3	218
+6	363600	daily	26	55	60	124	28	3	8	27	8	168	174	0	34
+6	363600	housing	26	26	0	168	0
+6	363650	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	20138
+6	363650	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		20139
+6	363750	PlantSeeds	20145	30	40	169
+6	364800	uses	Still	468	69	7	170	3	3	57
+6	364800	daily	26	56	60	123	27	5	7	27	8	168	174	0	34
+6	364800	housing	26	26	0	168	0
+6	365350	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		20189
+6	366000	uses	Fishery	476	57	59	171	3	3	219
+6	366000	daily	26	58	60	133	30	5	7	27	8	168	174	0	34
+6	366000	housing	26	26	0	168	0
+6	366850	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		20232
+6	367050	HarvestPlants	20238	29	39	169
+6	367200	uses	Fishery	476	57	59	171	3	3	220
+6	367200	daily	26	61	60	131	31	4	7	27	8	168	174	0	34
+6	367200	housing	26	26	0	168	0
+6	367650	PlantSeeds	20252	29	39	169
+6	368350	HarvestPlants	20267	61	39	173
+6	368400	uses	Mechanics	367	53	59	171	3	3	132
+6	368400	daily	26	60	60	131	32	5	7	27	8	168	174	0	34
+6	368400	housing	26	26	0	168	0
+6	368450	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		20270
+6	368550	PlantSeeds	20273	61	39	173
+6	368750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		20280
+6	369450	HarvestPlants	20308	29	40	169
+6	369600	uses	Fishery	476	57	59	171	3	3	221
+6	369600	daily	26	57	60	126	31	5	8	27	8	168	174	0	34
+6	369600	housing	26	26	0	168	0
+6	369950	PlantSeeds	20320	29	40	169
+6	370250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		20327
+6	370800	uses	Fishery	476	57	59	171	3	3	222
+6	370800	daily	26	64	60	130	30	8	8	27	8	168	174	0	34
+6	370800	housing	26	26	0	168	0
+6	370850	HarvestPlants	20339	29	41	169
+6	371550	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		20350
+6	371550	PlantSeeds	20351	29	41	169
+6	371650	HarvestPlants	20355	30	39	169
+6	371750	HarvestPlants	20358	30	41	169
+6	371850	HarvestPlants	20361	31	40	169
+6	371850	HarvestPlants	20362	31	39	169
+6	372000	uses	Fishery	476	57	59	171	3	3	223
+6	372000	daily	26	62	60	123	31	12	8	27	8	168	174	0	34
+6	372000	housing	26	26	0	168	0
+6	372650	HarvestPlants	20384	31	41	169
+6	372650	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		20385
+6	372850	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		20393
+6	373200	uses	Mechanics	367	53	59	171	3	3	133
+6	373200	uses	Fishery	476	57	59	171	3	3	224
+6	373200	daily	26	55	60	125	30	16	8	27	8	168	174	0	34
+6	373200	housing	26	26	0	168	0
+6	373350	PlantSeeds	20409	30	39	169
+6	373450	PlantSeeds	20410	30	41	169
+6	373550	PlantSeeds	20413	31	41	169
+6	373650	PlantSeeds	20411	31	39	169
+6	373750	HarvestPlants	20425	61	41	173
+6	373850	PlantSeeds	20412	31	40	169
+6	373950	PlantSeeds	20430	61	41	173
+6	374150	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		20433
+6	374400	uses	Fishery	476	57	59	171	3	3	225
+6	374400	daily	26	56	60	122	26	17	8	27	8	168	174	0	34
+6	374400	housing	26	26	0	168	0
+6	375350	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		20454
+6	375600	uses	Fishery	476	57	59	171	3	3	226
+6	375600	daily	26	59	59	123	24	19	8	27	8	168	174	0	34
+6	375600	housing	26	26	0	168	0
+6	376050	HarvestPlants	20481	61	40	173
+6	376250	PlantSeeds	20488	61	40	173
+6	376750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		20495
+6	376800	uses	Fishery	476	57	59	171	3	3	227
+6	376800	daily	26	63	58	112	24	19	8	27	9	168	174	0	34
+6	376800	housing	26	26	0	168	0
+6	376850	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	20501
+6	377750	HarvestPlants	20521	62	40	173
+6	377950	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		20510
+6	378000	uses	Mechanics	367	53	59	171	3	3	134
+6	378000	daily	26	64	58	116	25	17	9	27	9	168	174	0	34
+6	378000	housing	26	26	0	168	0
+6	378750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		20552
+6	378750	PlantSeeds	20553	62	40	173
+6	378850	HarvestPlants	20558	62	41	173
+6	379200	uses	Still	468	69	7	170	3	3	58
+6	379200	uses	Fishery	476	57	59	171	3	3	228
+6	379200	daily	26	69	58	118	25	18	9	27	9	168	174	0	34
+6	379200	housing	26	26	0	168	0
+6	379250	workshop	Kitchen	424	73	35	170	3	3	PrepareMeal		20566
+6	379750	HarvestPlants	20578	63	39	173
+6	379850	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	20580
+6	380050	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		20582
+6	380400	uses	Fishery	476	57	59	171	3	3	229
+6	380400	daily	26	73	54	117	27	19	9	27	9	168	175	0	34
+6	380400	housing	26	26	0	168	0
+6	380550	PlantSeeds	20590	62	41	173
+6	380650	PlantSeeds	20591	63	39	173
+6	380650	HarvestPlants	20593	63	40	173
+6	381250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		20606
+6	381600	uses	Kitchen	424	73	35	170	3	3	24
+6	381600	uses	Still	468	69	7	170	3	3	59
+6	381600	uses	Fishery	476	57	59	171	3	3	230
+6	381600	daily	26	68	54	110	25	20	9	27	9	168	175	0	34
+6	381600	housing	26	26	0	168	0
+6	381650	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	20611
+6	382150	HarvestPlants	20621	62	39	173
+6	382450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		20631
+6	382450	PlantSeeds	20635	62	39	173
+6	382550	PlantSeeds	20636	63	40	173
+6	382800	uses	Mechanics	367	53	59	171	3	3	135
+6	382800	uses	Fishery	476	57	59	171	3	3	231
+6	382800	daily	26	64	63	124	25	19	8	27	9	168	175	0	34
+6	382800	housing	26	26	0	168	0
+6	382850	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		20651
+6	383450	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	20667
+6	383750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		20674
+6	383750	HarvestPlants	20675	63	41	173
+6	384000	uses	Still	468	69	7	170	3	3	60
+6	384000	uses	Fishery	476	57	59	171	3	3	232
+6	384000	daily	26	58	63	125	25	17	8	27	9	168	175	0	34
+6	384000	housing	26	26	0	168	0
+6	384050	PlantSeeds	20681	63	41	173
+6	385200	uses	Still	468	69	7	170	3	3	61
+6	385200	daily	26	62	62	121	24	17	7	27	9	168	175	0	34
+6	385200	housing	26	26	0	168	0
+6	385250	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	20720
+6	385650	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		20729
+6	386400	uses	Fishery	476	57	59	171	3	3	233
+6	386400	daily	26	63	62	122	24	15	6	27	8	168	174	0	34
+6	386400	housing	26	26	0	168	0
+6	387350	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		20766
+6	387600	uses	Mechanics	367	53	59	171	3	3	136
+6	387600	uses	Still	468	69	7	170	3	3	62
+6	387600	daily	26	58	62	133	27	14	6	27	8	168	174	0	34
+6	387600	housing	26	26	0	168	0
+6	387750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		20783
+6	388800	uses	Fishery	476	57	59	171	3	3	234
+6	388800	daily	26	64	62	132	29	13	6	27	8	168	174	0	34
+6	388800	housing	26	26	0	168	0
+6	389050	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		20829
+6	390000	uses	Fishery	476	57	59	171	3	3	235
+6	390000	daily	26	56	62	131	29	13	6	27	8	168	174	0	34
+6	390000	housing	26	26	0	168	0
+6	390350	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		20870
+6	391200	uses	Fishery	476	57	59	171	3	3	236
+6	391200	daily	26	48	62	130	29	5	7	27	8	168	174	0	34
+6	391200	housing	26	26	0	168	0
+6	392400	uses	Mechanics	367	53	59	171	3	3	137
+6	392400	uses	Fishery	476	57	59	171	3	3	237
+6	392400	daily	26	52	62	126	29	5	8	27	8	168	174	0	34
+6	392400	housing	26	26	0	168	0
+6	392450	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		20936
+6	392550	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		20935
+6	393600	daily	26	52	62	124	29	5	8	27	8	168	174	0	34
+6	393600	housing	26	26	0	168	0
+6	394450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		20998
+6	394800	uses	Fishery	476	57	59	171	3	3	238
+6	394800	daily	26	53	62	128	29	5	8	27	8	168	174	0	34
+6	394800	housing	26	26	0	168	0
+6	395150	HarvestPlants	21023	30	40	169
+6	395650	PlantSeeds	21041	30	40	169
+6	395950	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		21049
+6	396000	uses	Fishery	476	57	59	171	3	3	239
+6	396000	daily	26	57	62	121	29	5	8	27	8	168	174	0	34
+6	396000	housing	26	26	0	168	0
+6	396650	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	21071
+6	396650	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		21072
+6	397150	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		21090
+6	397200	uses	Mechanics	367	53	59	171	3	3	138
+6	397200	uses	Fishery	476	57	59	171	3	3	240
+6	397200	daily	26	58	62	115	28	5	8	27	8	168	174	0	34
+6	397200	housing	26	26	0	168	0
+6	398350	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		21115
+6	398400	uses	Fishery	476	57	59	171	3	3	241
+6	398400	daily	26	65	61	106	30	3	8	27	8	168	174	0	34
+6	398400	housing	26	26	0	168	0
+6	399050	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	21127
+6	399350	HarvestPlants	21141	61	39	173
+6	399550	HarvestPlants	21147	29	39	169
+6	399550	PlantSeeds	21148	61	39	173
+6	399600	uses	Still	468	69	7	170	3	3	63
+6	399600	daily	26	68	59	122	31	3	8	27	9	168	174	0	34
+6	399600	housing	26	26	0	168	0
+6	400150	PlantSeeds	21165	29	39	169
+6	400350	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		21170
+6	400800	uses	Still	468	69	7	170	3	3	64
+6	400800	uses	Fishery	476	57	59	171	3	3	242
+6	400800	daily	25	76	59	123	29	4	7	27	9	168	174	0	34
+6	400800	housing	26	26	0	168	0
+6	401450	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		21208
+6	401550	HarvestPlants	21211	29	40	169
+6	401750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		21216
+6	402000	uses	Mechanics	367	53	59	171	3	3	139
+6	402000	uses	Fishery	476	57	59	171	3	3	243
+6	402000	daily	25	76	59	117	29	3	7	27	9	168	174	0	34
+6	402000	housing	26	26	0	168	0
+6	402050	PlantSeeds	21223	29	40	169
+6	402050	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	21224
+6	402950	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		21255
+7	0	uses	Fishery	476	57	59	171	3	3	244
+7	0	daily	25	78	59	130	30	5	7	27	9	168	175	0	34
+7	0	housing	26	26	0	168	0
+7	150	HarvestPlants	21267	29	41	169
+7	950	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		21286
+7	1200	uses	Still	468	69	7	170	3	3	65
+7	1200	uses	Fishery	476	57	59	171	3	3	245
+7	1200	daily	25	78	59	134	31	9	7	27	9	168	175	0	34
+7	1200	housing	26	26	0	168	0
+7	1250	PlantSeeds	21293	29	41	169
+7	2050	HarvestPlants	21317	30	39	169
+7	2150	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		21320
+7	2250	HarvestPlants	21324	30	41	169
+7	2250	HarvestPlants	21325	31	41	169
+7	2400	uses	Fishery	476	57	59	171	3	3	246
+7	2400	daily	25	74	59	134	30	9	7	27	9	168	175	0	34
+7	2400	housing	26	26	0	168	0
+7	2450	HarvestPlants	21333	31	39	169
+7	2450	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	21334
+7	2550	HarvestPlants	21337	31	40	169
+7	2550	HarvestPlants	21338	61	41	173
+7	3050	PlantSeeds	21356	61	41	173
+7	3050	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		21357
+7	3250	PlantSeeds	21362	30	41	169
+7	3350	PlantSeeds	21361	30	39	169
+7	3350	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		21371
+7	3450	PlantSeeds	21363	31	39	169
+7	3550	PlantSeeds	21364	31	40	169
+7	3600	uses	Mechanics	367	53	59	171	3	3	140
+7	3600	uses	Fishery	476	57	59	171	3	3	247
+7	3600	daily	25	72	59	113	30	12	6	27	9	168	175	0	34
+7	3600	housing	26	26	0	168	0
+7	3650	PlantSeeds	21365	31	41	169
+7	3850	HarvestPlants	21388	61	40	173
+7	4650	PlantSeeds	21413	61	40	173
+7	4800	uses	Still	468	69	7	170	3	3	66
+7	4800	daily	25	72	58	129	25	14	6	27	9	168	175	0	34
+7	4800	housing	26	26	0	168	0
+7	5350	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		21435
+7	6000	uses	Fishery	476	57	59	171	3	3	248
+7	6000	daily	25	76	58	132	25	13	6	27	9	168	175	0	34
+7	6000	housing	26	26	0	168	0
+7	7200	uses	Mechanics	367	53	59	171	3	3	141
+7	7200	daily	25	77	58	132	26	13	6	27	8	168	174	0	34
+7	7200	housing	26	26	0	168	0
+7	7350	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		21508
+7	7350	HarvestPlants	21509	62	40	173
+7	7550	PlantSeeds	21517	62	40	173
+7	7650	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		21504
+7	8400	uses	Fishery	476	57	59	171	3	3	249
+7	8400	daily	25	70	58	131	25	13	6	27	8	168	174	0	34
+7	8400	housing	26	26	0	168	0
+7	8650	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		21553
+7	9250	HarvestPlants	21568	62	41	173
+7	9250	HarvestPlants	21569	63	39	173
+7	9450	PlantSeeds	21577	62	41	173
+7	9450	PlantSeeds	21578	63	39	173
+7	9600	uses	Fishery	476	57	59	171	3	3	250
+7	9600	daily	25	75	58	130	26	13	6	27	8	168	174	0	34
+7	9600	housing	26	26	0	168	0
+7	10050	HarvestPlants	21599	62	39	173
+7	10250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		21592
+7	10800	uses	Fishery	476	57	59	171	3	3	251
+7	10800	daily	25	73	58	127	26	16	6	27	8	168	174	0	34
+7	10800	housing	26	26	0	168	0
+7	10850	HarvestPlants	21626	63	40	173
+7	11050	PlantSeeds	21633	62	39	173
+7	11050	PlantSeeds	21634	63	40	173
+7	11650	HarvestPlants	21653	63	41	173
+7	12000	uses	Mechanics	367	53	59	171	3	3	142
+7	12000	daily	25	67	58	129	24	17	6	27	8	168	174	0	34
+7	12000	housing	26	26	0	168	0
+7	12050	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		21668
+7	12150	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		21672
+7	12250	PlantSeeds	21677	63	41	173
+7	13200	uses	Fishery	476	57	59	171	3	3	252
+7	13200	daily	25	70	57	125	23	18	6	27	8	168	174	0	34
+7	13200	housing	26	26	0	168	0
+7	13250	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	21715
+7	13750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		21728
+7	14400	uses	Fishery	476	57	59	171	3	3	253
+7	14400	daily	25	60	57	118	23	16	5	27	8	168	174	0	34
+7	14400	housing	26	26	0	168	0
+7	14950	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		21762
+7	15600	uses	Still	468	69	7	170	3	3	67
+7	15600	uses	Fishery	476	57	59	171	3	3	254
+7	15600	daily	25	60	56	120	24	16	5	27	8	168	174	0	34
+7	15600	housing	26	26	0	168	0
+7	15650	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	21778
+7	16250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		21788
+7	16250	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		21792
+7	16800	uses	Mechanics	367	53	59	171	3	3	143
+7	16800	uses	Fishery	476	57	59	171	3	3	255
+7	16800	daily	25	66	56	121	25	14	6	27	8	168	174	0	34
+7	16800	housing	26	26	0	168	0
+7	17950	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		21833
+7	18000	uses	Still	468	69	7	170	3	3	68
+7	18000	uses	Fishery	476	57	59	171	3	3	256
+7	18000	daily	25	63	56	132	27	12	6	27	8	168	174	0	34
+7	18000	housing	26	26	0	168	0
+7	19150	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		21869
+7	19200	uses	Fishery	476	57	59	171	3	3	257
+7	19200	daily	25	67	56	134	27	9	6	27	8	168	174	0	34
+7	19200	housing	26	26	0	168	0
+7	19250	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	21872
+7	20250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		21903
+7	20400	uses	Fishery	476	57	59	171	3	3	258
+7	20400	daily	25	62	56	125	27	8	5	27	9	168	174	0	34
+7	20400	housing	26	26	0	168	0
+7	21050	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	21925
+7	21250	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		21926
+7	21350	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		21934
+7	21600	uses	Mechanics	367	53	59	171	3	3	144
+7	21600	uses	Still	468	69	7	170	3	3	69
+7	21600	uses	Fishery	476	57	59	171	3	3	259
+7	21600	daily	25	66	56	126	28	4	6	27	9	168	174	0	34
+7	21600	housing	26	26	0	168	0
+7	22800	uses	Still	468	69	7	170	3	3	70
+7	22800	daily	25	66	56	134	28	3	5	27	9	168	174	0	34
+7	22800	housing	26	26	0	168	0
+7	23550	HarvestPlants	21995	30	40	169
+7	23650	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		21998
+7	24000	uses	Fishery	476	57	59	171	3	3	260
+7	24000	daily	25	70	56	126	28	3	5	27	9	168	175	0	34
+7	24000	housing	26	26	0	168	0
+7	24050	PlantSeeds	22008	30	40	169
+7	24050	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	22009
+7	25200	daily	25	71	56	131	28	2	4	27	9	168	175	0	34
+7	25200	housing	26	26	0	168	0
+7	25550	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		22056
+7	25850	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		22066
+7	26400	uses	Mechanics	367	53	59	171	3	3	145
+7	26400	uses	Still	468	69	7	170	3	3	71
+7	26400	uses	Fishery	476	57	59	171	3	3	261
+7	26400	daily	25	74	55	156	34	1	5	27	9	168	175	0	34
+7	26400	housing	26	26	0	168	0
+7	26750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		22092
+7	27050	HarvestPlants	22099	61	39	173
+7	27250	PlantSeeds	22104	61	39	173
+7	27600	uses	Fishery	476	57	59	171	3	3	262
+7	27600	daily	25	76	55	159	35	1	5	27	9	168	175	0	34
+7	27600	housing	26	26	0	168	0
+7	28800	daily	25	73	55	156	34	2	5	27	9	168	175	0	34
+7	28800	housing	26	26	0	168	0
+7	28850	HarvestPlants	22153	29	39	169
+7	28850	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	22154
+7	29050	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		22160
+7	29450	PlantSeeds	22170	29	39	169
+7	30000	uses	Mechanics	367	53	59	171	3	3	146
+7	30000	uses	Fishery	476	57	59	171	3	3	263
+7	30000	daily	25	73	54	130	34	1	4	27	8	168	174	0	34
+7	30000	housing	26	26	0	168	0
+7	30050	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		22179
+7	30050	workshop	Kitchen	424	73	35	170	3	3	PrepareMeal		22180
+7	30250	HarvestPlants	22182	29	40	169
+7	30450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		22185
+7	30750	PlantSeeds	22194	29	40	169
+7	31200	uses	Still	468	69	7	170	3	3	72
+7	31200	uses	Fishery	476	57	59	171	3	3	264
+7	31200	daily	25	66	53	155	33	1	4	27	8	168	174	0	34
+7	31200	housing	26	26	0	168	0
+7	32400	uses	Kitchen	424	73	35	170	3	3	25
+7	32400	uses	Fishery	476	57	59	171	3	3	265
+7	32400	daily	25	66	53	159	33	5	5	27	8	168	174	0	34
+7	32400	housing	26	26	0	168	0
+7	32450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		22234
+7	32850	HarvestPlants	22248	29	41	169
+7	33450	PlantSeeds	22260	29	41	169
+7	33600	daily	25	62	63	159	33	5	5	27	8	168	174	0	34
+7	33600	housing	26	26	0	168	0
+7	33650	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	22269
+7	33850	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		22274
+7	33850	HarvestPlants	22275	61	41	173
+7	34350	PlantSeeds	22279	61	41	173
+7	34450	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		22284
+7	34800	uses	Mechanics	367	53	59	171	3	3	147
+7	34800	uses	Fishery	476	57	59	171	3	3	266
+7	34800	daily	25	62	63	129	32	7	4	27	8	168	174	0	34
+7	34800	housing	26	26	0	168	0
+7	35050	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		22305
+7	35050	HarvestPlants	22307	30	41	169
+7	35250	HarvestPlants	22316	30	39	169
+7	35250	HarvestPlants	22317	31	39	169
+7	35450	HarvestPlants	22323	61	40	173
+7	35550	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	22324
+7	35550	HarvestPlants	22328	31	40	169
+7	35550	HarvestPlants	22329	31	41	169
+7	36000	uses	Still	468	69	7	170	3	3	73
+7	36000	uses	Fishery	476	57	59	171	3	3	267
+7	36000	daily	25	61	62	153	34	6	4	27	8	168	174	0	34
+7	36000	housing	26	26	0	168	0
+7	36150	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		22345
+7	36150	PlantSeeds	22347	30	39	169
+7	36550	PlantSeeds	22363	61	40	173
+7	36650	workshop	Carpenters	231	41	47	172	3	3	MakeBarrel		22366
+7	37150	PlantSeeds	22382	30	41	169
+7	37200	uses	Fishery	476	57	59	171	3	3	268
+7	37200	daily	25	63	62	154	33	10	3	27	8	168	174	0	34
+7	37200	housing	26	26	0	168	0
+7	37250	PlantSeeds	22384	31	40	169
+7	37350	PlantSeeds	22383	31	39	169
+7	37450	PlantSeeds	22385	31	41	169
+7	37850	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		22402
+7	38250	HarvestPlants	22413	62	40	173
+7	38400	uses	Carpenters	231	41	47	172	3	3	36
+7	38400	uses	Mechanics	367	53	59	171	3	3	148
+7	38400	uses	Fishery	476	57	59	171	3	3	269
+7	38400	daily	25	66	60	167	30	10	3	27	8	168	174	0	34
+7	38400	housing	26	26	0	168	0
+7	38450	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		22421
+7	38750	PlantSeeds	22429	62	40	173
+7	39050	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	22437
+7	39600	uses	Still	468	69	7	170	3	3	74
+7	39600	daily	25	62	60	172	31	12	4	27	8	168	174	0	34
+7	39600	housing	26	26	0	168	0
+7	39750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		22453
+7	40250	workshop	Carpenters	231	41	47	172	3	3	MakeBarrel		22463
+7	40350	HarvestPlants	22465	62	41	173
+7	40550	PlantSeeds	22470	62	41	173
+7	40800	uses	Fishery	476	57	59	171	3	3	270
+7	40800	daily	25	62	60	146	31	11	3	27	8	168	174	0	34
+7	40800	housing	26	26	0	168	0
+7	41050	HarvestPlants	22488	63	39	173
+7	41350	PlantSeeds	22499	63	39	173
+7	41750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		22518
+7	41950	HarvestPlants	22528	62	39	173
+7	42000	uses	Carpenters	231	41	47	172	3	3	37
+7	42000	uses	Still	468	69	7	170	3	3	75
+7	42000	uses	Fishery	476	57	59	171	3	3	271
+7	42000	daily	25	57	60	160	29	13	3	27	8	168	174	0	34
+7	42000	housing	26	26	0	168	0
+7	42250	HarvestPlants	22540	63	40	173
+7	42750	PlantSeeds	22557	62	39	173
+7	42750	PlantSeeds	22558	63	40	173
+7	43150	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		22577
+7	43200	uses	Mechanics	367	53	59	171	3	3	149
+7	43200	uses	Fishery	476	57	59	171	3	3	272
+7	43200	daily	25	63	60	174	28	13	4	27	9	168	174	0	34
+7	43200	housing	26	26	0	168	0
+7	43350	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		22582
+7	43550	HarvestPlants	22594	63	41	173
+7	44350	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		22623
+7	44400	uses	Fishery	476	57	59	171	3	3	273
+7	44400	daily	25	64	60	174	29	15	4	27	9	168	174	0	34
+7	44400	housing	26	26	0	168	0
+7	45550	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		22665
+7	45600	uses	Fishery	476	57	59	171	3	3	274
+7	45600	daily	25	66	60	163	29	13	4	27	9	168	174	0	34
+7	45600	housing	26	26	0	168	0
+7	45650	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	22668
+7	46800	daily	25	72	60	161	29	12	4	27	9	168	175	0	34
+7	46800	housing	26	26	0	168	0
+7	47450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		22714
+7	47450	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		22715
+7	48000	uses	Mechanics	367	53	59	171	3	3	150
+7	48000	uses	Still	468	69	7	170	3	3	76
+7	48000	uses	Fishery	476	57	59	171	3	3	275
+7	48000	daily	25	72	60	174	33	12	4	27	9	168	175	0	34
+7	48000	housing	26	26	0	168	0
+7	48850	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		22763
+7	49200	uses	Fishery	476	57	59	171	3	3	276
+7	49200	daily	25	68	60	174	33	12	4	27	9	168	175	0	34
+7	49200	housing	26	26	0	168	0
+7	49950	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		22783
+7	50400	uses	Fishery	476	57	59	171	3	3	277
+7	50400	daily	25	84	60	161	33	11	4	27	9	168	175	0	34
+7	50400	housing	26	26	0	168	0
+7	50450	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	22801
+7	51050	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		22818
+7	51600	uses	Fishery	476	57	59	171	3	3	278
+7	51600	daily	25	87	59	164	33	7	4	27	9	168	175	0	34
+7	51600	housing	26	26	0	168	0
+7	51650	workshop	Carpenters	231	41	47	172	3	3	MakeBarrel		22832
+7	52150	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		22856
+7	52800	uses	Mechanics	367	53	59	171	3	3	151
+7	52800	uses	Fishery	476	57	59	171	3	3	279
+7	52800	daily	25	82	59	164	33	7	3	27	9	168	175	0	34
+7	52800	housing	26	26	0	168	0
+7	53250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		22891
+7	53850	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		22861
+7	54000	uses	Carpenters	231	41	47	172	3	3	38
+7	54000	uses	Still	468	69	7	170	3	3	77
+7	54000	uses	Fishery	476	57	59	171	3	3	280
+7	54000	daily	25	86	59	174	34	7	4	27	8	168	174	0	34
+7	54000	housing	26	26	0	168	0
+7	54450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		22921
+7	55150	HarvestPlants	22939	30	40	169
+7	55200	uses	Fishery	476	57	59	171	3	3	281
+7	55200	daily	25	86	57	169	34	7	4	27	8	168	174	0	34
+7	55200	housing	26	26	0	168	0
+7	55650	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		22952
+7	55650	PlantSeeds	22953	30	40	169
+7	56400	uses	Fishery	476	57	59	171	3	3	282
+7	56400	daily	25	89	57	168	33	10	4	27	8	168	174	0	34
+7	56400	housing	26	26	0	168	0
+7	56950	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		22992
+7	57600	death	134	NONE
+7	57600	uses	Fishery	476	57	59	171	3	3	283
+7	57600	daily	25	87	57	146	34	9	4	27	8	168	174	0	34
+7	57600	housing	25	25	0	168	0
+7	57650	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	23022
+7	57950	HarvestPlants	23035	61	39	173
+7	58450	PlantSeeds	23042	61	39	173
+7	58800	arrival	348
+7	58800	uses	Mechanics	367	53	59	171	3	3	152
+7	58800	uses	Fishery	476	57	59	171	3	3	284
+7	58800	daily	26	83	57	167	34	8	5	27	8	168	174	0	34
+7	58800	housing	27	27	0	168	0
+7	58850	workshop	Kitchen	424	73	35	170	3	3	PrepareMeal		23053
+7	58950	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		23052
+7	58950	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		23057
+7	60000	uses	Still	468	69	7	170	3	3	78
+7	60000	daily	26	87	57	168	35	9	4	27	8	168	174	0	35
+7	60000	housing	27	27	0	168	0
+7	60250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		23100
+7	60750	HarvestPlants	23115	29	39	169
+7	61200	uses	Fishery	476	57	59	171	3	3	285
+7	61200	daily	26	83	57	170	35	8	4	27	8	168	174	0	35
+7	61200	housing	27	27	0	168	0
+7	61250	PlantSeeds	23130	29	39	169
+7	61250	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	23131
+7	61350	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		23135
+7	62150	HarvestPlants	23163	29	40	169
+7	62400	arrival	351
+7	62400	uses	Kitchen	424	73	35	170	3	3	26
+7	62400	uses	Fishery	476	57	59	171	3	3	287
+7	62400	daily	27	84	64	150	34	5	4	27	8	168	174	0	35
+7	62400	housing	27	27	0	168	0
+7	62450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		23176
+7	63050	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	23198
+7	63600	arrival	354
+7	63600	arrival	355
+7	63600	uses	Still	468	69	7	170	3	3	79
+7	63600	daily	29	85	64	164	38	6	5	27	8	168	174	0	35
+7	63600	housing	27	27	0	168	0
+7	63850	PlantSeeds	23217	29	40	169
+7	64250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		23228
+7	64250	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		23229
+7	64800	arrival	357
+7	64800	uses	Mechanics	367	53	59	171	3	3	153
+7	64800	uses	Still	468	69	7	170	3	3	80
+7	64800	uses	Fishery	476	57	59	171	3	3	288
+7	64800	daily	30	92	64	184	37	3	4	27	8	168	174	0	35
+7	64800	housing	27	27	0	168	0
+7	65450	HarvestPlants	23259	29	41	169
+7	66000	uses	Fishery	476	57	59	171	3	3	289
+7	66000	daily	30	84	64	174	37	3	4	27	8	168	174	0	35
+7	66000	housing	27	27	0	168	0
+7	66050	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		23281
+7	66050	PlantSeeds	23282	29	41	169
+7	66050	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	23283
+7	66350	HarvestPlants	23294	61	41	173
+7	66550	PlantSeeds	23303	63	41	173
+7	66650	PlantSeeds	23302	61	41	173
+7	67150	HarvestPlants	23331	30	39	169
+7	67200	arrival	364
+7	67200	daily	31	85	63	176	39	3	4	27	9	168	174	0	35
+7	67200	housing	27	27	0	168	0
+7	67350	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		23338
+7	67850	workshop	Carpenters	231	41	47	172	3	3	MakeBarrel		23351
+7	68150	HarvestPlants	23356	61	40	173
+7	68400	uses	Fishery	476	57	59	171	3	3	291
+7	68400	daily	31	95	63	191	37	7	3	27	9	168	174	0	35
+7	68400	housing	27	27	0	168	0
+7	68450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		23365
+7	68950	HarvestPlants	23383	30	41	169
+7	69150	HarvestPlants	23388	31	39	169
+7	69250	HarvestPlants	23392	31	40	169
+7	69350	HarvestPlants	23395	31	41	169
+7	69550	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		23402
+7	69550	HarvestPlants	23403	62	40	173
+7	69600	arrival	358
+7	69600	uses	Mechanics	367	53	59	171	3	3	154
+7	69600	uses	Still	468	69	7	170	3	3	81
+7	69600	uses	Fishery	476	57	59	171	3	3	292
+7	69600	daily	32	92	63	191	37	8	3	27	9	168	174	0	35
+7	69600	housing	27	27	0	168	0
+7	69650	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	23410
+7	69750	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		23411
+7	70650	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		23441
+7	70750	PlantSeeds	23450	31	41	169
+7	70750	PlantSeeds	23451	61	40	173
+7	70800	arrival	359
+7	70800	arrival	360
+7	70800	uses	Carpenters	231	41	47	172	3	3	39
+7	70800	uses	Fishery	476	57	59	171	3	3	293
+7	70800	daily	34	96	63	168	37	13	4	27	9	168	175	0	35
+7	70800	housing	27	27	0	168	0
+7	70850	PlantSeeds	23446	30	39	169
+7	70850	workshop	Carpenters	231	41	47	172	3	3	MakeBarrel		23454
+7	70950	PlantSeeds	23448	31	39	169
+7	71350	HarvestPlants	23468	62	41	173
+7	71550	PlantSeeds	23449	31	40	169
+7	71650	PlantSeeds	23447	30	41	169
+7	71850	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		23481
+7	72000	arrival	361
+7	72000	uses	Fishery	476	57	59	171	3	3	294
+7	72000	daily	35	97	62	175	35	14	3	27	9	168	175	0	35
+7	72000	housing	27	27	0	168	0
+7	72150	HarvestPlants	23495	62	40	173
+7	72250	PlantSeeds	23479	62	41	173
+7	72550	HarvestPlants	23506	63	39	173
+7	73050	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		23518
+7	73200	arrival	362
+7	73200	uses	Carpenters	231	41	47	172	3	3	40
+7	73200	uses	Still	468	69	7	170	3	3	82
+7	73200	uses	Fishery	476	57	59	171	3	3	295
+7	73200	daily	36	98	62	192	32	15	4	27	9	168	175	0	35
+7	73200	housing	27	27	0	168	0
+7	73250	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	23523
+7	73550	HarvestPlants	23529	62	39	173
+7	73950	HarvestPlants	23545	63	40	173
+7	74150	PlantSeeds	23551	62	39	173
+7	74150	PlantSeeds	23554	63	40	173
+7	74250	PlantSeeds	23552	62	40	173
+7	74250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		23557
+7	74350	PlantSeeds	23553	63	39	173
+7	74400	arrival	363
+7	74400	uses	Mechanics	367	53	59	171	3	3	155
+7	74400	uses	Fishery	476	57	59	171	3	3	296
+7	74400	daily	37	93	62	173	32	17	4	27	9	168	175	0	35
+7	74400	housing	27	27	0	168	0
+7	74450	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		23562
+7	74450	workshop	Carpenters	231	41	47	172	3	3	MakeBarrel		23563
+7	75450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		23593
+7	75600	arrival	338
+7	75600	uses	Fishery	476	57	59	171	3	3	297
+7	75600	daily	38	90	62	194	28	18	3	27	9	168	175	0	35
+7	75600	housing	27	27	0	168	0
+7	76650	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		23626
+7	76800	uses	Carpenters	231	41	47	172	3	3	41
+7	76800	uses	Still	468	69	7	170	3	3	83
+7	76800	uses	Fishery	476	57	59	171	3	3	298
+7	76800	daily	38	91	61	177	29	17	4	27	9	168	175	0	35
+7	76800	housing	27	27	0	168	0
+7	76850	workshop	Kitchen	424	73	35	170	3	3	PrepareMeal		23632
+7	77850	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		23658
+7	78000	uses	Fishery	476	57	59	171	3	3	299
+7	78000	daily	38	79	61	177	31	17	4	27	8	168	174	0	35
+7	78000	housing	27	27	0	168	0
+7	78050	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	23665
+7	79050	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		23694
+7	79200	arrival	280
+7	79200	uses	Mechanics	367	53	59	171	3	3	156
+7	79200	uses	Kitchen	424	73	35	170	3	3	27
+7	79200	uses	Fishery	476	57	59	171	3	3	300
+7	79200	daily	39	73	61	159	31	16	4	27	9	168	174	0	35
+7	79200	housing	28	27	0	168	0
+7	79250	workshop	Carpenters	231	41	47	172	3	3	MakeBarrel		23703
+7	79350	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		23702
+7	80250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		23721
+7	80400	uses	Fishery	476	57	59	171	3	3	301
+7	80400	daily	39	76	65	188	31	16	3	27	11	170	174	0	35
+7	80400	housing	28	27	1	168	0
+7	81050	workshop	Masons	434	65	59	169	3	3	ConstructDoor		23748
+7	81050	workshop	Carpenters	231	41	47	172	3	3	ConstructBed		23749
+7	81450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		23758
+7	81600	uses	Carpenters	231	41	47	172	3	3	42
+7	81600	uses	Still	468	69	7	170	3	3	84
+7	81600	uses	Fishery	476	57	59	171	3	3	302
+7	81600	daily	39	76	65	178	31	14	4	28	10	170	176	0	35
+7	81600	housing	29	27	1	168	0
+7	81650	workshop	Kitchen	424	73	35	170	3	3	PrepareMeal		23762
+7	82250	workshop	Masons	409	65	55	169	3	3	ConstructThrone		23777
+7	82550	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		23783
+7	82800	uses	Carpenters	231	41	47	172	3	3	43
+7	82800	uses	Fishery	476	57	59	171	3	3	303
+7	82800	daily	39	70	58	180	31	14	4	28	9	175	181	0	35
+7	82800	housing	29	27	1	168	0
+7	82850	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	23790
+7	82850	workshop	Masons	229	65	51	169	3	3	ConstructTable		23791
+7	83650	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		23810
+7	84000	uses	Mechanics	367	53	59	171	3	3	157
+7	84000	uses	Fishery	476	57	59	171	3	3	304
+7	84000	daily	39	71	58	156	32	13	4	28	8	170	176	0	35
+7	84000	housing	29	28	1	168	0
+7	84050	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		23821
+7	84050	workshop	Carpenters	231	41	47	172	3	3	MakeBarrel		23822
+7	84650	workshop	Masons	434	65	59	169	3	3	ConstructDoor		23840
+7	84650	workshop	Carpenters	214	57	63	172	3	3	ConstructBed		23841
+7	85200	uses	Kitchen	424	73	35	170	3	3	28
+7	85200	uses	Masons	434	65	59	169	3	3	57
+7	85200	daily	39	68	66	175	32	13	3	29	9	170	176	0	35
+7	85200	housing	29	28	1	168	0
+7	85450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		23871
+7	86400	uses	Carpenters	214	57	63	172	3	3	7
+7	86400	uses	Carpenters	231	41	47	172	3	3	44
+7	86400	uses	Still	468	69	7	170	3	3	85
+7	86400	uses	Fishery	476	57	59	171	3	3	305
+7	86400	daily	39	67	66	184	32	13	5	29	10	168	174	0	35
+7	86400	housing	30	29	0	168	0
+7	86750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		23928
+7	87050	workshop	Masons	434	65	59	169	3	3	ConstructTable		23941
+7	87550	HarvestPlants	23955	30	40	169
+7	87600	uses	Masons	229	65	51	169	3	3	54
+7	87600	uses	Masons	409	65	55	169	3	3	17
+7	87600	uses	Masons	434	65	59	169	3	3	58
+7	87600	uses	Fishery	476	57	59	171	3	3	306
+7	87600	daily	39	66	66	180	32	8	5	29	10	168	174	0	35
+7	87600	housing	30	29	0	168	0
+7	87650	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	23958
+7	87650	workshop	Masons	409	65	55	169	3	3	ConstructDoor		23959
+7	88250	workshop	Masons	229	65	51	169	3	3	ConstructThrone		23983
+7	88650	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		23997
+7	88800	uses	Fishery	476	57	59	171	3	3	307
+7	88800	daily	39	58	66	168	35	8	4	29	11	173	179	0	35
+7	88800	housing	30	29	0	168	0
+7	89250	HarvestPlants	24033	61	39	173
+7	89450	workshop	Carpenters	214	57	63	172	3	3	ConstructBed		24042
+7	89450	workshop	Masons	434	65	59	169	3	3	ConstructTable		24044
+7	89750	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		24043
+7	89750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		24058
+7	90000	uses	Mechanics	367	53	59	171	3	3	158
+7	90000	uses	Masons	434	65	59	169	3	3	59
+7	90000	uses	Still	468	69	7	170	3	3	86
+7	90000	uses	Fishery	476	57	59	171	3	3	308
+7	90000	daily	39	53	66	191	36	6	4	30	8	175	181	0	35
+7	90000	housing	30	29	1	168	0
+7	90150	PlantSeeds	24075	61	39	173
+7	91200	uses	Carpenters	214	57	63	172	3	3	8
+7	91200	daily	39	53	66	166	36	6	4	30	9	168	174	0	35
+7	91200	housing	30	30	0	168	0
+7	91250	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	24115
+7	91750	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		24130
+7	91850	workshop	Masons	434	65	59	169	3	3	ConstructTable		24133
+7	92400	uses	Masons	229	65	51	169	3	3	55
+7	92400	uses	Masons	409	65	55	169	3	3	18
+7	92400	uses	Masons	434	65	59	169	3	3	60
+7	92400	uses	Fishery	476	57	59	171	3	3	309
+7	92400	daily	39	57	66	181	36	5	4	30	9	168	174	0	35
+7	92400	housing	30	30	0	168	0
+7	92450	workshop	Masons	409	65	55	169	3	3	ConstructDoor		24161
+7	92450	workshop	Carpenters	214	57	63	172	3	3	MakeBarrel		24162
+7	92650	HarvestPlants	24169	29	39	169
+7	93050	workshop	Masons	229	65	51	169	3	3	ConstructThrone		24183
+7	93150	PlantSeeds	24187	29	39	169
+7	93600	daily	39	63	66	175	36	3	3	30	9	168	174	0	35
+7	93600	housing	30	30	0	168	0
+7	94250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		24237
+7	94800	uses	Carpenters	214	57	63	172	3	3	9
+7	94800	uses	Still	468	69	7	170	3	3	87
+7	94800	uses	Fishery	476	57	59	171	3	3	310
+7	94800	daily	39	69	65	179	35	5	4	30	9	168	175	0	35
+7	94800	housing	30	30	0	168	0
+7	95650	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		24301
+7	95750	HarvestPlants	24305	29	40	169
+7	95950	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		24288
+7	96000	uses	Carpenters	231	41	47	172	3	3	45
+7	96000	uses	Mechanics	367	53	59	171	3	3	159
+7	96000	uses	Masons	434	65	59	169	3	3	61
+7	96000	uses	Fishery	476	57	59	171	3	3	311
+7	96000	daily	39	69	64	173	35	5	4	30	9	168	175	0	35
+7	96000	housing	30	30	0	168	0
+7	96050	workshop	Kitchen	424	73	35	170	3	3	PrepareMeal		24316
+7	96250	PlantSeeds	24324	29	40	169
+7	96850	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		24348
+7	97200	uses	Masons	229	65	51	169	3	3	56
+7	97200	uses	Masons	409	65	55	169	3	3	19
+7	97200	uses	Fishery	476	57	59	171	3	3	312
+7	97200	daily	39	72	63	181	35	5	5	30	9	168	175	0	35
+7	97200	housing	30	30	0	168	0
+7	97250	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	24360
+7	97250	workshop	Masons	434	65	59	169	3	3	ConstructDoor		24361
+7	97350	HarvestPlants	24370	30	40	169
+7	97850	workshop	Masons	409	65	55	169	3	3	ConstructThrone		24384
+7	98050	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		24389
+7	98050	PlantSeeds	24390	30	40	169
+7	98050	HarvestPlants	24391	63	41	173
+7	98250	PlantSeeds	24396	63	41	173
+7	98350	HarvestPlants	24400	29	41	169
+7	98400	uses	Fishery	476	57	59	171	3	3	313
+7	98400	daily	39	65	63	172	35	5	4	30	9	168	175	0	35
+7	98400	housing	30	30	0	168	0
+7	98450	HarvestPlants	24403	61	41	173
+7	99250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		24431
+7	99600	uses	Kitchen	424	73	35	170	3	3	29
+7	99600	uses	Still	468	69	7	170	3	3	88
+7	99600	uses	Fishery	476	57	59	171	3	3	314
+7	99600	daily	39	68	70	176	36	9	4	30	9	168	175	0	35
+7	99600	housing	30	30	0	168	0
+7	99650	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	24446
+7	99750	PlantSeeds	24449	61	41	173
+7	100450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		24467
+7	100650	PlantSeeds	24470	29	41	169
+7	100800	uses	Mechanics	367	53	59	171	3	3	160
+7	100800	uses	Masons	434	65	59	169	3	3	62
+7	100800	uses	Fishery	476	57	59	171	3	3	315
+7	100800	daily	39	74	70	170	35	8	4	30	8	168	174	0	35
+7	100800	housing	30	30	0	168	0
+7	100850	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		24489
+7	101650	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		24510
+7	101750	HarvestPlants	24515	61	40	173
+7	101850	PlantSeeds	24519	29	41	169
+7	101950	PlantSeeds	24522	61	40	173
+7	102000	uses	Masons	409	65	55	169	3	3	20
+7	102000	uses	Still	468	69	7	170	3	3	89
+7	102000	uses	Fishery	476	57	59	171	3	3	316
+7	102000	daily	39	81	70	183	37	7	4	30	8	168	174	0	35
+7	102000	housing	30	30	0	168	0
+7	102150	PlantSeeds	24528	29	41	169
+7	102550	HarvestPlants	24536	31	41	169
+7	102650	HarvestPlants	24541	30	39	169
+7	102850	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		24550
+7	102950	HarvestPlants	24554	31	39	169
+7	102950	HarvestPlants	24555	30	41	169
+7	103200	uses	Fishery	476	57	59	171	3	3	317
+7	103200	daily	39	86	69	178	36	8	5	30	8	168	174	0	35
+7	103200	housing	30	30	0	168	0
+7	103350	HarvestPlants	24572	31	40	169
+7	103850	PlantSeeds	24592	29	41	169
+7	103850	PlantSeeds	24594	30	41	169
+7	103950	PlantSeeds	24600	29	41	169
+7	103950	PlantSeeds	24603	31	39	169
+7	103950	HarvestPlants	24606	62	41	173
+7	104050	PlantSeeds	24601	30	39	169
+7	104050	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		24610
+7	104150	PlantSeeds	24602	30	41	169
+7	104400	uses	Fishery	476	57	59	171	3	3	318
+7	104400	daily	39	97	69	169	37	16	5	30	8	168	174	0	35
+7	104400	housing	30	30	0	168	0
+7	104450	workshop	Still	468	69	7	170	3	3	CustomReaction	BREW_DRINK_FROM_PLANT	24628
+7	104550	PlantSeeds	24620	62	41	173
+7	104550	PlantSeeds	24634	30	39	169
+7	104750	PlantSeeds	24635	30	41	169
+7	104750	HarvestPlants	24644	62	39	173
+7	104850	PlantSeeds	24633	29	41	169
+7	105150	PlantSeeds	24654	30	41	169
+7	105150	PlantSeeds	24657	31	41	169
+7	105250	PlantSeeds	24652	29	41	169
+7	105250	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		24662
+7	105350	PlantSeeds	24653	30	39	169
+7	105550	PlantSeeds	24656	31	40	169
+7	105600	uses	Fishery	476	57	59	171	3	3	319
+7	105600	daily	39	104	69	164	33	15	4	30	9	168	174	0	35
+7	105600	housing	30	30	0	168	0
+7	105750	PlantSeeds	24675	29	41	169
+7	105750	PlantSeeds	24676	30	39	169
+7	105750	HarvestPlants	24678	63	40	173
+7	105850	PlantSeeds	24677	30	41	169
+7	105850	HarvestPlants	24683	62	40	173
+7	105950	PlantSeeds	24689	62	39	173
+7	106050	PlantSeeds	24690	62	40	173
+7	106050	HarvestPlants	24696	63	39	173
+7	106250	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		24706
+7	106350	PlantSeeds	24709	29	41	169
+7	106450	PlantSeeds	24691	63	40	173
+7	106450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		24719
+7	106550	PlantSeeds	24710	30	39	169
+7	106650	PlantSeeds	24711	30	41	169
+7	106750	PlantSeeds	24712	31	39	169
+7	106800	uses	Mechanics	367	53	59	171	3	3	161
+7	106800	uses	Still	468	69	7	170	3	3	90
+7	106800	uses	Fishery	476	57	59	171	3	3	320
+7	106800	daily	39	99	69	172	33	18	4	30	9	168	174	0	35
+7	106800	housing	30	30	0	168	0
+7	106950	PlantSeeds	24736	29	41	169
+7	107050	PlantSeeds	24737	30	39	169
+7	107150	PlantSeeds	24738	30	41	169
+7	107550	PlantSeeds	24757	29	41	169
+7	107650	PlantSeeds	24758	30	39	169
+7	107850	PlantSeeds	24769	63	39	173
+7	108000	daily	39	93	69	176	33	17	4	30	9	168	174	0	35
+7	108000	housing	30	30	0	168	0
+7	108150	PlantSeeds	24777	29	41	169
+7	108450	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		24792
+7	108650	workshop	Masons	434	65	59	169	3	3	ConstructTable		24801
+7	108750	PlantSeeds	24805	29	41	169
+7	108750	PlantSeeds	24810	31	41	169
+7	108850	PlantSeeds	24806	30	39	169
+7	108950	PlantSeeds	24807	30	41	169
+7	109050	PlantSeeds	24808	31	39	169
+7	109150	PlantSeeds	24809	31	40	169
+7	109200	uses	Fishery	476	57	59	171	3	3	321
+7	109200	daily	39	92	69	171	34	16	4	30	8	173	179	0	35
+7	109200	housing	30	30	0	168	0
+7	109250	workshop	Masons	409	65	55	169	3	3	ConstructDoor		24825
+7	109350	PlantSeeds	24830	30	39	169
+7	109550	PlantSeeds	24829	29	41	169
+7	109850	workshop	Masons	229	65	51	169	3	3	ConstructThrone		24849
+7	109950	PlantSeeds	24852	29	41	169
+7	110050	PlantSeeds	24853	30	39	169
+7	110150	PlantSeeds	24854	30	41	169
+7	110150	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		24862
+7	110250	PlantSeeds	24855	31	39	169
+7	110350	PlantSeeds	24856	31	40	169
+7	110400	uses	Fishery	476	57	59	171	3	3	322
+7	110400	daily	39	90	68	171	36	16	5	30	9	169	175	0	35
+7	110400	housing	31	30	0	168	0
+7	110450	PlantSeeds	24857	31	41	169
+7	110550	PlantSeeds	24877	29	41	169
+7	110650	PlantSeeds	24878	30	39	169
+7	111050	workshop	Mechanics	367	53	59	171	3	3	ConstructMechanisms		24897
+7	111150	PlantSeeds	24901	29	41	169
+7	111250	PlantSeeds	24904	31	39	169
+7	111350	PlantSeeds	24902	30	39	169
+7	111450	PlantSeeds	24905	31	40	169
+7	111600	uses	Mechanics	367	53	59	171	3	3	162
+7	111600	daily	39	96	68	168	36	14	5	30	10	169	175	0	35
+7	111600	housing	32	30	0	168	0
+7	111750	PlantSeeds	24925	29	41	169
+7	111750	PlantSeeds	24926	30	39	169
+7	111950	workshop	Fishery	476	57	59	171	3	3	PrepareRawFish		24937
+7	112350	PlantSeeds	24955	29	41	169
+7	112650	PlantSeeds	24956	30	39	169
+7	112650	PlantSeeds	24957	30	41	169
+7	112800	uses	Masons	229	65	51	169	3	3	57
+7	112800	uses	Masons	409	65	55	169	3	3	21
+7	112800	uses	Fishery	476	57	59	171	3	3	323
+7	112800	daily	39	90	68	168	34	14	5	30	9	170	176	0	35
+7	112800	housing	32	30	1	168	0
+7	112850	workshop	Masons	409	65	55	169	3	3	ConstructDoor		24985
+7	112850	workshop	Carpenters	231	41	47	172	3	3	ConstructBed		24986
+7	112950	PlantSeeds	24992	29	41	169
+7	113050	PlantSeeds	24993	30	39	169
