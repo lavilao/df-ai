@@ -58,3 +58,17 @@ En una copia de prueba con 15 habitantes, tres de ellos militares, se activó el
 En 355087 los doce estaban bajo tierra. El número dentro de las casillas del refugio varió mientras atravesaban los pasillos. Tras desactivar la alerta, el ciudadano 132 volvió a ConstructDoor, el 286 a PrepareRawFish y el 315 a Fish.
 
 La prueba militar usó una unidad silvestre visible como objetivo de simulacro. En el tick 354681 se verificó que la escuadra 0 recibió una sola orden con el objetivo 401 y que la retirada dejó cero órdenes en el mismo tick, antes de cualquier ataque. La detección de invasores, las amenazas simultáneas, las órdenes del jugador y los cambios manuales de alerta se prueban con dobles en unit_fixes.lua. No se simuló una invasión completa en la partida.
+
+## Riego de roca subterránea (#4)
+
+En otra fortaleza de ensayo se inspeccionó la parcela 257 en el tick 356843 del año 5. Las nueve casillas eran STONE, con depósitos de MUD de 25 en ocho casillas y 75 en la central. La parcela estaba en fase 3/3. El estanque temporal 169, situado en (60,52,169), tenía active y keep_filled desactivados. Profundidad comprobada en la parcela y el perímetro, en z=168, con x de 58 a 62 e y de 50 a 54, en séptimos de casilla.
+
+| y | 58 | 59 | 60 | 61 | 62 |
+| --- | --- | --- | --- | --- | --- |
+| 50 | 0 | 0 | 0 | 0 | 0 |
+| 51 | 0 | 0 | 0 | 0 | 0 |
+| 52 | 0 | 0 | 0 | 0 | 0 |
+| 53 | 0 | 0 | 0 | 0 | 0 |
+| 54 | 0 | 0 | 0 | 0 | 0 |
+
+La escalera de acceso (62,52,168) también tenía 25 de barro, indicio de paso de agua. Seguía transitable (grupo 2272). La lectura final no mide la profundidad máxima durante el riego. Las pruebas de unit_fixes.lua cubren el corte con agua en el borde, al aumentar la cobertura o superar 1/7 en el interior, y la espera de evaporación antes de cultivar. Se reforzó el corte para desactivar la zona además de retirar la orden de llenado.

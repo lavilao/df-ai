@@ -1387,6 +1387,55 @@ do
         dfhack_mock.maps.getTileBlock = function() return block end
         soil.material = df_mock.tiletype_material.STONE
         check(not pl:try_construct_farmplot(field) and not request,'dry rock needs irrigation')
+        local p={x=11,y=11,z=6}
+        local pond=rooms_mod_r.room.new('pond',p,p,{temporary=true,bld_id=7})
+        pond.workshop_room,pond.is_dug=field,function() return true end
+        local flag={keep_filled=false}
+        local zone={x1=11,x2=11,y1=11,y2=11,z=6,spec_sub_flag={},zone_settings={pond={flag=flag}},
+            getType=function() return df_mock.building_type.Civzone end,
+            getSubtype=function() return df_mock.civzone_type.Pond end}
+        pl._find_building=function(_,id) if id==7 then return zone end end
+        check(not pl:monitor_farm_irrigation(pond) and flag.keep_filled and zone.spec_sub_flag.active,
+            'single outlet enables bucket irrigation over dry rock')
+        block.designation[11][11].flow_size=1
+        pl:check_irrigation()
+        check(not flag.keep_filled and not zone.spec_sub_flag.active and not pl.irrigating,
+            'a new wet tile promptly stops bucket jobs')
+        pl:monitor_farm_irrigation(pond)
+        block.designation[11][11].flow_size=2
+        pl:check_irrigation()
+        check(not flag.keep_filled and not pl:monitor_farm_irrigation(pond) and not flag.keep_filled,
+            'depth above one prevents refilling')
+        block.designation[11][11].flow_size=0
+        pl:monitor_farm_irrigation(pond)
+        block.designation[9][10].flow_size=1
+        pl:check_irrigation()
+        check(not flag.keep_filled and not pl:monitor_farm_irrigation(pond) and not flag.keep_filled,
+            'water in an access tile shuts down the pond')
+        block.designation[9][10].flow_size=0
+        local mud={getType=function() return df_mock.block_square_event_type.material_spatter end,
+            mat_type=df_mock.builtin_mats.MUD,amount={}}
+        block.block_events={mud}
+        for i=10,12 do mud.amount[i]={[10]=25,[11]=25,[12]=25} end
+        mud.amount[12][12]=0
+        check(not pl:monitor_farm_irrigation(pond) and flag.keep_filled,'eight muddy tiles do not finish a 3x3 plot')
+        mud.amount[12][12]=25
+        block.designation[11][11].flow_size=1
+        pl:check_irrigation()
+        check(not flag.keep_filled and not pl:monitor_farm_irrigation(pond),'wait for remaining water to evaporate')
+        block.designation[11][11].flow_size=0
+        check(pl:monitor_farm_irrigation(pond) and not zone.spec_sub_flag.active,'muddy dry plot retires pond')
+        local persist=dfhack_mock.run_script_with_env(nil,'df-ai/persist',{module=true})
+        local data=persist.serialize({rooms={field,pond}})
+        data.rooms[2].wk=nil
+        local restored={}
+        check(persist.deserialize(restored,data,rooms_mod_r) and restored.rooms[2].workshop_room==restored.rooms[1],
+            'restore missing legacy irrigation reference from unique field beneath outlet')
+        data.rooms[3]=data.rooms[1]
+        check(persist.deserialize(restored,data,rooms_mod_r) and not restored.rooms[2].workshop_room,
+            'ambiguous farm references stay disabled')
+        pl._find_building=nil
+        block.block_events={}
         soil.material = df_mock.tiletype_material.SOIL
         block.designation[9][10].flow_size = 1
         check(not pl:try_construct_farmplot(field),'wet access blocks plot construction')

@@ -988,7 +988,7 @@ function Plan:_run_generic_task(t)
     elseif t.type == TASK_TYPE.construct_stockpile then
         del, reason = construct_attempt(self, t, self.try_construct_stockpile)
     elseif t.type == TASK_TYPE.monitor_farm_irrigation then
-        return self:monitor_farm_irrigation(t.room)
+        return self:monitor_farm_irrigation(t.room,t)
     elseif t.type == TASK_TYPE.setup_farmplot then
         local b = t.room and self:_find_building(t.room.bld_id)
         if not b then return true, 'plot removed' end
@@ -2058,17 +2058,32 @@ local function farm_state(r)
     return 'ready'
 end
 
-function Plan:monitor_farm_irrigation(pond)
-    local field = pond and pond.workshop_room
-    if not field or not pond.temporary then return self:quarantine({type='monitor_farm_irrigation',room=pond}, 'unlinked pond') end
-    local zone = self:_find_building(pond.bld_id)
-    if zone and (zone:getType() ~= df.building_type.Civzone or zone:getSubtype() ~= df.civzone_type.Pond) then
-        zone, pond.bld_id = nil, -1
+local function irrigation_zone(plan,pond)
+    local zone = plan:_find_building(pond.bld_id)
+    if zone and zone:getType() == df.building_type.Civzone and zone:getSubtype() == df.civzone_type.Pond
+        and zone.x1 == pond.min.x and zone.y1 == pond.min.y and zone.z == pond.min.z
+        and zone.x2 == pond.min.x and zone.y2 == pond.min.y then return zone end
+end
+
+local function stop_filling(plan,pond)
+    local zone = irrigation_zone(plan,pond)
+    if zone then
+        zone.zone_settings.pond.flag.keep_filled = false
+        zone.spec_sub_flag.active = false
     end
-    if zone then zone.zone_settings.pond.flag.keep_filled = false end
+    if plan.irrigating then plan.irrigating[pond] = nil end
+    return zone
+end
+
+function Plan:monitor_farm_irrigation(pond,task)
+    local field = pond and pond.workshop_room
+    local zone = pond and pond.temporary and stop_filling(self,pond)
+    if not field or field.type ~= 'farmplot' or field.outdoor or not pond.temporary then
+        if task then return self:quarantine(task,'unlinked pond') end
+        return false,'unlinked pond'
+    end
     local state,wet = farm_state(field)
     if state == 'ready' or field.bld_id >= 0 then
-        if zone then zone.spec_sub_flag.active = false end
         return true, 'irrigation complete'
     end
     if state ~= 'dry stone' then return false, state end
@@ -2077,7 +2092,7 @@ function Plan:monitor_farm_irrigation(pond)
         or not pond:is_dug() then return false, 'waiting for safe inlet' end
     if not zone then
         if not self:try_construct_activityzone(pond) then return false, 'waiting for pond' end
-        zone = self:_find_building(pond.bld_id)
+        zone = irrigation_zone(self,pond)
     end
     if not zone then return false, 'waiting for pond' end
     self.irrigating = self.irrigating or {}
@@ -2093,9 +2108,7 @@ function Plan:check_irrigation()
     for pond,initial in pairs(self.irrigating) do
         local ok,state,wet = pcall(farm_state,pond.workshop_room)
         if not ok or state ~= 'dry stone' or wet ~= initial then
-            local zone = self:_find_building(pond.bld_id)
-            if zone then zone.zone_settings.pond.flag.keep_filled = false end
-            self.irrigating[pond] = nil
+            stop_filling(self,pond)
         end
     end
     if not next(self.irrigating) then self.irrigating = nil end
@@ -2104,10 +2117,7 @@ end
 function Plan:stop_irrigation()
     for _, pond in ipairs(self.room_category.pond or {}) do
         if pond.temporary and pond.bld_id >= 0 then
-            local zone = self:_find_building(pond.bld_id)
-            if zone and zone:getType()==df.building_type.Civzone and zone:getSubtype()==df.civzone_type.Pond then
-                zone.zone_settings.pond.flag.keep_filled = false
-            end
+            stop_filling(self,pond)
         end
     end
 end

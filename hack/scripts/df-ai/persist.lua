@@ -360,6 +360,22 @@ function M.deserialize(plan, data, rooms_module, population)
             plan.room_category[r.type] = cat
         end
 
+        -- Older saves omitted the temporary pond's workshop index. Recover
+        -- only a unique underground plot directly under its outlet.
+        for _,pond in ipairs(plan.room_category.pond or {}) do
+            if pond.temporary and not pond.workshop_room then
+                local p, match = pond.min, nil
+                for _,field in ipairs(plan.room_category.farmplot or {}) do
+                    if not field.outdoor and field.min.z == p.z-1
+                        and field:include{x=p.x,y=p.y,z=p.z-1} then
+                        if match then match=nil break end
+                        match=field
+                    end
+                end
+                pond.workshop_room,pond.workshop = match,match
+            end
+        end
+
         -- fort entrance
         if data.fe_room then
             plan.fort_entrance = room_at(data.fe_room)
