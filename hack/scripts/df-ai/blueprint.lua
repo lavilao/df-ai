@@ -992,6 +992,67 @@ function Placer:place_rooms(tags_base, try_add, limit, select_rooms)
     end
 end
 
+-- Use the northern food-store exit for a low-haul farm if the entire
+-- plot is soil. Dry stone layouts still have the irrigated farm template.
+local function starter_plot(self,p,limit)
+    if p.y < 3 or p.z < 1 then return end
+    for _,size in ipairs{{3,3},{3,2},{2,3},{3,1},{1,3}} do
+        if self.tries >= limit then break end
+        local left,h = -math.floor(size[1]/2),size[2]
+        local right,soil = left+size[1]-1,true
+        for x=p.x+left,p.x+right do
+            for y=p.y-h,p.y-1 do
+                local _, mat = tile_shape_mat(x,y,p.z)
+                if mat ~= df.tiletype_material.SOIL then soil = false end
+            end
+        end
+        if soil then
+            -- A door may share the stockpile's wall reservation.
+            local rb = {type='starter_farm', tmpl_name='north', name='food',
+                f={{type='door',x=-left,y=h,z=0}}, r={{type='farmplot', farm_type='food',
+                    min={left,-h,0}, max={right,-1,0}, layout={0}, has_users=13}}}
+            build_cache(rb)
+            if self:can_add_room(rb,p) then return rb,size[1]*h end
+        end
+    end
+end
+
+function Placer:starter_farm()
+    for _,parent in ipairs(self.placed[1].rooms) do
+        if parent.data.stockpile_type == 'food' then
+            local p = {x=(parent.min.x+parent.max.x)//2,y=parent.min.y-1,z=parent.min.z}
+            local rb = starter_plot(self,p,self.max_tries)
+            if rb then return self:add(rb,p,parent) end
+        end
+    end
+end
+
+-- Look for shallow natural sources near the dry site. The bonus declines
+-- with hauling distance. A wet footprint still fails can_add_room first.
+local function water_bonus(self,pos)
+    local m = df.tiletype_material
+    for radius=1,12 do
+        for dx=-radius,radius do
+            local dy=radius-math.abs(dx)
+            for sign=-1,1,2 do
+                local x,y=pos.x+dx,pos.y+sign*dy
+                if x>=0 and x<self.map.x and y>=0 and y<self.map.y then
+                    for z=pos.z,pos.z-1,-1 do
+                        work(16)
+                        local _,mat=tile_shape_mat(x,y,z)
+                        if mat==m.POOL or mat==m.RIVER or mat==m.BROOK then
+                            local d=block_at(x,y,z).designation[x%16][y%16]
+                            if d and d.flow_size>0 and not d.liquid_type then return 2*(13-radius) end
+                        end
+                    end
+                end
+                if dy==0 then break end
+            end
+        end
+    end
+    return 0
+end
+
 -- Phase 1: start — near the fort entrance (C++ uses random map spots;
 -- we spiral outward from the wagon: dwarves start there)
 function Placer:try_add_start(rb, limit)
@@ -1016,11 +1077,13 @@ function Placer:try_add_start(rb, limit)
             if pos and self:can_add_room(rb, pos) then
                 checked = checked + 1
                 local value = -math.abs(off[1]) - math.abs(off[2])
+                value = value + water_bonus(self,pos)
+                if rb.type == 'generic01_start' then
+                    -- Evaluate the same strips and protective ring used at placement.
+                    local _,area = starter_plot(self,{x=x,y=y-6,z=pos.z-1},limit)
+                    value = value + 4*(area or 0)
+                end
                 for dx=-1,1 do
-                    for dy=-9,-7 do
-                        local shape, mat = tile_shape_mat(x+dx,y+dy,pos.z-1)
-                        if shape == df.tiletype_shape.WALL and mat == df.tiletype_material.SOIL then value = value + 4 end
-                    end
                     local _, mat = tile_shape_mat(x+dx,y,pos.z-2)
                     if mat == df.tiletype_material.STONE then value = value + 2 end
                 end
@@ -1034,36 +1097,6 @@ function Placer:try_add_start(rb, limit)
         return true
     end
     return false
-end
-
--- Use the northern food-store exit for a low-haul farm if the entire
--- plot is soil. Dry stone layouts still have the irrigated farm template.
-function Placer:starter_farm()
-    local start = self.placed[1]
-    local parent
-    for _,rec in ipairs(start.rooms) do
-        if rec.data.stockpile_type == 'food' then parent = rec break end
-    end
-    if not parent then return end
-    local p = {x=math.floor((parent.min.x+parent.max.x)/2), y=parent.min.y-1, z=parent.min.z}
-    for _,size in ipairs{{3,3},{3,2},{2,3},{3,1},{1,3}} do
-        local left,h = -math.floor(size[1]/2),size[2]
-        local right,soil = left+size[1]-1,true
-        for x=p.x+left,p.x+right do
-            for y=p.y-h,p.y-1 do
-                local _, mat = tile_shape_mat(x,y,p.z)
-                if mat ~= df.tiletype_material.SOIL then soil = false end
-            end
-        end
-        if soil then
-            -- A door may share the stockpile's wall reservation.
-            local rb = {type='starter_farm', tmpl_name='north', name='food',
-                f={{type='door',x=-left,y=h,z=0}}, r={{type='farmplot', farm_type='food',
-                    min={left,-h,0}, max={right,-1,0}, layout={0}, has_users=13}}}
-            build_cache(rb)
-            if self:can_add_room(rb,p) and self:add(rb,p,parent) then return true end
-        end
-    end
 end
 
 -- Phase 2: outdoor blueprints at random surface tiles

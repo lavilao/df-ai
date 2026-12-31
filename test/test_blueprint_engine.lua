@@ -126,6 +126,7 @@ df.tiletype_material = {
 }
 df.tiletype = {
     attrs = {
+        [43] = {shape=df.tiletype_shape.WALL,material=df.tiletype_material.SOIL},
         [42] = {shape=df.tiletype_shape.FLOOR,material=df.tiletype_material.RIVER},
         [TILE_ROCK] = { shape = df.tiletype_shape.WALL,
             material = df.tiletype_material.STONE },
@@ -694,6 +695,59 @@ do
     blueprint.handle_special_exits(exit_placer({ rec3 }))
     check('unknown special exit discards instance',
         not rec3.route and sibs3[1].removed and sibs3[2].removed)
+end
+
+-- Rebuild the same start on independent terrains with the real templates.
+do
+    local function tile(x,y,z,t)
+        local b=get_block(x,y,z)
+        b.tiletype[x%16][y%16]=t
+        return b.designation[x%16][y%16]
+    end
+    local function patch(x)
+        for i=x-1,x+1 do for y=39,41 do tile(i,y,9,43) end end
+    end
+    local function terrain(name,expected_x,expect_farm)
+        math.randomseed(42)
+        local ok,result,_,entry=blueprint.build(rooms_mod,{entrance={x=48,y=48,z=10},map=MAP})
+        check(name..' layout',ok,result)
+        if not ok then return end
+        local c=entry:pos()
+        check(name..' entrance',c.x==expected_x and c.y==48,c.x..','..c.y)
+        local farm
+        for _,r in ipairs(result) do
+            if r.room_record and r.room_record.rb.type=='starter_farm' then farm=r end
+        end
+        if expect_farm then
+            local door=farm and farm.layout[1]
+            local parent=farm and farm.accesspath[1]
+            check(name..' 3x3 soil plot has direct, dry food-store access',farm and parent
+                and parent.stockpile_type=='food' and door and door.type=='door'
+                and door.pos.x==expected_x and door.pos.y==parent.min.y-1 and door.pos.z==9
+                and farm.max.y==door.pos.y-1 and farm.min.x==expected_x-1 and farm.max.x==expected_x+1
+                and farm.min.y==39 and farm.max.y==41)
+        else
+            check(name..' dry stone keeps a below-ground farm',not farm and (function()
+                for _,r in ipairs(result) do
+                    if r.type=='farmplot' and not r.outdoor and r.farm_type=='food' then return true end
+                end
+            end)())
+        end
+    end
+    blocks={}
+    patch(48);patch(53)
+    terrain('equal resources favor short hauling',48,true)
+    blocks={}
+    patch(48);patch(53)
+    tile(48,41,9,43).water_table=true
+    terrain('aquifer rules out closer soil',53,true)
+    blocks={}
+    patch(48);patch(53)
+    tile(60,48,10,42).flow_size=7
+    terrain('nearby river outside footprint',53,true)
+    blocks={}
+    for x=47,49 do tile(x,48,8,43) end
+    terrain('masonry stone near shaft',53,false)
 end
 
 print('=== ' .. (failures == 0 and 'ALL BLUEPRINT-ENGINE TESTS PASS'
