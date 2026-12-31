@@ -311,6 +311,39 @@ end
 -- 2. Full placement build on the simulated rock world
 -- ============================================================
 
+-- A valid entrance alone must never be accepted as a complete fortress.
+do
+    local load = blueprint.load_all
+    blueprint.load_all = function()
+        local plan, variants = load()
+        for _, rb in ipairs(variants) do
+            if rb.type == plan.start then return plan, {rb} end
+        end
+    end
+    local ok, reason = blueprint.build(rooms_mod, {
+        entrance = { x = 48, y = 48, z = SURFACE_Z }, map = MAP,
+    })
+    blueprint.load_all = load
+    check('reject start-only layout', not ok and reason:find('missing underground room'), reason)
+end
+
+local function check_core(result, stats)
+        local found, outside = {}, 0
+        for _, r in ipairs(result) do
+            if not r.outdoor and r.max.z < SURFACE_Z then
+                if r.type == 'workshop' and r.workshop_type then found[r.workshop_type] = true end
+                if r.type == 'farmplot' and r.farm_type == 'food' then found.food = true end
+                if r.type == 'bedroom' then found.bedroom = true end
+            elseif r.outdoor and r.type == 'farmplot' then outside = outside + 1 end
+        end
+        check('underground farm and bedroom', found.food and found.bedroom)
+        for _, name in ipairs({'Carpenters', 'Masons', 'Kitchen', 'Still'}) do
+            check('underground workshop ' .. name, found[df.workshop_type[name]])
+        end
+        check('limited outdoor farming', outside <= 2, outside)
+        check('strict placement respects budget', not stats.relaxed and stats.tries <= 1200)
+end
+
 local rooms, corridors, fort_entrance, stats
 do
     math.randomseed(42)
@@ -352,6 +385,7 @@ do
     check('placement build succeeds', ok, b)
     rooms, corridors, fort_entrance, stats = a, b, c, d
     if ok then
+        check_core(rooms, stats)
         check('fort has many rooms', #rooms >= 30, #rooms)
         check('fort has corridors', #corridors >= 5, #corridors)
         check('fort entrance found', fort_entrance ~= nil)
@@ -539,6 +573,32 @@ do
     p:add_task('want_dig', fake_room)
     p:add_task('want_dig', fake_room)
     check('add_task dedups generic', #p.tasks_generic == 1, #p.tasks_generic)
+
+    local order = {}
+    local function room(kind, parent)
+        return {type=kind, status='plan', min={x=0,y=0,z=1}, accesspath={parent},
+            dig=function() order[#order+1] = kind return 1 end}
+    end
+    local access = room('corridor')
+    local shop = room('workshop', access)
+    p:digroom(shop, true)
+    check('designate access before workshop', table.concat(order, ',') == 'corridor,workshop')
+
+    local inside, outside = room('farmplot'), room('farmplot')
+    inside.outdoor, outside.outdoor = false, true
+    p.ai.population = {}
+    p.room_category.farmplot = {outside, inside}
+    p:getdiningroom(7)
+    check('first citizens only request indoor plots', inside.queue_dig and not outside.queue_dig)
+    p.past_initial_phase = true
+    p:getdiningroom(8)
+    check('later expansion can request outdoor plots', outside.queue_dig)
+
+    local first, second = room('bedroom'), room('bedroom')
+    local mock = {rooms={first, second}, tasks_generic={}, tasks_furniture={},
+        priority_rules=priorities.prepare({{action='dig', match={type='bedroom'}}}),
+        wantdig=function(_, r) r.tried = true return r == second end}
+    check('skip refused dig requests', priorities.checkidle(mock) and first.tried and second.tried)
 end
 
 print('=== ' .. (failures == 0 and 'ALL BLUEPRINT-ENGINE TESTS PASS'

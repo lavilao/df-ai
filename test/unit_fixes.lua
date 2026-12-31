@@ -488,43 +488,120 @@ do
 end
 
 -- ============================================================
--- 4. click_frac scaling (160x66 reference -> 170x64 user grid)
--- ============================================================
-print('--- click_frac scaling ---')
+print('--- Automatic embark ---')
 do
-    local ok_emb2, Embark2 = pcall(dfhack_mock.run_script_with_env, nil, 'df-ai/embark', { module = true })
-    check(ok_emb2, 'embark module reloads for click test')
-    -- reach the local click_frac through the module's public surface:
-    -- Embark:select_site is not needed; instead verify through gps writes
-    -- made by a handled quick-start dialog click on the site screen.
-    local e = Embark2.new({ config = { random_embark = true } })
-    df_mock.viewscreen_titlest.is_instance = function() return false end
-    df_mock.viewscreen_choose_start_sitest.is_instance = function(_, s) return s == cur_screen_mock end
-
-    -- site screen in quick mode with the tutorial dialog open
-    df_mock.global.game.main_interface.help.open = true
-    cur_screen_mock = make_struct({}, {})
-    df_mock.gps.dimx = 170
-    df_mock.gps.dimy = 64
+    local Embark = dfhack_mock.run_script_with_env(nil, 'df-ai/embark', {module = true})
+    local config = {random_embark = true, embark_mode = 'finder', world_size = 1,
+        world_history = 2, world_minerals = 3, embark_options = {DimensionX = 3,
+        DimensionY = 2, AquiferLight = 0, AquiferHeavy = 0, Savagery = 0, Soil = 2}}
+    local bot = Embark.new({config = config})
+    local labels = {}
+    dfhack_mock.screen = {
+        getWindowSize = function() return 128, 64 end,
+        readTile = function(col, row) return {ch = (labels[row] or ''):byte(col + 1)} end,
+    }
     keys_sent = {}
-    pcall(function() e:on_viewscreen() end)
-    check(df_mock.gps.mouse_x == 98 and df_mock.gps.mouse_y == 36,
-        'quick-start click scales to 170x64 (98,36), got '
-        .. df_mock.gps.mouse_x .. ',' .. df_mock.gps.mouse_y)
-    check(keys_sent[#keys_sent] == '_MOUSE_L', 'mouse click injected')
-
-    -- reference grid reproduces the original 92,37 measurement
-    df_mock.global.game.main_interface.help.open = true
-    local e3 = Embark2.new({ config = { random_embark = true } })
-    df_mock.gps.dimx = 160
-    df_mock.gps.dimy = 66
-    pcall(function() e3:on_viewscreen() end)
-    check(df_mock.gps.mouse_x == 92 and df_mock.gps.mouse_y == 37,
-        'reference 160x66 grid reproduces the measured (92,37), got '
-        .. df_mock.gps.mouse_x .. ',' .. df_mock.gps.mouse_y)
+    cur_screen_mock = {}
+    check(not bot:dismiss_popup() and #keys_sent == 0,
+        'no arrival button: no blind click')
+    labels[41] = '                         Okay'
+    bot:dismiss_popup()
+    check(df_mock.gps.mouse_y == 41 and keys_sent[#keys_sent] == '_MOUSE_L',
+        'arrival uses the visible Okay button in the lower half')
+    labels = {}
+    local world = df_mock.global.world
+    local previous_state, previous_data = world.worldgen_status, world.world_data
+    cur_screen_mock = {mode=0, menu_line_id=dfvec({1,2,3})}
+    labels[35] = 'Start new game in existing world'
+    labels[38] = 'Create new world'
+    bot:handle_title(cur_screen_mock)
+    check(df_mock.gps.mouse_y == 35, 'selects an existing world by its 53.16 label')
+    labels, keys_sent = {}, {}
+    world.worldgen_status = {state = 0}
+    world.world_data = {world_width = 33, world_height = 33}
+    local screen = {doing_simple_params = 1}
+    cur_screen_mock = screen
+    labels[60] = '    Create world'
+    labels[25] = '              Okay'
+    bot:handle_new_region(screen)
+    check(df_mock.gps.mouse_y == 25 and not screen.simple_history, 'welcome blocks world creation')
+    labels[25] = nil
+    bot:handle_new_region(screen)
+    check(screen.simple_history == 2 and screen.simple_world_size == 1 and screen.simple_minerals == 3
+        and df_mock.gps.mouse_y == 60, 'worldgen applies settings before clicking Create world')
+    world.worldgen_status.state = 10
+    bot:handle_new_region(screen)
+    check(#keys_sent == 2, 'finalization does not click before Play now appears')
+    labels = {[22] = '   Play now!'}
+    bot:handle_new_region(screen)
+    bot:handle_new_region(screen)
+    check(#keys_sent == 3 and df_mock.gps.mouse_y == 22 and bot.export_pending,
+        'world report accepted once and export expected')
+    screen = {find_block_x = -1, setting_up_map_timer = 0, animating_quick_start_timer = 0,
+        find_param = {}, find_missed_param = {}, find_results = -1}
+    cur_screen_mock = screen
+    local help = df_mock.global.game.main_interface.help
+    help.open = true
+    labels = {[17] = 'Start tutorial', [21] = 'Skip tutorial', [61] = 'Find embark location'}
+    bot:handle_site(screen)
+    check(df_mock.gps.mouse_y == 21, 'finder skips tutorial instead of picking a random map')
+    config.embark_mode = 'quick'
+    Embark.new({config = config}):handle_site(screen)
+    check(df_mock.gps.mouse_y == 17, 'explicit quick mode uses the visible tutorial button')
+    config.embark_mode = 'finder'
+    help.open = false
+    bot:handle_site(screen)
+    check(df_mock.gps.mouse_y == 61, 'opens finder from bottom bar')
+    screen.doing_site_finder = true
+    labels = {[37] = ' Begin'}
+    bot:handle_site(screen)
+    check(screen.find_param.DimensionX == 3 and screen.find_param.DimensionY == 2
+        and screen.find_param.Savagery == 0 and screen.find_param.AquiferHeavy == 0
+        and screen.find_param.Soil == 2 and screen.find_param.Rain == -1, 'finder options match config')
+    screen.find_block_x, screen.find_results = 0, 1
+    bot:handle_site(screen)
+    check(not bot.target and #keys_sent == 7, 'no duplicate clicks during search')
+    screen.find_block_x, screen.find_block_y, screen.find_results = -1, 0, 1
+    screen.find_missed_param.Soil = true
+    screen.find_ax, screen.find_ay = 15, 17
+    screen.find_mm_sx, screen.find_mm_sy = 6, 11
+    screen.find_mm_ex, screen.find_mm_ey = 8, 12
+    bot:handle_site(screen)
+    check(screen.zoom_cent_x == 246 and screen.zoom_cent_y == 283 and screen.embark_dx == 3
+        and screen.embark_dy == 2, 'partial match with missed soil uses native local offsets')
+    labels = {[56] = 'Click "Embark" to place', [61] = '         Embark    Show elevation'}
+    bot:handle_site(screen)
+    check(df_mock.gps.mouse_y == 61, 'clicks Embark button instead of instruction text')
+    screen.choosing_embark = true
+    screen.location = {embark_pos_min = {x = 245, y = 283}, embark_pos_max = {x = 248, y = 284}}
+    bot:handle_site(screen)
+    check(#keys_sent == 8, 'waits for exact site preview')
+    screen.location.embark_pos_min.x = 246
+    bot:handle_site(screen)
+    bot:handle_site(screen)
+    check(#keys_sent == 9 and df_mock.gps.mouse_x == 64 and df_mock.gps.mouse_y == 32,
+        'confirms exact rectangle only once')
+    screen.find_missed_param.AquiferHeavy = true
+    bot:reset()
+    screen.doing_site_finder = true
+    labels = {[37] = ' Begin'}
+    bot:handle_site(screen)
+    bot:handle_site(screen)
+    check(bot.retry_pending and screen.find_param.Soil == -1 and screen.find_param.AquiferHeavy == 0
+        and screen.find_param.Savagery == 0, 'retry drops soft preferences, not safety filters')
+    bot:handle_site(screen)
+    check(bot.stopped and not bot.target, 'rejects an unmatched aquifer preference')
+    bot:reset()
+    config.embark_allow_wilderness = true
+    screen.find_missed_param.Savagery = true
+    bot:handle_site(screen)
+    bot:handle_site(screen)
+    check(screen.find_param.Savagery == 1 and screen.find_param.AquiferHeavy == 0,
+        'optional wilderness fallback keeps aquifer constraints')
+    world.worldgen_status, world.world_data = previous_state, previous_data
+    dfhack_mock.screen = nil
 end
 
--- ============================================================
 -- 5. Plan setup retry (setup_done must depend on success)
 -- ============================================================
 print('--- Plan setup retry ---')
@@ -645,7 +722,8 @@ do
     local ok_cmp = pcall(function() return plant_id >= 0 end)
     check(ok_cmp and ok_cmp, 'plant_id >= 0 no longer throws (was: compare number with string)')
     local flags = {[5]=true,[7]=true,[0]=true,[1]=true,[2]=true,[3]=true}
-    local plot = {plant_id={[0]=-1,-1,-1,-1}}
+    local plot = {plant_id={[0]=-1,-1,-1,-1}, stage=0,
+        getBuildStage=function(self) return self.stage end, getMaxBuildStage=function() return 1 end}
     local room = {type='farmplot', bld_id=5, min={x=1,y=2}, pos=function() return {} end}
     local farm = Stocks.new({plan={rooms={room}}})
     farm.plant_edible = function() return true end
@@ -654,12 +732,34 @@ do
     df_mock.building_farmplotst = {is_instance=function() return true end}
     df_mock.global.world.items = {all=dfvec({})}
     df_mock.global.world.raws.plants.all = dfvec({{id='PLUMP',flags=flags}})
+    farm:farm_setup()
+    check(plot.plant_id[0] == -1, 'no planting before field construction finishes')
+    plot.stage = 1
     dfhack_mock.run_command_silent = function() return 'autofarm: on\n' end
     farm:farm_setup()
     check(plot.plant_id[0] == -1, 'autofarm retains crop control')
     dfhack_mock.run_command_silent = function() return 'autofarm: off\n' end
     farm:farm_setup()
     for season=0,3 do check(plot.plant_id[season]==0, 'crop zero in season '..season) end
+    local function stack(kind, amount, forbidden)
+        return {getType=function() return df_mock.item_type[kind] end, stack_size=amount,
+            flags={forbid=forbidden}, mat_type=1, mat_index=0}
+    end
+    df_mock.global.world.items.all = dfvec({stack('SEEDS', 12), stack('SEEDS', 8, true),
+        stack('PLANT', 5), stack('DRINK', 10), stack('LIQUID_MISC', 15)})
+    farm._plant_memo = {['1:0']=0}
+    local seeds, grown = farm:plant_census()
+    check(seeds[0] == 12 and grown[0] == 5, 'farm census counts usable stack sizes')
+    -- Real item flags reject removed members instead of returning nil.
+    for _, item in ipairs(df_mock.global.world.items.all) do
+        setmetatable(item.flags, {__index=function(_, key)
+            if key == 'in_chest' then error('item_flags.in_chest no longer exists') end
+        end})
+    end
+    farm:count_stocks()
+    check(farm.count_free.drink == 10, 'miscellaneous liquids are not drink stocks')
+    check(farm.count_free.seeds == 12 and farm.count_free.plants == 5,
+        '53.16 stocks count usable supplies without reading removed flags')
     df_mock.building, df_mock.building_farmplotst, dfhack_mock.run_command_silent = old_find, old_plot, old_cmd
 end
 
@@ -883,8 +983,8 @@ do
         'no plan/furnish onStateChange handlers registered (r3.4 drove the queues from them)')
     check(p.bg_idx_generic ~= nil and p.bg_idx_generic >= 2,
         'queue advanced past task 1 WITHOUT any viewscreen change')
-    check(#p.tasks_generic >= 2,
-        'want_dig converted: dig_room queued (' .. #p.tasks_generic .. ' tasks)')
+    check(r.status ~= 'plan' and not r.queue_dig,
+        'want_dig converted without waiting for a viewscreen change')
 
     -- drain the queue
     for _ = 1, 8 do p:update() end
@@ -941,6 +1041,34 @@ do
     check(#p2.tasks_generic == 1 and p2.tasks_generic[1].type == 'check_idle',
         'broken task dropped; persistent check_idle survived ('
         .. #p2.tasks_generic .. ' tasks left)')
+end
+
+print('--- Bounded task throughput ---')
+do
+    local Plan = dfhack_mock.run_script_with_env(nil, 'df-ai/plan', {module=true})
+    local p = Plan.new({})
+    p.setup_done = true
+    local visited, furniture = {}, {}
+    for i=1,96 do
+        p.tasks_generic[i] = {type='probe', id=i}
+        p.tasks_furniture[i] = {type='probe', id=i}
+    end
+    p._run_generic_task = function(_, t) visited[t.id]=true; return false end
+    p._run_furniture_task = function(_, t) furniture[t.id]=true; return false end
+    p.search_metal = function() end
+    for _=1,4 do p:update() end
+    local count, fcount = 0,0
+    for _ in pairs(visited) do count=count+1 end
+    for _ in pairs(furniture) do fcount=fcount+1 end
+    check(count==96 and fcount==96, '96-task queues visited in four updates, without viewscreen changes')
+    local old_clock, now, calls = os.clock, 0, 0
+    os.clock = function() now=now+0.010; return now end
+    p.bg_idx_generic = 1
+    p._run_generic_task = function() calls=calls+1; return false end
+    local ok, err = pcall(function() p:process_tasks_generic(32) end)
+    os.clock = old_clock
+    check(ok and calls==1 and p.bg_idx_generic==2,
+        '8ms CPU budget yields after expensive task, preserving cursor: '..tostring(err))
 end
 
 print('--- r3.5: stocks act() furniture routing + print rate limit ---')
@@ -1212,6 +1340,15 @@ do
         check(#pl.tasks_generic >= 1
             and pl.tasks_generic[1].type == rooms_mod_r.TASK_TYPE.construct_stockpile,
             'construct_stockpile task NOT dropped (dispatch resolved)')
+        local request
+        dfhack_mock.buildings.constructBuilding = function(spec)
+            request = spec
+            return {id=42}
+        end
+        local field = rooms_mod_r.room.new('farmplot', sp.min, sp.max, {})
+        check(pl:try_construct_farmplot(field) and field.bld_id == 42 and not request.abstract
+            and request.type == df_mock.building_type.FarmPlot and request.width == 3,
+            'farm uses native construction filters instead of an abstract building')
 
         -- (3) source-scan: known-bad v50 API names must never return.
         -- Auto-vivifying mocks cannot catch dangling df.* names — the
@@ -1413,6 +1550,38 @@ do
         'DIG_CANCEL_DAMP immediately unpauses (plan re-digs this tick)')
     check(tagged3 == 0, 'dig-cancel does not trigger tag_enemies')
 
+    -- Arrival is modal on dwarfmode itself, independent of pause_state.
+    local popups = {{text = 'You have arrived'}}
+    df_mock.global.world.status.popups = popups
+    local view = {}
+    local old_screen, old_type = dfhack_mock.gui.getCurViewscreen, df_mock.viewscreen_dwarfmodest
+    local gui = require('gui')
+    local old_input = gui.simulateInput
+    dfhack_mock.gui.getCurViewscreen = function() return view end
+    df_mock.viewscreen_dwarfmodest = {is_instance = function(_, s) return s == view end}
+    gui.simulateInput = function(s, key)
+        if s == view and key == 'CLOSE_MEGA_ANNOUNCEMENT' then table.remove(popups) end
+    end
+    check(ai3:unpause() and #popups == 0 and not df_mock.global.pause_state,
+        'arrival modal is dismissed even with pause_state false')
+    check(not ai3:unpause(), 'no input needed after the popup is gone')
+    popups[1] = {text='You have arrived'}
+    local old_embark, clicks = ai3.embark, 0
+    gui.simulateInput = function() end -- legacy key ignored by DF 53
+    ai3.embark = {dismiss_popup=function() clicks=clicks+1; table.remove(popups) end}
+    check(ai3:unpause() and #popups == 0 and clicks == 1,
+        'mouse confirmation handles the ignored legacy close key')
+    popups[1] = {text='You have arrived'}
+    ai3.embark.dismiss_popup = function() clicks=clicks+1 end
+    check(not ai3:unpause() and #popups == 1 and clicks == 2,
+        'ignored input is bounded and is not reported as an unpause')
+    dfhack_mock.gui.getCurViewscreen = function() return {} end
+    check(not ai3:unpause() and clicks == 2,
+        'an unrelated screen is never clicked to dismiss a modal')
+    ai3.embark = old_embark
+    gui.simulateInput = old_input
+    dfhack_mock.gui.getCurViewscreen, df_mock.viewscreen_dwarfmodest = old_screen, old_type
+
     -- megabeast: tag_enemies fires, still unpauses (DO_MEGA path)
     df_mock.global.pause_state = true
     df_mock.global.world = {
@@ -1467,6 +1636,10 @@ do
     _G.ai_enabled = true
     _G.the_ai = ai3
     ai3.config.random_embark = true
+    ai3.embark = {export_pending = true}
+    ai3:on_state_change(_G.SC_WORLD_UNLOADED)
+    check(_G.the_ai == ai3 and _G.ai_enabled and not ai3.embark.export_pending,
+        'worldgen export preserves the watcher for exactly one unload')
     ai3:on_state_change(_G.SC_WORLD_UNLOADED)
     check(_G.the_ai == nil and _G.ai_enabled == false,
         'world unload with random_embark ON: still self-disables (no auto reload)')
@@ -1752,6 +1925,32 @@ do
         df_mock.global.cur_year = nil
         df_mock.global.cur_year_tick = nil
     end
+end
+
+print('--- Manager order scheduling ---')
+do
+    local compat = dfhack_mock.run_script_with_env(nil, 'df-ai/compat', {module=true})
+    local old_order, old_freq, old_world = df_mock.manager_order, df_mock.workquota_frequency_type, df_mock.global.world
+    df_mock.manager_order = {new=function() return {status={},frequency=-1} end}
+    df_mock.workquota_frequency_type = {OneTime=0, Daily=1}
+    local entries = {}
+    local vector = {insert=function(_,_,o) entries[#entries+1]=o end}
+    df_mock.global.world = {manager_orders={all=vector,manager_order_next_id=5}}
+    compat.order_is_valid = function() return true end
+    local order = compat.create_order{job_type=10,item_type=4,amount=6}
+    check(order.frequency==0 and order.status.validated and not order.status.active,
+        'finite manager batch has a valid OneTime schedule and awaits activation')
+    check(order.id==5 and order.amount_left==6 and entries[1]==order,
+        'scheduled batch is inserted with correct id and quantity')
+    local legacy = {frequency=-1,status={active=true},reaction_name=''}
+    local daily = {frequency=1,status={active=true},reaction_name=''}
+    df_mock.global.world.manager_orders.all = dfvec({legacy,daily})
+    local result = compat.sanitize_manager_orders()
+    check(result.repaired==1 and legacy.frequency==0 and not legacy.status.active,
+        'invalid legacy schedule repaired on load')
+    check(daily.frequency==1 and daily.status.active,
+        'valid user repeating order remains untouched')
+    df_mock.manager_order, df_mock.workquota_frequency_type, df_mock.global.world = old_order, old_freq, old_world
 end
 
 print(failures == 0 and '=== ALL UNIT TESTS PASS ==='

@@ -243,7 +243,6 @@ local function classify_item(item)
     if t == IT.SKIN_TANNED then return 'leather' end
     if t == IT.SIEGEAMMO then return 'ammo_combat' end
     if t == IT.COIN then return 'coins' end
-    if t == IT.LIQUID_MISC then return 'drink' end
     if t == IT.BOOK then return 'book' end
 
     -- r3.9: C++ Watch keys the old classifier missed
@@ -347,15 +346,15 @@ end
 
 -- C++ Stocks::is_item_free parity (r3.10). An item only counts as
 -- usable stock when the fort can actually use it: not the merchant's,
--- not built into a construction, not forbidden/dumped, not sitting in
--- an infirmary chest, not in a non-hauling job, not worn (hauled is
+-- not built into a construction, not forbidden/dumped, not spoiled,
+-- not in a non-hauling job, not worn (hauled is
 -- fine), and containers only count when EMPTY (a barrel full of drink
 -- is not a free barrel).
 local function is_item_free(item)
     local ok, free = pcall(function()
         local f = item.flags
         if f.trader or f.construction or f.encased or f.removed
-            or f.forbid or f.dump or f.in_chest then
+            or f.forbid or f.dump or f.garbage_collect or f.rotten or f.on_fire then
             return false
         end
         if f.in_job then
@@ -956,7 +955,8 @@ function Stocks:farm_setup()
     for _, r in ipairs(self.ai.plan.rooms) do
         if r.type == 'farmplot' and r.bld_id and r.bld_id >= 0 then
             local bld = df.building.find(r.bld_id)
-            if bld and df.building_farmplotst:is_instance(bld) then
+            if bld and df.building_farmplotst:is_instance(bld)
+                and bld:getBuildStage() >= bld:getMaxBuildStage() then
                 table.insert(plots, { room = r, bld = bld })
             end
         end
@@ -1008,7 +1008,7 @@ function Stocks:plant_census()
     if items then
         for _, item in ipairs(items) do
             local t = item:getType()
-            if t == IT.SEEDS or t == IT.PLANT then
+            if (t == IT.SEEDS or t == IT.PLANT) and is_item_free(item) then
                 local ck = item.mat_type .. ':' .. item.mat_index
                 local pi = memo[ck]
                 if pi == nil then
@@ -1027,11 +1027,8 @@ function Stocks:plant_census()
                     memo[ck] = pi
                 end
                 if pi >= 0 then
-                    if t == IT.SEEDS then
-                        seeds[pi] = (seeds[pi] or 0) + 1
-                    else
-                        grown[pi] = (grown[pi] or 0) + 1
-                    end
+                    local counts = t == IT.SEEDS and seeds or grown
+                    counts[pi] = (counts[pi] or 0) + math.max(1, item.stack_size or 1)
                 end
             end
         end

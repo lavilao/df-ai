@@ -78,8 +78,8 @@
 			"temple": [1, 8]
 		},
 		"generic01_outdoor_farm": {
-			"food": [0, 30],
-			"cloth": [0, 30]
+			"food": [0, 1],
+			"cloth": [0, 1]
 		},
 		"generic01_stockpile": {
 			"ammo": [1, 1],

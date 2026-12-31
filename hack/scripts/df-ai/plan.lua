@@ -227,8 +227,10 @@ function Plan:update()
     -- never advanced a single task: rooms were placed, then nothing.
     -- No dig designations, no constructions, no furnishing —
     -- "the dwarves don't seem to do anything".
-    self:process_tasks_generic(math.min(8, 2 + math.floor(#self.tasks_generic / 24)))
-    self:process_tasks_furniture(1)
+    -- Aim to visit an ordinary queue within four 240-tick updates, not
+    -- several game days. Each queue also has an 8ms CPU budget below.
+    self:process_tasks_generic(math.min(32, math.max(8, math.ceil(#self.tasks_generic / 4))))
+    self:process_tasks_furniture(math.min(32, math.max(4, math.ceil(#self.tasks_furniture / 4))))
 
     -- r3.13: C++ Plan::start_ore_search consumer (rule 18 only set the
     -- flag before this: the metal industry never got raw ore)
@@ -439,7 +441,6 @@ function Plan:plan_setup()
         entrance = entrance,
         log = function(msg) self:_log(msg) end,
         wagon_tiles = wagon_tiles,
-        max_tries = tonumber(self.ai and self.ai.config and self.ai.config.placement_max_tries),
     })
     if not ok or not builder then
         dfhack.printerr('[df-ai] blueprint builder failed to start: ' .. tostring(builder))
@@ -512,8 +513,7 @@ function Plan:_finish_setup()
     table.sort(summary)
     self:_log('layout: ' .. table.concat(summary, ', '))
     self:_log('placement stats: ' .. (stats and stats.placed or 0)
-        .. ' blueprints, ' .. (stats and stats.tries or 0) .. ' tries'
-        .. (stats and stats.relaxed and ', RELAXED (no rock validation)' or ''))
+        .. ' blueprints, ' .. (stats and stats.tries or 0) .. ' tries')
     dfhack.println('[df-ai] Setup complete: ' .. #self.rooms .. ' rooms, '
         .. #self.corridors .. ' corridors, '
         .. #self.priority_rules .. ' priority rules')
@@ -714,13 +714,13 @@ function Plan:digroom(room, immediate)
     room._dig_stall = 0
     room._dig_last_remaining = nil
     room._dig_gave_up = nil
-    local designated = room:dig()
-    self:add_task(immediate and TASK_TYPE.dig_room_immediate
-        or TASK_TYPE.dig_room, room)
-
+    -- Mark the room first to break cycles, then designate the access route.
     for _, ap in ipairs(room.accesspath or {}) do
         self:digroom(ap, immediate)
     end
+    local designated = room:dig()
+    self:add_task(immediate and TASK_TYPE.dig_room_immediate
+        or TASK_TYPE.dig_room, room)
     -- linked input stockpiles (e.g. wood pile next to the carpenter)
     for _, r2 in ipairs(self.rooms) do
         if r2.workshop_room == room then
@@ -763,9 +763,9 @@ end
 -- Plan::update, which the event manager calls every 1000 ticks: when a
 -- queue is drained, the next update restarts it from the top, and a
 -- per-frame once-callback walks one task per frame until drained
--- again. This port processes a bounded batch per Plan:update call
--- (the AI wires plan updates every 25 ticks) with the same 1000-tick
--- restart cadence.
+-- update-driven bounded batches (Plan:update runs every 240 ticks).
+-- Each queue gets up to 8ms and 32 tasks per update; exhausted passes
+-- retain the C++ 1000-tick restart cadence.
 -- ============================================================
 
 local TICKS_PER_YEAR = 12 * 28 * 24 * 50
@@ -1092,7 +1092,11 @@ function Plan:_process_queue(which, budget)
     if self[idxfield] == nil or self[idxfield] < 1 then self[idxfield] = 1 end
 
     local n = 0
+    local deadline = os.clock() + 0.008
     while n < budget do
+        -- Always execute one task to guarantee progress. A single task
+        -- cannot be preempted, but no further work starts past the deadline.
+        if n > 0 and os.clock() >= deadline then return end
         if self[idxfield] > #tasks then
             -- drained: wait out the restart cadence, then begin a new pass
             local now = self:_tick_now()
@@ -1576,8 +1580,6 @@ end
 
 -- Generic building constructor. `r` is a room object providing min/max
 -- extents; falls back to canonical building size when they are equal.
--- `abstract` marks material-less buildings (stockpiles, farm plots) —
--- constructBuilding REQUIRES one of items/filters/abstract in 53.16.
 -- `items` is an optional list of df.item (constructWithItems — the
 -- C++ material-selection path: workshops get blocks→boulder→wood,
 -- furnaces fire-safe boulders, forges anvil+fire-safe boulder).
@@ -1955,11 +1957,10 @@ function Plan:try_construct_farmplot(r)
 
     local width = (r.max.x - r.min.x) + 1
     local height = (r.max.y - r.min.y) + 1
-    -- farm plots are abstract too (no materials, live-verified r3.6)
-    local bld = construct_at(r, df.building_type.FarmPlot, -1, -1, nil, width, height, true)
+    local bld = construct_at(r, df.building_type.FarmPlot, -1, -1, nil, width, height)
     if bld then
         r.bld_id = bld.id
-        self:_log('farm plot built at ' .. tostring(r.min.x) .. ','
+        self:_log('farm plot designated at ' .. tostring(r.min.x) .. ','
             .. tostring(r.min.y) .. ',' .. tostring(r.min.z)
             .. ' (bld ' .. bld.id .. ')')
         -- v50 farmplots plant via plant_id[season]; stocks module fills the crop
@@ -2977,11 +2978,14 @@ function Plan:getdiningroom(unit_id)
         end
     end
 
-    -- farm work rights (C++: 4 farmplot slots, indoor food/cloth first)
+    -- Keep the opening miners on underground access and food production.
     local farm_specs = {
         { 'food', false }, { 'cloth', false },
-        { 'food', true }, { 'cloth', true },
     }
+    if self.past_initial_phase then
+        farm_specs[3] = { 'food', true }
+        farm_specs[4] = { 'cloth', true }
+    end
     for _, spec in ipairs(farm_specs) do
         local plots = self.room_category['farmplot'] or {}
         local assigned = false

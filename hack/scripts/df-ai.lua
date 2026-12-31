@@ -68,7 +68,8 @@ end
 local function default_config()
     return {
         random_embark = true,
-        embark_mode = 'quick',
+        embark_mode = 'finder',
+        embark_allow_wilderness = true,
         -- prefer loading an existing fort save over starting a new fortress
         embark_continue_fort = true,
         random_embark_world = '',
@@ -90,9 +91,15 @@ local function default_config()
             DimensionY = 2,
             AquiferLight = 0,
             AquiferHeavy = 0,
-            Savagery = 2,
+            Savagery = 0,
+            Spirit = 1,
+            Soil = 2,
+            Rain = 1,
+            Temperature = 1,
         },
         world_size = 1,
+        world_history = 1,
+        world_minerals = 3,
         camera = true,
         fps_meter = true,
         manage_labors = 'autolabor',
@@ -195,6 +202,10 @@ function AI:on_state_change(sc)
     elseif sc == SC_MAP_UNLOADED then
         self:shutdown()
     elseif sc == SC_WORLD_UNLOADED then
+        if self.embark and self.embark.export_pending then
+            self.embark.export_pending = false
+            return
+        end
         -- C++ parity (ai.cpp): "world unloaded, disabling self". The old
         -- build tore ALL state down the moment the save went away —
         -- without this, Lua globals from the previous world (population
@@ -220,6 +231,7 @@ end
 
 function AI:startup()
     if not ai_enabled then return end
+    if self.embark then self.embark.export_pending = false end
     debug_log('AI starting up')
     -- only (re)load modules if missing — startup can run after init()
     -- already created them, and re-loading would discard module state
@@ -294,7 +306,6 @@ function AI:startup()
     if self.camera then safe(function() self.camera:startup() end, 'camera startup') end
     safe(function() self:register_repeating_tasks() end, 'repeating tasks')
     safe(function() self:unpause() end, 'unpause')
-    safe(function() self:dismiss_popups() end, 'popup dismiss')
     -- C++ parity (embark setup): the old build disabled the minimap
     -- overlay right after embark ("disabling minimap."). The overlay
     -- redraws every frame and it steals the corner of the screen the
@@ -650,30 +661,43 @@ function AI:register_repeating_tasks()
     self:arm_unpause_watch()
 end
 
--- v50 shows modal popups over the map on load (e.g. "You have arrived",
--- tutorial prompts). They pause/block the game; dismiss whatever sits on
--- top of the map for a few seconds after startup.
-function AI:dismiss_popups()
-    local tries = 0
-    local function dismiss()
-        tries = tries + 1
-        if tries > 6 then return end
-        local ok, view = pcall(function() return dfhack.gui.getCurViewscreen(true) end)
-        if ok and view and not df.viewscreen_dwarfmodest:is_instance(view) then
-            local gui = require('gui')
-            pcall(gui.simulateInput, view, 'LEAVESCREEN')
-            pcall(gui.simulateInput, view, 'SELECT')
-            dfhack.timeout(25, 'frames', dismiss)
-        end
-    end
-    dfhack.timeout(40, 'frames', dismiss)
+-- A mega-announcement is a modal on dwarfmode, not a separate viewscreen.
+-- Never send a generic Escape/Select pair to an unrelated screen.
+local function has_popup()
+    local status = df.global.world.status
+    return status and status.popups and #status.popups > 0
 end
 
 function AI:unpause()
     -- direct state write — the old "multicmd resume; resume" commands
-    -- no longer exist in DFHack 50+
+    -- no longer exist in DFHack 50+. Like C++ AI::unpause(), also
+    -- dismiss modal popups: the "You have arrived" popup blocks the
+    -- simulation even when pause_state is already false.
+    local acted = false
+    if has_popup() then
+        local popups = df.global.world.status.popups
+        local view = dfhack.gui.getCurViewscreen()
+        if view and df.viewscreen_dwarfmodest:is_instance(view) then
+            local gui = require('gui')
+            -- Let DF dismiss the popup and release it, rather than dropping
+            -- the owning pointer from the vector. Bound retries if input is ignored.
+            for _ = 1, math.min(#popups, 8) do
+                local before = #popups
+                gui.simulateInput(view, 'CLOSE_MEGA_ANNOUNCEMENT')
+                if #popups == before and self.embark then
+                    self.embark:dismiss_popup()
+                end
+                if #popups >= before then break end
+                acted = true
+                if #popups == 0 then break end
+            end
+        end
+    end
     if df.global.pause_state then
         df.global.pause_state = false
+        acted = true
+    end
+    if acted then
         self.last_unpause_tick = (self.last_unpause_tick or 0) + 1
         return true
     end
@@ -716,7 +740,9 @@ function AI:arm_unpause_watch()
             self.unpause_watch_armed = false
             return
         end
-        local ok, paused = pcall(function() return df.global.pause_state end)
+        local ok, paused = pcall(function()
+            return df.global.pause_state or has_popup()
+        end)
         if ok and paused then
             -- C++ parity (pause.cpp): "pause without an event" — the game
             -- paused without a PAUSE-flagged announcement backing it.
@@ -730,9 +756,9 @@ function AI:arm_unpause_watch()
             -- after ~5 seconds stuck paused, force unpause + dismiss popups
             if self.paused_frames >= 300 then
                 self.paused_frames = 0
-                safe(function() self:unpause() end, 'watchdog unpause')
-                safe(function() self:dismiss_popups() end, 'watchdog popups')
-                debug_log('watchdog: force-unpaused the game (was stuck paused)')
+                safe(function()
+                    if self:unpause() then debug_log('watchdog: handled pause or popup') end
+                end, 'watchdog unpause')
             end
         else
             self.paused_frames = 0
@@ -1193,6 +1219,8 @@ Config file: dfhack-config/df-ai.json
                             default because stocks.lua also orders clothes;
                             each has its own dfhack_tools_<name> key)
   embark_continue_fort      true — prefer loading your latest fort save
+  embark_mode               'finder' (default) | 'quick' | 'scored'
+  world_size, world_history, world_minerals   presets 0-4 (defaults 1, 1, 3)
   camera                    true — camera follows interesting events
                             (yields for ~2 min whenever you pan manually)
   trade_confirm             false — auto-press Trade after marking goods;

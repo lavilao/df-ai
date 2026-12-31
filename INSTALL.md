@@ -1,5 +1,14 @@
 # Installing df-ai for Dwarf Fortress 53.16 (DFHack 53.16-r3)
 
+## Planificación de fortalezas nuevas
+
+El plan genérico reserva primero espacio subterráneo para carpintería, mampostería,
+cocina, destilería, dormitorio y una granja de alimentos. Si falta alguna de estas
+salas, el bot reintenta la planificación sin omitir las comprobaciones del terreno.
+El bot calcula automáticamente cuántos intentos dedicar a la expansión según
+el tamaño del mapa. Reserva como máximo un 10 % para los exteriores aleatorios.
+Las partidas con un plano guardado conservan su distribución.
+
 ## Instalación rápida (español)
 
 **No hay nada que compilar** — df-ai es ahora un plugin 100% Lua.
@@ -30,12 +39,10 @@
 > **Embark automático (nuevo)**: con `enable df-ai` activo, df-ai conduce el
 > flujo pre-fortaleza: título → crear mundo → worldgen → "Play now!" →
 > tipo Fortress → selección de sitio → Embark → "Play Now". Sigue los
-> mensajes `[df-ai embark]` en la consola; si un paso no avanza solo (la
-> inyección de input depende del entorno), la consola te dice exactamente
-> qué botón pulsar — como máximo 1-2 clicks. Config en
-> `dfhack-config/df-ai.json`: `embark_mode` = `"quick"` (el juego elige el
-> sitio, 100% automático) o `"scored"` (df-ai puntúa todos los tiles del
-> mundo y elige el mejor: tierra, calmado, no malvado, vegetado, templado).
+> mensajes `[df-ai embark]` en la consola. Para usar el buscador nativo en
+> una instalación anterior, cambia `embark_mode` de `"quick"` a `"finder"` en
+> `dfhack-config/df-ai.json` y revisa `embark_options`: `Savagery: 0` busca
+> zonas tranquilas, mientras que `Savagery: 2` busca zonas salvajes.
 > Si ya estás dentro de una fortaleza, `enable df-ai` arranca el AI al
 > momento.
 
@@ -105,17 +112,25 @@ labors, queue manager orders, and watch stocks. Configuration lives in
 ### Auto-embark
 
 With `enable df-ai` active from the title screen, df-ai drives the whole
-pre-fortress flow: worldgen guidance, "Play now!" after worldgen, Fortress
-mode, site selection, Embark, and Play Now. Watch the `[df-ai embark]`
-console messages — if a step cannot advance on its own (input injection
-depends on the environment), the console tells you exactly which button
-to click (at most 1-2 clicks).
+pre-fortress flow, including world generation and site selection. Check the
+`[df-ai embark]` console messages if the flow stops. Automatic button detection
+uses English screen labels. Choose manually or run `df-ai embark` to retry.
 
 Config options in `dfhack-config/df-ai.json`:
-- `embark_mode`: `"quick"` (default — the game's quick start picks a
-  forested mineral-rich site, fully automatic) or `"scored"` (df-ai scores
-  every world tile — land, calm, not evil, vegetated, temperate — writes
-  the best embark rectangle into the site screen, then presses Embark).
+- `embark_mode`: `"finder"` (default for new configs) uses the game's site
+  finder. `"quick"` selects the tutorial start if offered, otherwise the finder.
+  `"scored"` uses regional terrain scoring without native finder filters.
+- `world_size`, `world_history` and `world_minerals` select the game's presets
+  from 0 to 4. Defaults: 1 (Smaller), 1 (50 years), 3 (Frequent).
+- Existing configs keep their mode and options. To opt into the new defaults,
+  set `"embark_mode": "finder"` and remove the old `embark_options` object
+  before enabling the script, or set your own finder preferences:
+
+  ```json
+  {"DimensionX":3,"DimensionY":2,"AquiferLight":0,"AquiferHeavy":0,
+   "Savagery":0,"Spirit":1,"Soil":2,"Rain":1,"Temperature":1}
+  ```
+
 - `random_embark`: set to `false` to disable auto-embark entirely.
 
 ### Port status (what to expect)
@@ -145,14 +160,13 @@ With `enable df-ai` active at the title screen:
 - **World present, no fort**: "Start Playing" → first world → Fortress.
 - **No saves at all**: "Create New World" → world generation runs
   automatically → "Play now!" → Fortress.
-- The site screen runs a quick start (the game's own recommended site) or,
-  if that dialog is unavailable, our scored site selection (calm, non-evil,
-  vegetated, temperate land — the chosen tile's raw values are printed to
-  the console).
-- On the embark screen the last green **[Embark]** button may need one
-  manual click on some setups — the console tells you when. Once the map
-  loads, the AI takes over: `[df-ai] AI starting up` → templates → rooms →
-  digging.
+- Finder mode retries once without soil and climate preferences if necessary.
+  If Calm was unavailable, the retry requests Wilderness, not Untamed Wilds.
+  Set `"embark_allow_wilderness": false` to keep Calm mandatory.
+- Finder mode uses the local rectangle reported by DF. It checks the preview
+  before confirming and stops for manual selection if the finder reports a
+  missed aquifer, savagery or spirit preference. Other criteria are preferences,
+  not guarantees. Once the map loads the fortress AI takes over.
 
 ### Why Lua? (for former C++ users)
 

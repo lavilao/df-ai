@@ -258,13 +258,11 @@ end
 local Actions = {}
 
 function Actions.dig(plan, r)
-    plan:wantdig(r, r.outdoor and 1 or 0)
-    return true
+    return plan:wantdig(r, r.outdoor and 1 or 0) ~= false
 end
 
 function Actions.dig_immediate(plan, r)
-    plan:digroom(r, true)
-    return true
+    return plan:digroom(r, true) ~= false
 end
 
 function Actions.unignore_furniture(plan, r)

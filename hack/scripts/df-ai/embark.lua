@@ -1,23 +1,4 @@
 --@module = true
--- embark.lua — automatic embark for df-ai on DF 53.16 / DFHack 53.16-r3
---
--- Restores the "random embark" behavior of the original C++ df-ai: with
--- `enable df-ai` active at the title screen, df-ai drives the pre-fortress
--- flow —
---     title -> (new world if needed) -> worldgen -> game type: Fortress
---          -> site selection (scored) -> Embark -> Play Now
--- and hands over to the fortress AI when the map loads (SC_MAP_LOADED).
---
--- Input strategy per screen, most-preferred first:
---   1. direct state writes (always works — worldgen params, embark
---      rectangle, zoom)
---   2. interface-key injection via gui.simulateInput (the same channel
---      DFHack keybindings use; works on a real display)
---   3. clear console instructions for the 1-2 clicks we cannot inject
---
--- The watcher is polled (repeat-util, see df-ai.lua) while no map is
--- loaded, so worldgen completion (which happens without a viewscreen
--- change) is also caught.
 
 local gui = require('gui')
 
@@ -42,13 +23,6 @@ end
 
 local function cur_screen()
     return dfhack.gui.getCurViewscreen(true)
-end
-
-local function focus_string()
-    local ok, f = pcall(dfhack.gui.getCurFocus, true)
-    if not ok then return '' end
-    if type(f) == 'table' then f = table.concat(f, '/') end
-    return f or ''
 end
 
 -- inject interface keys into the current screen
@@ -89,43 +63,81 @@ local function click_frac(fx, fy)
     return click_grid(math.floor(fx * dimx + 0.5), math.floor(fy * dimy + 0.5))
 end
 
-function Embark.new(ai)
-    local o = {
-        ai = ai,
-        -- debounce memory: which (screen, stage) pairs we already handled
-        handled = {},
-        announced_site = false,
-    }
-    setmetatable(o, Embark)
-    o:reset()
-    return o
+local function bounded(value, default, minimum, maximum)
+    return math.max(minimum, math.min(maximum, math.tointeger(value) or default))
 end
 
--- Reset per-screen debounce memory (call when leaving pre-game flow).
+local function read_buttons()
+    local width, height = dfhack.screen.getWindowSize()
+    local rows, chars = {}, {}
+    for row = 0, height - 1 do
+        for col = 0, width - 1 do
+            local tile = dfhack.screen.readTile(col, row)
+            local code = tile and tile.ch or 0
+            chars[col + 1] = code >= 32 and code < 127 and string.char(code) or ' '
+        end
+        rows[row] = table.concat(chars):lower()
+    end
+    return function(label, bottom)
+        local start, finish, step = 0, height - 1, 1
+        if bottom then start, finish, step = height - 1, height // 2, -1 end
+        for row = start, finish, step do
+            local first, last = rows[row]:find(label, 1, true)
+            if first then return (first + last) // 2 - 1, row end
+        end
+    end
+end
+
+function Embark.new(ai)
+    local instance = setmetatable({ai = ai}, Embark)
+    instance:reset()
+    return instance
+end
+
 function Embark:reset()
     self.handled = {}
-    self.announced_site = false
+    self.missing = 0
+    self.export_pending = false
+    self.retry_pending = false
+    self.target = nil
+    self.stopped = false
     self.title_tries = 0
-    self.gt_tries = 0
-    self.su_tries = 0
     self.last_title_mode = nil
     self.want_continue = nil
-    self.site_settle = nil
     self.guided_title = false
     self.guided_title_list = false
-    self.guided_gametype = false
-    self.guided_setup = false
 end
 
--- ============================================================
--- Tutorial suppression — the v50 first-time tutorial popup covers
--- the embark site screen and eats clicks/keys. This mirrors DFHack's
--- own hide-tutorials script: close the help popup, click through the
--- embark tutorial prompt, and opt out of all fortress popups.
--- ============================================================
+function Embark:stop(reason)
+    self.stopped = true
+    say(reason .. ' — select manually or retry with df-ai embark')
+end
+
+function Embark:press(action, col, row)
+    if not col then
+        self.missing = (self.missing or 0) + 1
+        if self.missing >= 15 then self:stop('button not found: ' .. action) end
+        return
+    end
+    self.missing = 0
+    local tries = self.handled[action] or 0
+    if tries >= 3 then return self:stop('no response: ' .. action) end
+    self.handled[action] = tries + 1
+    if tries == 0 then say(action) end
+    if not click_grid(col, row) then self:stop('input failed: ' .. action) end
+end
+
+-- DF 53's arrival announcement ignores the legacy close key. Click the
+-- actual modal button, never a fixed screen coordinate. The caller checks
+-- that a popup is present and dwarfmode is the topmost screen.
+function Embark:dismiss_popup()
+    local col, row = read_buttons()('okay', true)
+    if col then return click_grid(col, row) end
+    return false
+end
+
 function Embark:suppress_tutorial()
     pcall(function()
-        local help = df.global.game.main_interface.help
         local pi = df.global.plotinfo
 
         -- opt out of every fortress-mode tutorial popup (like
@@ -142,22 +154,6 @@ function Embark:suppress_tutorial()
             end
         end
 
-        if help and help.open then
-            -- skip the embark tutorial prompt the way hide-tutorials does:
-            -- switch to the plain message context and click its button
-            local scr = dfhack.gui.getCurViewscreen(true)
-            local fy = 0.348 -- row 23 on the 160x66 reference grid
-            if help.context == df.help_context_type.EMBARK_TUTORIAL_CHOICE then
-                help.context = df.help_context_type.EMBARK_MESSAGE
-                fy = 0.273 -- row 18 on the reference grid
-            end
-            if help.context == df.help_context_type.EMBARK_MESSAGE and scr then
-                df.global.gps.mouse_x = df.global.gps.dimx // 2
-                df.global.gps.mouse_y = math.floor(fy * df.global.gps.dimy + 0.5)
-                pcall(gui.simulateInput, scr, '_MOUSE_L')
-            end
-            help.open = false
-        end
     end)
 end
 
@@ -165,31 +161,6 @@ end
 -- Site scoring — the spirit of the old find_embark: pick a
 -- habitable, calm, non-evil, vegetated, temperate land tile.
 -- ============================================================
-
--- region_map is a region_map_entry** (x-major: region_map[x] is a pointer
--- to the column of entries for world x). In the DFHack Lua wrapper, rm[x]
--- double-dereferences and returns a region_map_entry wrapper for entry
--- (x, 0) — verified live on DF 53.16: rm[5].elevation works, but rm[5][7]
--- fails ("Cannot read field region_map_entry.7"). For y > 0 we take the
--- address of entry (x, 0) — df.sizeof(obj) returns (size, address) — and
--- reinterpret-cast to (x, y). sizeof(region_map_entry) = 112 on 53.16.
-local RM_SIZE = nil
-local function region_entry(rm, x, y)
-    local ok, e = pcall(function() return rm[x] end)
-    if not ok or not e then return nil end
-    if y == 0 then return e end
-    if not RM_SIZE then
-        local ok_s, sz = pcall(df.sizeof, df.region_map_entry)
-        if not ok_s or not sz or sz <= 0 then return nil end
-        RM_SIZE = sz
-    end
-    -- address of entry (x, 0); df.sizeof returns (size, address)
-    local ok_a, _, base = pcall(df.sizeof, e)
-    if not ok_a or not base or base == 0 then return nil end
-    local ok_e, e2 = pcall(df.reinterpret_cast, df.region_map_entry, base + y * RM_SIZE)
-    if ok_e then return e2 end
-    return nil
-end
 
 function Embark:score_sites()
     local world = df.global.world
@@ -211,7 +182,7 @@ function Embark:score_sites()
     local step = (w * h > 4000) and 2 or 1
     for x = 2, w - 2, step do
         for y = 2, h - 2, step do
-            local e = region_entry(wd.region_map, x, y)
+            local e = dfhack.maps.getRegionBiome(x, y)
             if e then
                 -- one bad tile read must not abort the whole scan
                 local ok, score, f1, f2, f3, f4, f5 = pcall(function()
@@ -274,58 +245,44 @@ function Embark:score_sites()
     return best
 end
 
--- Write the chosen site into the site-selection viewscreen.
-function Embark:select_site(screen)
-    local best = self:score_sites()
-    if not best then
-        say('could not read the world map — pick a site manually')
-        return false
-    end
-
-    local cfg = (self.ai and self.ai.config and self.ai.config.embark_options) or {}
-    local dx = math.max(1, math.min(cfg.DimensionX or 3, 16))
-    local dy = math.max(1, math.min(cfg.DimensionY or 2, 16))
-    -- center the embark rect inside the 16x16 local area of the region tile
-    local lx = math.floor((16 - dx) / 2)
-    local ly = math.floor((16 - dy) / 2)
-    local rx, ry = best.x, best.y
-
-    local ok, werr = pcall(function()
-        screen.location.region_pos.x = rx
-        screen.location.region_pos.y = ry
-        screen.location.embark_pos_min.x = rx * 16 + lx
-        screen.location.embark_pos_min.y = ry * 16 + ly
-        screen.location.embark_pos_max.x = rx * 16 + lx + dx - 1
-        screen.location.embark_pos_max.y = ry * 16 + ly + dy - 1
-        -- zoom the local view to our site
-        screen.zoomed_in = true
-        screen.zoom_cent_x = rx * 16 + 8
-        screen.zoom_cent_y = ry * 16 + 8
-    end)
-    if not ok then
-        dbg('select_site: write failed: ' .. tostring(werr))
-        say('failed to write embark location — pick a site manually')
-        return false
-    end
-
-    -- log the raw tile values too — if the flat-array indexing ever drifts,
-    -- the user's console report shows it immediately
-    local raw = ''
-    pcall(function()
-        raw = string.format(' [scan: elev %s evil %s sav %s veg %s temp %s | reread: %s %s %s %s]',
-            tostring(best.scan_elev), tostring(best.scan_evil), tostring(best.scan_sav),
-            tostring(best.scan_veg), tostring(best.scan_temp),
-            tostring(best.entry.elevation), tostring(best.entry.evilness),
-            tostring(best.entry.savagery), tostring(best.entry.vegetation))
-    end)
-    say(string.format('site selected: region (%d, %d), %dx%d, score %.0f%s (of %d tiles scanned)',
-        rx, ry, dx, dy, best.score, raw, best.samples or 0))
-    return true
+local function dimensions(options)
+    return bounded(options.DimensionX, 3, 1, 16), bounded(options.DimensionY, 2, 1, 16)
 end
 
--- ============================================================
--- Per-screen handlers
--- ============================================================
+local function missed_safety(screen)
+    for _, name in ipairs({'AquiferHeavy', 'AquiferLight', 'Savagery', 'Spirit'}) do
+        if screen.find_param[name] >= 0 and screen.find_missed_param[name] then return name end
+    end
+end
+
+function Embark:select_site(screen, options, scored)
+    local width, height = dimensions(options)
+    local left, top
+    if scored then
+        local best = self:score_sites()
+        if not best or best.scan_elev < 100 then return self:stop('no suitable land') end
+        left = best.x * 16 + (16 - width) // 2
+        top = best.y * 16 + (16 - height) // 2
+    else
+        left = screen.find_ax * 16 + screen.find_mm_sx
+        top = screen.find_ay * 16 + screen.find_mm_sy
+        local world = df.global.world.world_data
+        if left < 0 or top < 0 or left + width > world.world_width * 16
+            or top + height > world.world_height * 16
+            or screen.find_mm_ex - screen.find_mm_sx + 1 ~= width
+            or screen.find_mm_ey - screen.find_mm_sy + 1 ~= height then
+            return self:stop('invalid finder rectangle')
+        end
+        local missed = missed_safety(screen)
+        if missed then return self:stop('unmatched: ' .. missed) end
+    end
+    self.target = {left = left, top = top, width = width, height = height}
+    screen.doing_site_finder = false
+    screen.zoomed_in = true
+    screen.zoom_cent_x, screen.zoom_cent_y = left, top
+    screen.embark_dx, screen.embark_dy = width, height
+    say(('site at (%d,%d), %dx%d'):format(left, top, width, height))
+end
 
 function Embark:handle_title(screen)
     self:suppress_tutorial()
@@ -344,6 +301,7 @@ function Embark:handle_title(screen)
         self.last_title_mode = mode
         self.title_tries = 0
     end
+    if self.title_tries >= 10 then return self:stop('title menu did not advance') end
     self.title_tries = self.title_tries + 1
 
     -- Detect what the menu OFFERS. NOTE: the savegame_header_* vectors are
@@ -409,6 +367,17 @@ function Embark:handle_title(screen)
             end
         end
 
+        if dfhack.screen and dfhack.screen.readTile then
+            local find = read_buttons()
+            local label = 'create new world'
+            if choice == df.main_choice_type.Continue then
+                label = 'continue'
+            elseif choice == df.main_choice_type.Start then
+                label = find('start new game in existing world')
+                    and 'start new game in existing world' or 'start playing'
+            end
+            return self:press(label, find(label))
+        end
         if idx0 then
             -- v50 title buttons are MOUSE-driven: selected+SELECT alone does
             -- NOTHING (verified live on 53.16), but a gps-injected click at
@@ -477,224 +446,123 @@ function Embark:handle_title(screen)
 end
 
 function Embark:handle_new_region(screen)
-    -- worldgen_status.state: -1/0 = params screen, 1..10 = generating,
-    -- 11 = Done ("Play now!" report). NOTE: world_data.world_width > 0 is
-    -- NOT a valid completion check — it becomes true during generation.
-    local world = df.global.world
-    local gen_state = -1
-    pcall(function()
-        if world and world.worldgen_status then
-            gen_state = world.worldgen_status.state or -1
-        end
-    end)
-
-    -- If an abort prompt paused generation (e.g. a stray key during
-    -- worldgen), dismiss it so generation continues.
-    pcall(function()
-        if screen.abort_world_gen_dialogue and screen.abort_world_gen_dialogue ~= 0 then
-            screen.abort_world_gen_dialogue = 0
-            say('cleared worldgen abort prompt')
-        end
-    end)
-
-    if gen_state == 11 or (gen_state == 10 and self.nr_done_pending) then
-        -- worldgen finished: the [Play now!] report screen. NOTE: the
-        -- report screen appears while state is still 10 (Finalizing) in
-        -- 53.16 — state 11 is only reached later (if ever), so we treat
-        -- "state 10 seen for a while" as done.
-        if self.handled.play_now then return end
-        self.handled.play_now = true
-        say('world generated — going for quick start (Play now!)')
-        click_frac(0.050, 0.333) -- [Play now!] (bottom-left of the report)
-        send_keys('SELECT')
-        say('if nothing happened, click [Play now!] (bottom left of the worldgen report)')
-        return
-    end
-
-    if gen_state == 10 then
-        -- Finalizing; give it a few polls before declaring done
-        self.nr_done_pending = (self.nr_done_pending or 0) + 1
-        if self.nr_done_pending > 6 then
-            self.handled.play_now = nil -- allow the done branch next poll
+    local state = df.global.world.worldgen_status.state
+    if state == 10 or state == 11 then
+        if not self.handled['play world'] then
+            local col, row = read_buttons()('play now')
+            if not col then return end
+            self.export_pending = true
+            self:press('play world', col, row)
+            if self.stopped then self.export_pending = false end
         end
         return
     end
-
-    if gen_state >= 1 then
-        return -- generating; nothing to do
-    end
-
-    -- params screen (-1/0). CLICKS ONLY (a stray SELECT key here opens the
-    -- abort prompt and stalls worldgen — verified in earlier sessions).
-    -- First the welcome popup [Okay], then [Create world] with the default
-    -- worldgen params (writing simple_* params does not stick; the screen
-    -- re-syncs them from the selected preset).
-    if not self.handled.nr_announced then
-        self.handled.nr_announced = true
-        say('worldgen screen — creating a world (default params)')
-        local function try_create()
-            local st = -1
-            pcall(function()
-                st = df.global.world.worldgen_status.state or -1
-            end)
-            -- never click [Create world] once generation has started
-            if st < 1 then click_frac(0.661, 0.941) end
-        end
-        click_frac(0.501, 0.386) -- welcome popup [Okay] (harmless if absent)
-        dfhack.timeout(15, 'frames', function() click_frac(0.501, 0.386) end)
-        dfhack.timeout(40, 'frames', try_create) -- [Create world]
-        dfhack.timeout(90, 'frames', try_create) -- retry if the first was eaten
-    end
+    if state > 0 or screen.doing_simple_params ~= 1 then return end
+    local find = read_buttons()
+    if find('okay') then return self:press('dismiss welcome', find('okay')) end
+    local col, row = find('create world', true)
+    if not col then return end
+    local config = self.ai.config
+    screen.simple_world_size = bounded(config.world_size, 1, 0, 4)
+    screen.simple_history = bounded(config.world_history, 1, 0, 4)
+    screen.simple_minerals = bounded(config.world_minerals, 3, 0, 4)
+    self:press('create world', col, row)
 end
 
 function Embark:handle_game_type(screen)
-    self:suppress_tutorial()
-
-    self.gt_tries = (self.gt_tries or 0) + 1
-
-    -- Fortress is gametype DWARF_MAIN. NOTE: this screen has NO 'selected'
-    -- field in 53.16 (verified against df-structures) — selection is made
-    -- by clicking the Fortress box or pressing SELECT.
-    local idx = nil
-    pcall(function()
-        for i, gt in ipairs(screen.gametypes or {}) do
-            if gt == df.game_type.DWARF_MAIN then idx = i end
+    self.export_pending = false
+    for _, game_type in ipairs(screen.gametypes) do
+        if game_type == df.game_type.DWARF_MAIN then
+            return self:press('fortress mode', read_buttons()('fortress'))
         end
-    end)
-    if not idx then
-        if self.gt_tries == 1 then
-            say("choose 'Dwarf Fortress' mode to continue the auto-embark flow")
-        end
-        return
-    end
-    if self.gt_tries == 1 then
-        say('game type: Fortress')
-    end
-    -- cycle candidate positions for the Fortress box across polls (the
-    -- box position varies with layout; 0.358 is the 1280x800 measurement)
-    local candidates = {
-        { 0.494, 0.358 }, { 0.494, 0.310 }, { 0.494, 0.405 },
-        { 0.494, 0.445 }, { 0.494, 0.265 },
-    }
-    local c = candidates[((self.gt_tries - 1) % #candidates) + 1]
-    click_frac(c[1], c[2])
-    send_keys('SELECT')
-    if self.gt_tries >= 10 and not self.guided_gametype then
-        self.guided_gametype = true
-        say("if nothing happened, click the 'Dwarf Fortress' box")
     end
 end
 
-function Embark:handle_site(screen)
-    local mode = (self.ai and self.ai.config and self.ai.config.embark_mode) or 'quick'
+local finder_limits = {
+    Savagery = 2, Spirit = 2, Elevation = 2, Temperature = 2, Rain = 2, Drainage = 2,
+    FluxStone = 1, AquiferLight = 1, AquiferHeavy = 1, River = 1, Soil = 2, Clay = 1, Sand = 1,
+}
 
-    -- 'quick' mode: press the tutorial-choice dialog's [Start tutorial /
-    -- quick start] button — the game then picks a forested mineral-rich
-    -- site and runs the whole embark flow by itself. This is one click on
-    -- a DIALOG button (the input layer where programmatic clicks are
-    -- reliable), unlike the site screen's bottom bar.
-    if mode == 'quick' then
-        local help_open = false
-        pcall(function()
-            help_open = df.global.game.main_interface.help.open
-        end)
-        if help_open and not self.handled.quick_start then
-            self.handled.quick_start = true
-            say('quick start: letting the game pick a forested mineral-rich site')
-            -- [Start tutorial / quick start] button of the choice dialog
-            -- (57.5%, 56.1% of the screen on the reference grid)
-            click_frac(0.575, 0.561)
-            dfhack.timeout(10, 'frames', function() click_frac(0.575, 0.561) end)
-            dfhack.timeout(30, 'frames', function() click_frac(0.575, 0.561) end)
-            dfhack.timeout(80, 'frames', function() click_frac(0.575, 0.561) end)
-            return
-        end
-        if not help_open and not self.handled.quick_start then
-            -- popup already gone (dismissed earlier / opted out):
-            -- fall through to scored mode below
-            mode = 'scored'
-            if not self.handled.quick_missed then
-                self.handled.quick_missed = true
-                say('tutorial dialog not available — using scored site selection')
+function Embark:handle_site(screen)
+    self.retry_pending = false
+    if screen.find_block_x >= 0 or screen.setting_up_map_timer > 0
+        or screen.animating_quick_start_timer > 0 or self.handled['confirm site'] then return end
+    local mode = self.ai.config.embark_mode
+    local options = self.ai.config.embark_options or {}
+    if self.handled['begin search'] and not self.target then
+        if screen.find_block_y ~= 0 then return end
+        if (screen.find_results <= 0 or missed_safety(screen)) and not self.handled['retry finder'] then
+            local col, row = read_buttons()('begin')
+            if not col then return end
+            local changed = false
+            if self.ai.config.embark_allow_wilderness and screen.find_param.Savagery == 0
+                and screen.find_missed_param.Savagery then
+                screen.find_param.Savagery = 1
+                say('no calm match — trying wilderness, not untamed wilds')
+                changed = true
+            end
+            for _, name in ipairs({'Soil', 'Temperature', 'Rain', 'Drainage', 'Elevation'}) do
+                if screen.find_param[name] >= 0 then
+                    screen.find_param[name] = -1
+                    changed = true
+                end
+            end
+            if changed then
+                self.retry_pending = true
+                return self:press('retry finder', col, row)
             end
         end
+        if screen.find_results <= 0 then return self:stop('no finder results') end
+        if screen.find_results == 1 then say('partial match — checking safety preferences') end
+        return self:select_site(screen, options)
     end
-
-    -- 'scored' mode: pick our own site, place the rect, try to press Embark
-    self:suppress_tutorial()
-
-    -- select a scored site (idempotent: only announces once)
-    if not self.announced_site then
-        -- let the site screen settle for one poll first: scanning the
-        -- region map immediately after entry read STALE values (live
-        -- debugging showed tiles flipping from ocean to land after the
-        -- screen finished loading — score -1681 for a tile that reads
-        -- elevation 146 a moment later)
-        if not self.site_settle then
-            self.site_settle = true
-            return
+    local find = read_buttons()
+    if df.global.game.main_interface.help.open then
+        if mode == 'quick' and find('start tutorial') then
+            return self:press('quick start', find('start tutorial'))
         end
-        self.announced_site = true
-        self:select_site(screen)
-        -- The game shows an [Abort] button (instead of [Embark]) until a
-        -- selection is made through its own input flow, so simulate a drag
-        -- on the local map: the view is centered on our zoom_cent, i.e.
-        -- the map center IS our chosen site. Drag out a small rectangle.
-        local cx = df.global.gps.dimx // 2
-        local cy = df.global.gps.dimy // 2
-        pcall(function()
-            df.global.gps.mouse_x = cx
-            df.global.gps.mouse_y = cy
-            gui.simulateInput(screen, '_MOUSE_L_DOWN')
-            df.global.gps.mouse_x = cx + 18
-            df.global.gps.mouse_y = cy + 9
-            gui.simulateInput(screen, '_MOUSE_L_UP')
-        end)
-        say('embark rectangle placed — pressing Embark')
-        -- after the drag the [Embark] button appears; click it a few
-        -- frames later (give the game a moment to process the selection)
-        dfhack.timeout(15, 'frames', function() click_frac(0.706, 0.955) end)
-        dfhack.timeout(40, 'frames', function() click_frac(0.706, 0.955) end)
-        say('press the green [Embark] button (bottom right) if the screen did not advance')
+        if find('skip tutorial') then return self:press('skip tutorial', find('skip tutorial')) end
+        return self:press('dismiss embark help', find('okay'))
+    end
+    if self.handled['quick start'] then return end
+    local target = self.target
+    if not target then
+        if mode == 'scored' then return self:select_site(screen, options, true) end
+        if not screen.doing_site_finder then
+            return self:press('open finder', find('find embark location', true))
+        end
+        local col, row = find('begin')
+        if not col then return end
+        local params = screen.find_param
+        params.DimensionX, params.DimensionY = dimensions(options)
+        for name, limit in pairs(finder_limits) do
+            params[name] = bounded(options[name], -1, -1, limit)
+        end
+        return self:press('begin search', col, row)
+    end
+    if not screen.zoomed_in then return self:stop('lost site preview') end
+    if not screen.choosing_embark then
+        if find('show elevation') then self:press('place site', find('embark', true)) end
         return
     end
-
-    -- keep the tutorial suppressed while we wait
-    local help_ok, help_open = pcall(function()
-        return df.global.game.main_interface.help.open
-    end)
-    if help_ok and help_open then
-        self:suppress_tutorial()
+    local width, height = dfhack.screen.getWindowSize()
+    local col, row = width // 2, height // 2
+    local first, last = screen.location.embark_pos_min, screen.location.embark_pos_max
+    if first.x ~= target.left or first.y ~= target.top
+        or last.x ~= target.left + target.width - 1 or last.y ~= target.top + target.height - 1 then
+        self.handled.align = (self.handled.align or 0) + 1
+        if self.handled.align > 5 then return self:stop('site preview moved') end
+        df.global.gps.mouse_x, df.global.gps.mouse_y = col, row
+        return
     end
+    self:press('confirm site', col, row)
 end
 
 function Embark:handle_setup(screen)
     self:suppress_tutorial()
-
-    self.su_tries = (self.su_tries or 0) + 1
-
-    -- NOTE: 53.16's viewscreen_setupdwarfgamest has no 'initial_selection'
-    -- field (verified against df-structures). Try a spread of likely
-    -- [Play Now!] button positions + SELECT, and tell the user what to do
-    -- if none of them land.
-    if self.su_tries == 1 then
-        say('dwarf setup screen — going for [Play Now!]')
-    end
-    -- candidate positions (screen fractions), one per poll
-    local candidates = {
-        { 0.125, 0.500 }, { 0.125, 0.115 }, { 0.125, 0.885 },
-        { 0.500, 0.925 }, { 0.125, 0.300 }, { 0.125, 0.700 },
-    }
-    local c = candidates[((self.su_tries - 1) % #candidates) + 1]
-    click_frac(c[1], c[2])
-    send_keys('SELECT')
-    if self.su_tries >= #candidates and not self.guided_setup then
-        self.guided_setup = true
-        say("if nothing happened, click [Play Now!] yourself — the AI takes over when the map loads")
-    end
+    self:press('play now', read_buttons()('play now!'))
 end
 
--- ============================================================
 -- Entry point — called from df-ai.lua (polled + on screen change)
 -- ============================================================
 function Embark:on_viewscreen(manual)
@@ -704,6 +572,8 @@ function Embark:on_viewscreen(manual)
     if not cfg.random_embark and not manual then return end
     if not self.ai then return end
 
+    if manual then self:reset() end
+    if self.stopped then return end
     local s = cur_screen()
     if not s then return end
 
@@ -717,12 +587,18 @@ function Embark:on_viewscreen(manual)
         self:handle_site(s)
     elseif df.viewscreen_setupdwarfgamest:is_instance(s) then
         self:handle_setup(s)
+    elseif self.retry_pending then
+        local find = read_buttons()
+        if find('re-run finder') and find('yes, proceed') then
+            self.retry_pending = false
+            send_keys('SELECT')
+        end
     end
 end
 
 function Embark:status()
     return '  auto-embark: ' ..
-        (self.announced_site and 'site selected' or 'armed') ..
+        (self.stopped and 'waiting' or self.target and 'site selected' or 'armed') ..
         ' (random_embark=' .. tostring(self.ai and self.ai.config and self.ai.config.random_embark) .. ')'
 end
 

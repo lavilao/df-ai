@@ -437,16 +437,20 @@ function compat.create_order(opts)
     end
     order.amount_left = opts.amount or 1
     order.amount_total = opts.amount or 1
+    -- df.manager_order:new() leaves frequency=-1. Unlike a UI-created
+    -- order, that order never schedules work even when marked active.
+    order.frequency = df.workquota_frequency_type.OneTime
     order.id = compat.get_next_order_id()
     local handler = df.global.world.manager_orders
     if handler then
         handler.manager_order_next_id = handler.manager_order_next_id + 1
         handler.all:insert('#', order)
     end
-    -- v50 manager_order.status bitfield (validated/active)
+    -- Let DF activate the finite batch; active=true without a scheduled
+    -- frequency left earlier Lua orders permanently inert.
     if order.status then
         order.status.validated = true
-        order.status.active = true
+        order.status.active = false
     end
     return order
 end
@@ -457,7 +461,7 @@ end
 -- save crashes on every load even after the creation bug is fixed. Runs
 -- once per fort load, before stocks queues anything new.
 function compat.sanitize_manager_orders()
-    local result = { removed = 0, kept = 0 }
+    local result = { removed = 0, kept = 0, repaired = 0 }
     local handler = df.global.world and df.global.world.manager_orders
     local orders = handler and handler.all
     if not orders then return result end
@@ -477,11 +481,22 @@ function compat.sanitize_manager_orders()
             reaction_name = (reaction and reaction ~= '') and reaction or nil,
         })
         if ok then
+            -- Migrate only the invalid sentinel produced by older builds;
+            -- never alter a user's valid daily/weekly/repeating schedule.
+            if o.frequency == -1 then
+                o.frequency = df.workquota_frequency_type.OneTime
+                o.status.active = false
+                result.repaired = result.repaired + 1
+            end
             result.kept = result.kept + 1
         else
             pcall(function() orders:erase(i) end)
             result.removed = result.removed + 1
         end
+    end
+    if result.repaired > 0 then
+        dfhack.println('[df-ai] repaired scheduling of ' .. result.repaired
+            .. ' manager order(s) left by an older build')
     end
     if result.removed > 0 then
         dfhack.println('[df-ai] removed ' .. result.removed

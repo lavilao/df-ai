@@ -12,12 +12,8 @@
 -- Phases (PlanSetup::build):
 --   1. start    — the generic01_start template (surface entrance + stair
 --                 shaft + first workshops) near the fort entrance
---   2. outdoor  — apiary / cage traps / depot / mineshaft / outdoor farms
---                 / pasture / pitting tower, on random surface tiles
---   3. connect  — growth loop: anchor a random blueprint variant on a
---                 random live exit until limits are met or max_failures
---
--- Everything below mirrors the C++ code as closely as Lua allows.
+--   2. connect the underground starter rooms before spending tries outside
+--   3. place outdoor facilities with a bounded budget, then expand the fort
 -- Data: plans/generic01.json, rooms/templates/<type>/<variant>.json,
 -- rooms/instances/<type>/<instance>.json (release layout:
 -- df-ai-blueprints/{plans,templates,instances}/...).
@@ -644,7 +640,6 @@ end
 function Placer.new(opts)
     local o = {
         log = opts.log or function() end,
-        relaxed = opts.relaxed or false,
         map = opts.map,           -- {x=width, y=height, z=depth}
         z_top = opts.z_top,
         plan = opts.plan,
@@ -707,11 +702,6 @@ function Placer:add(rb, pos, parent_record)
         end
     end
 
-    local room_base = #self.rooms
-    local layout_base = 0
-    for _, prev in ipairs(self.placed) do
-        layout_base = layout_base + #prev.rb.f
-    end
     local noblesuite_base = self.next_noblesuite
     self.next_noblesuite = noblesuite_base + cache.max_noblesuite + 1
 
@@ -731,8 +721,6 @@ function Placer:add(rb, pos, parent_record)
             data = r,
             min = { x = px + r.min[1], y = py + r.min[2], z = pz + r.min[3] },
             max = { x = px + r.max[1], y = py + r.max[2], z = pz + r.max[3] },
-            layout_base = layout_base,
-            room_base = room_base,
             noblesuite = (r.noblesuite ~= nil and r.noblesuite ~= -1)
                 and (r.noblesuite + noblesuite_base) or -1,
             parent = parent_record,
@@ -764,7 +752,7 @@ function Placer:add(rb, pos, parent_record)
                     bucket = {}
                     self.by_tag[e[1]] = bucket
                 end
-                table.insert(bucket, { room = rec, ak = ak })
+                table.insert(bucket, { room = conn.room, ak = ak, conn = conn })
             end
         end
     end
@@ -868,7 +856,7 @@ function Placer:can_add_room(rb, pos)
                     end
                 end
             end
-        elseif not self.relaxed then
+        else
             -- dig furniture must not sit above a cavern
             for _, fi in ipairs(r.layout or {}) do
                 local f = rb.f[fi + 1]
@@ -968,22 +956,24 @@ end
 -- max_failures counts CONSECUTIVE failures. `tags_base` may be a list or
 -- a FUNCTION returning the live tag list (the connect phase re-scans
 -- live exit tags after every placement).
-function Placer:place_rooms(tags_base, try_add)
+function Placer:place_rooms(tags_base, try_add, limit, select_rooms)
+    limit = limit or self.max_tries
     local max_failures = self.plan.max_failures or 100
     while true do
         local tags = type(tags_base) == 'function' and tags_base(self) or tags_base
         local avail = self:available(tags)
+        if select_rooms then avail = select_rooms(self, avail) end
         if #avail == 0 then break end
         local order = shuffled(avail)
         local failures = 0
         local stop = false
         while not stop do
             for _, rb in ipairs(order) do
-                if self.tries >= (self.max_tries or math.huge) then
+                if self.tries >= limit then
                     stop = true
                     break
                 end
-                if try_add(self, rb) then
+                if try_add(self, rb, limit) then
                     stop = true
                     break
                 else
@@ -995,7 +985,7 @@ function Placer:place_rooms(tags_base, try_add)
             end
             if failures >= max_failures then stop = true end
         end
-        if failures >= max_failures or self.tries >= (self.max_tries or math.huge) then
+        if failures >= max_failures or self.tries >= limit then
             break
         end
     end
@@ -1003,7 +993,7 @@ end
 
 -- Phase 1: start — near the fort entrance (C++ uses random map spots;
 -- we spiral outward from the wagon: dwarves start there)
-function Placer:try_add_start(rb)
+function Placer:try_add_start(rb, limit)
     local entrance = self.entrance
     local candidates = { { 0, 0 } }
     for r = 5, 45, 5 do
@@ -1014,6 +1004,7 @@ function Placer:try_add_start(rb)
         end
     end
     for _, off in ipairs(candidates) do
+        if self.tries >= limit then break end
         local x, y = entrance.x + off[1], entrance.y + off[2]
         if x >= 3 and y >= 3 and x < self.map.x - 3 and y < self.map.y - 3 then
             local pos = self:surface_tile(x, y, true)
@@ -1031,8 +1022,9 @@ function Placer:try_add_start(rb)
 end
 
 -- Phase 2: outdoor blueprints at random surface tiles
-function Placer:try_add_outdoor(rb)
+function Placer:try_add_outdoor(rb, limit)
     for _ = 1, 10 do
+        if self.tries >= limit then break end
         local x = math.random(2, self.map.x - 3)
         local y = math.random(2, self.map.y - 3)
         local pos = self:surface_tile(x, y, true)
@@ -1064,25 +1056,26 @@ function Placer:try_add_connect(rb)
     -- try was O(live exits) per try — tens of millions of iterations on
     -- a big fort.
     local sig = rb.type
-    local cache = self._cc_cache
-    if not cache or cache.gen ~= self.connect_gen or cache.sig ~= sig then
-        local candidates = {}
+    if not self._cc_cache or self._cc_cache.gen ~= self.connect_gen then
+        self._cc_cache = {gen = self.connect_gen}
+    end
+    local candidates = self._cc_cache[sig]
+    if not candidates then
+        candidates = {}
         local seen = {}
         for t in pairs(tags) do
             local bucket = self.by_tag[t]
             if bucket then
                 for _, e in ipairs(bucket) do
-                    if not e.room.removed and not seen[e.ak] then
+                    if self.room_connect[e.ak] == e.conn and not e.room.removed and not seen[e.ak] then
                         seen[e.ak] = true
                         table.insert(candidates, e)
                     end
                 end
             end
         end
-        cache = { gen = self.connect_gen, sig = sig, list = candidates }
-        self._cc_cache = cache
+        self._cc_cache[sig] = candidates
     end
-    local candidates = cache.list
     if #candidates == 0 then return false end
     -- dead-room filtering happens lazily here (cheap): the cache can
     -- hold entries whose room died in remove_unused_rooms — but that
@@ -1188,7 +1181,51 @@ function Placer:have_minimum_requirements()
     return true
 end
 
--- The 3-phase build (PlanSetup::build)
+local function live_tags(pl)
+    local tags = {}
+    for _, conn in pairs(pl.room_connect) do
+        if not conn.room.removed then
+            for _, t in ipairs(conn.tags) do tags[t] = true end
+        end
+    end
+    local result = {}
+    for t in pairs(tags) do result[#result + 1] = t end
+    return result
+end
+
+-- A bedroom wing alone is only a corridor. Check actual surviving rooms.
+local function missing_core(pl)
+    local need = {Carpenters=true, Masons=true, Still=true, Kitchen=true,
+        bedroom=true, food=true}
+    for _, rec in ipairs(pl.rooms) do
+        local r = rec.data
+        if not rec.removed and not r.outdoor then
+            if r.type == 'workshop' and r.workshop_type then need[r.workshop_type] = nil
+            elseif r.type == 'bedroom' then need.bedroom = nil
+            elseif r.type == 'farmplot' and r.farm_type == 'food' then need.food = nil end
+        end
+    end
+    return need
+end
+
+local function starter_candidates(pl, avail)
+    local need = missing_core(pl)
+    local out = {}
+    if not next(need) then return out end
+    for _, rb in ipairs(avail) do
+        local t = rb.type
+        if t == 'generic01_corridor' or t == 'generic01_corridor_stair'
+            or (need.bedroom and (t == 'generic01_bedroom' or t == 'generic01_bedrooms'
+                or t == 'generic01_dormitory'))
+            or (need.food and t == 'generic01_underground_farm_start' and rb.name == 'food')
+            or (t == 'generic01_workshop_3x3' and ((need.Still and rb.name == 'workshop_still')
+                or (need.Kitchen and rb.name == 'workshop_kitchen'))) then
+            out[#out + 1] = rb
+        end
+    end
+    return out
+end
+
 function Placer:build()
     local plan = self.plan
     local start_tags = { plan.start }
@@ -1197,22 +1234,15 @@ function Placer:build()
         return false, 'start blueprint did not fit anywhere'
     end
 
-    local outdoor_tags = {}
-    for _, t in ipairs(plan.outdoor or {}) do table.insert(outdoor_tags, t) end
-    if #outdoor_tags > 0 then
-        self:place_rooms(outdoor_tags, Placer.try_add_outdoor)
+    if plan.start == 'generic01_start' then
+        self:place_rooms(live_tags, Placer.try_add_connect, nil, starter_candidates)
+        local missing = next(missing_core(self))
+        if missing then return false, 'missing underground room: ' .. missing end
     end
 
-    -- connect phase: tags = every live exit tag
-    self:place_rooms(function(pl)
-        local tags = {}
-        for _, conn in pairs(pl.room_connect) do
-            if not conn.room.removed then
-                for _, t in ipairs(conn.tags) do table.insert(tags, t) end
-            end
-        end
-        return tags
-    end, Placer.try_add_connect)
+    local outdoor_limit = math.min(self.max_tries, self.tries + math.floor(self.max_tries / 10))
+    self:place_rooms(plan.outdoor or {}, Placer.try_add_outdoor, outdoor_limit)
+    self:place_rooms(live_tags, Placer.try_add_connect)
 
     local ok, missing = self:have_minimum_requirements()
     if not ok then
@@ -1220,6 +1250,10 @@ function Placer:build()
             .. ' (best effort)')
     end
     self:remove_unused_rooms()
+    if plan.start == 'generic01_start' then
+        local missing = next(missing_core(self))
+        if missing then return false, 'missing underground room after pruning: ' .. missing end
+    end
     self:handle_stairs_special()
     return true
 end
@@ -1382,14 +1416,14 @@ function M.instantiate(placer, rooms_module)
         fort_entrance = rooms[1]
     end
 
-    -- sort: outdoor first (euclidean), then indoor by entrance distance
+    -- sort: indoor first (euclidean), then indoor by entrance distance
     local function edist(r)
         local p = r:pos()
         local e = fort_entrance:pos()
         return math.sqrt((p.x - e.x) ^ 2 + (p.y - e.y) ^ 2 + (p.z - e.z) ^ 2)
     end
     table.sort(rooms, function(a, b)
-        if a.outdoor ~= b.outdoor then return a.outdoor == true end
+        if a.outdoor ~= b.outdoor then return not a.outdoor end
         if a.outdoor then return edist(a) < edist(b) end
         return a:distance_to(fort_entrance) < b:distance_to(fort_entrance)
     end)
@@ -1454,52 +1488,27 @@ function M.start_build(rooms_module, opts)
         local log = builder.log
         builder.plan = plan
 
-        local function attempt(relaxed)
-            -- fresh surface memo per attempt; the map BLOCK cache is
-            -- intentionally kept across attempts (blocks cannot change
-            -- during layout — digging happens later)
-            local placer = Placer.new({
-                plan = plan,
-                variants = variants,
-                map = { x = mw, y = mh, z = md },
-                z_top = z_top,
-                log = log,
-                relaxed = relaxed,
-                wagon_tiles = opts.wagon_tiles,
-                yield_every = 250,
-            })
-            placer.entrance = opts.entrance
-            -- The 8,000 try cap is a safety valve for broken/incompatible
-            -- maps. Keep it, but allow live configuration to raise it so a
-            -- strict pass can finish the large connect phase before the
-            -- fallback starts a second whole-map pass.
-            placer.max_tries = opts.max_tries or 24000
-            slice_begin()
-            local ok, reason = placer:build()
-            slice_end()
-            if not ok then return nil, reason end
-            return placer
-        end
-
         log('building fortress layout ('
             .. tostring(plan.priorities and #plan.priorities or 0)
             .. ' priority rules, ' .. #variants .. ' blueprint variants)')
 
-        local placer, reason = attempt(false)
-        local relaxed_used = false
-        if not placer then
-            log('strict placement failed (' .. tostring(reason)
-                .. ') - retrying without rock validation')
-            placer, reason = attempt(true)
-            relaxed_used = placer ~= nil
-            if not placer then
-                return false, 'placement failed: ' .. tostring(reason)
-            end
-        end
+        local placer = Placer.new({
+            plan = plan, variants = variants, map = { x = mw, y = mh, z = md },
+            z_top = z_top, log = log, wagon_tiles = opts.wagon_tiles,
+            yield_every = 250,
+        })
+        placer.entrance = opts.entrance
+        -- Scale expansion to the embark area. Small maps still need enough
+        -- attempts to connect the starter rooms, large maps need a CPU cap.
+        placer.max_tries = math.max(1200, math.min(3000, math.floor(mw * mh / 10)))
+        slice_begin()
+        local ok, reason = placer:build()
+        slice_end()
+        if not ok then return false, 'placement failed: ' .. reason end
 
         local rooms, corridors, fort_entrance, stats =
             M.instantiate(placer, rooms_module)
-        stats.relaxed = relaxed_used
+        stats.relaxed = false
         stats.variants = #variants
         stats.counts = placer.counts
         return true, rooms, corridors, fort_entrance, stats
