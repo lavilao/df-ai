@@ -9,6 +9,7 @@ Se usaron partidas locales independientes con siete enanos y un mundo generado p
 Cada fila de los TSV empieza por año, tick del año y evento. Los campos siguientes dependen del evento.
 
 * daily guarda población, alimentos sin preparar, comidas preparadas, bebidas, semillas, plantas, barriles libres, camas terminadas, tareas generales, tareas de mobiliario, tareas bloqueadas, trabajos suspendidos y órdenes del gestor. Las reservas son las disponibles según el último recuento del bot. Pueden fluctuar al reservar ingredientes o trasladar pilas.
+* housing registra dormitorios reservados por el plan, zonas asignadas al propietario previsto, tareas de cama, tareas de trampa de jaula y tareas de mobiliario cuyo último estado indica un fallo. Se añadió al observador después de iniciar la partida de supervivencia.
 * workshop registra taller, ID, x, y, z, fase, fase máxima, trabajo, reacción e ID de trabajo. El observador comprueba que el trabajo tiene un trabajador asignado.
 * uses registra los mismos datos del taller y el contador de usos. Su incremento posterior sirve para comprobar actividad efectiva.
 * PlantSeeds y HarvestPlants registran el ID del trabajo y las coordenadas. arrival y death registran el ID de la unidad.
@@ -91,6 +92,12 @@ Se repitió la prueba con el código corregido, la palanca 30 y un segundo ciuda
 | 392454 | Ciudadano 129 de vuelta al trabajo en PrepareMeal |
 
 Las otras doce jaulas ocupadas inicialmente seguían con sus ocupantes enjaulados tras ambos rescates. Las pruebas de regresión también introducen un invasor en la misma jaula justo antes de accionar la palanca y comprueban el veto ante mecanismos enlazados a otros edificios.
+
+## Dormitorios reservados antes de excavar (#7 y #8)
+
+En la partida de supervivencia, siete camas y cuatro mesas seguían en la cola en el tick 160800 del año 5. Lua buscaba room_zone_subtype como función global porque la declaración local aparecía después de su uso. Además, al reservar una habitación antes de excavar aún no existía una zona a la que asignar el propietario.
+
+Se comprobó la corrección en una copia independiente de una fortaleza guardada al comienzo del año 6. Con el juego en pausa se restauró el plan y se ejecutó la comprobación de cada cama terminada. Los 15 dormitorios reservados carecían de zona inicialmente. Se crearon las zonas 340 a 354 y en las 15 coincidieron assigned_unit_id, el resultado de dfhack.buildings.getOwner y el ciudadano del plan. Al repetir la comprobación de las últimas 14 camas se conservaron sus identificadores de zona. La partida de supervivencia siguió ejecutándose con su versión inicial.
 
 ## Excavación y corte de agua (#10)
 

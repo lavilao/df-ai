@@ -2544,6 +2544,35 @@ function Plan:try_furnish(r, f)
     return false
 end
 
+local ROOM_ZONE_TYPE = {
+    bedroom = 'Bedroom',
+    dormitory = 'Dormitory',
+    dininghall = 'DiningHall',
+    nobleroom = 'Office',
+    office = 'Office',
+    barracks = 'Barracks',
+    cemetery = 'Tomb',
+    tomb = 'Tomb',
+    jail = 'Dungeon',
+    -- infirmary intentionally absent: v50 hospitals are LOCATIONS
+    -- (abstract buildings), not civzones — df.civzone_type has no
+    -- Hospital member on 53.16 (live-verified). The room is still
+    -- dug and furnished with beds/restraints; hospital registration
+    -- belongs to the game's location system.
+    meeting = 'MeetingHall',
+    location = 'MeetingHall',
+}
+
+-- does this room type get a v50 civzone at all? (invalid/missing enum
+-- members must NOT fall through to a wrong-zone default)
+local function room_zone_subtype(rtype)
+    local zt = ROOM_ZONE_TYPE[rtype]
+    if not zt then return nil end
+    local ok, sub = pcall(function() return df.civzone_type[zt] end)
+    if not ok or not sub then return nil end
+    return sub
+end
+
 -- C++ Plan::furnish_check — the completion phase after a furniture
 -- building exists: wait for construction, then apply the type-specific
 -- configuration (door flags, hatch behavior, jail justice, archery
@@ -2639,9 +2668,12 @@ function Plan:_furnish_check(r, f, bld)
                 f._wait_reason = 'zone creation pending'
                 return false
             end
-            -- barracks zones get their squad flags when a squad claims the
-            -- room (getsoldierbarrack); bedroom zones get owners via
-            -- set_owner. Dining halls are communal — the zone alone is it.
+            -- The planner may reserve a bedroom before it is dug. At
+            -- that point set_owner had no zone to give to the resident.
+            if r.type=='bedroom' and r.owner and r.owner>=0 and zb.assigned_unit_id<0 then
+                local resident = df.unit.find(r.owner)
+                if resident then dfhack.buildings.setOwner(zb,resident) end
+            end
         end
     end
 
@@ -3003,35 +3035,6 @@ end
 -- zone over the dug room". dfhack.buildings.setOwner(zone, unit)
 -- handles owned_buildings + spouse sharing.
 -- ============================================================
-
-local ROOM_ZONE_TYPE = {
-    bedroom = 'Bedroom',
-    dormitory = 'Dormitory',
-    dininghall = 'DiningHall',
-    nobleroom = 'Office',
-    office = 'Office',
-    barracks = 'Barracks',
-    cemetery = 'Tomb',
-    tomb = 'Tomb',
-    jail = 'Dungeon',
-    -- infirmary intentionally absent: v50 hospitals are LOCATIONS
-    -- (abstract buildings), not civzones — df.civzone_type has no
-    -- Hospital member on 53.16 (live-verified). The room is still
-    -- dug and furnished with beds/restraints; hospital registration
-    -- belongs to the game's location system.
-    meeting = 'MeetingHall',
-    location = 'MeetingHall',
-}
-
--- does this room type get a v50 civzone at all? (invalid/missing enum
--- members must NOT fall through to a wrong-zone default)
-local function room_zone_subtype(rtype)
-    local zt = ROOM_ZONE_TYPE[rtype]
-    if not zt then return nil end
-    local ok, sub = pcall(function() return df.civzone_type[zt] end)
-    if not ok or not sub then return nil end
-    return sub
-end
 
 -- create (or find) the civzone covering a dug room. Returns the
 -- building or nil. One zone per room (tracked on the room itself).

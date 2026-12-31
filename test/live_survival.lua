@@ -44,6 +44,16 @@ local function start()
         if not ai or not ai.plan or not ai.stocks then return end
         local plan, s = ai.plan, ai.stocks.count_free
         local pop, beds, blocked, suspended = 0, 0, 0, 0
+        local reserved, assigned, pending_beds, traps, failures = 0, 0, 0, 0, 0
+        for _, r in ipairs(plan.room_category.bedroom or {}) do
+            if r.owner and r.owner >= 0 then
+                reserved = reserved + 1
+                local zone = df.building.find(r.zone_id or -1)
+                if zone and df.building_civzonest:is_instance(zone) and zone.assigned_unit_id == r.owner then
+                    assigned = assigned + 1
+                end
+            end
+        end
         for _, u in ipairs(dfhack.units.getCitizens()) do
             if dfhack.units.isAlive(u) then
                 pop = pop + 1
@@ -70,6 +80,12 @@ local function start()
         end
         for _, queue in ipairs{plan.tasks_generic, plan.tasks_furniture} do
             for _, task in ipairs(queue) do
+                if queue == plan.tasks_furniture then
+                    local kind = task.furniture and task.furniture.type
+                    if kind == 'bed' then pending_beds = pending_beds + 1 end
+                    if kind == 'cage_trap' then traps = traps + 1 end
+                    if tostring(task.last_status):find('failed:', 1, true) then failures = failures + 1 end
+                end
                 if task.blocked or (task.room and (task.room._dig_stall or 0) >= 3) then blocked = blocked + 1 end
             end
         end
@@ -81,6 +97,7 @@ local function start()
         record('daily', pop, s.food or 0, s.meal or 0, s.drink or 0, s.seeds or 0,
             s.plants or 0, s.barrel or 0, beds, #plan.tasks_generic, #plan.tasks_furniture,
             blocked, suspended, #df.global.world.manager_orders.all)
+        record('housing', reserved, assigned, pending_beds, traps, failures)
     end
     record('map')
     sample()

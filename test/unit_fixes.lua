@@ -2022,6 +2022,36 @@ do
     end
 end
 
+print('--- Bedroom completion ---')
+do
+    local Plan = dfhack_mock.run_script_with_env(nil,'df-ai/plan',{module=true})
+    local planner = Plan.new({})
+    local old_zone,old_unit,old_buildings = df_mock.civzone_type,df_mock.unit,dfhack_mock.buildings
+    local resident={id=129}
+    local zone={assigned_unit_id=-1}
+    local assignments=0
+    df_mock.civzone_type={Bedroom=92}
+    df_mock.unit={find=function(id) if id==resident.id then return resident end end}
+    dfhack_mock.buildings={setOwner=function(z,u)
+        assignments=assignments+1
+        z.assigned_unit_id=u.id
+    end}
+    local room={type='bedroom',owner=resident.id,status='finished',is_dug=function() return true end}
+    local bed={type='bed',makeroom=true}
+    local b={getBuildStage=function() return 1 end,getMaxBuildStage=function() return 1 end}
+    planner._ensure_room_zone=function() return nil end
+    check(not planner:_furnish_check(room,bed,b) and assignments==0,'a bedroom waits for its zone')
+    planner._ensure_room_zone=function() return zone end
+    check(planner:_furnish_check(room,bed,b) and zone.assigned_unit_id==resident.id,
+        'finishing a bed applies the reservation made before excavation')
+    zone.assigned_unit_id=130
+    check(planner:_furnish_check(room,bed,b) and assignments==1,'rechecks respect existing zone ownership')
+    room.type='infirmary'
+    planner._ensure_room_zone=function() error('infirmary has no bedroom zone') end
+    check(planner:_furnish_check(room,bed,b),'unzonable rooms finish without a civzone')
+    df_mock.civzone_type,df_mock.unit,dfhack_mock.buildings=old_zone,old_unit,old_buildings
+end
+
 print('--- Manager order scheduling ---')
 do
     local compat = dfhack_mock.run_script_with_env(nil, 'df-ai/compat', {module=true})
