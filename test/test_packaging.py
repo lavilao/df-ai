@@ -92,6 +92,21 @@ class PackageTests(unittest.TestCase):
             self.assertGreaterEqual(len(manifest['files']), 180)
             self.assertEqual(manifest['platform'], platform)
             self.assertTrue(packages[0].with_name(packages[0].name + '.sha256').is_file())
+            if platform == 'Windows-64bit':
+                # Git on Windows can check out patch files with CRLF. The
+                # provenance hashes their exact bytes and content must also
+                # match the source when verified from a Linux checkout.
+                native_patch = unpacked / 'df-ai-docs/autolabor-53.16-r3.patch'
+                text = native_patch.read_text(encoding='utf-8')
+                native_patch.write_bytes(text.replace('\n', '\r\n').encode('utf-8'))
+                info = unpacked / 'df-ai-docs/autolabor-build.json'
+                data = json.loads(info.read_text())
+                data['patch_sha256'] = bundle.sha256(native_patch)
+                info.write_text(json.dumps(data))
+                for path in (native_patch, info):
+                    manifest['files'][path.relative_to(unpacked).as_posix()] = bundle.sha256(path)
+                (unpacked / 'df-ai-docs/manifest.json').write_text(json.dumps(manifest))
+                bundle.verify_tree(unpacked)
             (unpacked / 'hack/scripts/df-ai.lua').write_text('-- damaged')
             with self.assertRaisesRegex(ValueError, 'checksum mismatch'):
                 bundle.verify_tree(unpacked)

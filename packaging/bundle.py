@@ -80,9 +80,12 @@ def verify_tree(root):
     check_binary(root / spec['plugin'], platform)
     check_binary(root / spec['core'], platform)
     provenance = json.loads((root / 'df-ai-docs/autolabor-build.json').read_text())
+    packaged_patch = root / 'df-ai-docs/autolabor-53.16-r3.patch'
+    source_patch = ROOT / 'test/live_logs/autolabor-53.16-r3.patch'
     if (provenance['plugin_sha256'] != sha256(root / spec['plugin'])
             or provenance['source_commit'] != CONFIG['source_commit']
-            or provenance['patch_sha256'] != sha256(ROOT / 'test/live_logs/autolabor-53.16-r3.patch')
+            or provenance['patch_sha256'] != sha256(packaged_patch)
+            or packaged_patch.read_text(encoding='utf-8') != source_patch.read_text(encoding='utf-8')
             or provenance['platform'] != platform
             or provenance['dfhack_version'] != CONFIG['version']
             or provenance['dfhack_build'] != CONFIG['version'] + '-0-g' + CONFIG['source_commit'][:8]
