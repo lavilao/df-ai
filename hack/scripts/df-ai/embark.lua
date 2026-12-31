@@ -1,3 +1,16 @@
+-- Elige el mundo, el lugar y los preparativos del asentamiento.
+--[====[
+df-ai/embark
+============
+
+Tags: fort automation
+
+Elige el mundo, el lugar y los preparativos del asentamiento.
+
+Componente interno de df-ai. Se inicia con el bot mediante enable df-ai.
+Usa enable df-ai en la pantalla inicial para comenzar.
+Con el bot activo, df-ai embark avanza el paso actual.
+]====]
 --@module = true
 
 local gui = require('gui')

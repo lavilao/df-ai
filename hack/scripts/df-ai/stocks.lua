@@ -1,3 +1,15 @@
+-- Controla reservas y encarga productos a los talleres.
+--[====[
+df-ai/stocks
+============
+
+Tags: fort automation
+
+Controla reservas y encarga productos a los talleres.
+
+Componente interno de df-ai. Se inicia con el bot mediante enable df-ai.
+Usa df-ai status para ver las existencias que vigila el bot.
+]====]
 --@module = true
 -- stocks.lua — item watch/need tracking + manager orders for DF 53.16
 local Stocks = {}

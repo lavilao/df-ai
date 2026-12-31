@@ -1,3 +1,15 @@
+-- Aplica las reglas que deciden el orden de las obras.
+--[====[
+df-ai/priorities
+================
+
+Tags: fort automation
+
+Aplica las reglas que deciden el orden de las obras.
+
+Componente interno de df-ai. Se inicia con el bot mediante enable df-ai.
+Revisa el estado de las prioridades con df-ai status.
+]====]
 --@module = true
 --
 -- df-ai priority rule engine — Lua port of plan_priorities.cpp.

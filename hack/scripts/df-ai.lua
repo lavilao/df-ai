@@ -1,18 +1,57 @@
--- df-ai: automatic fortress manager (Dwarf Fortress AI)
---
--- Lua port of BenLubar/df-ai for DF 53.16 + DFHack 53.16-r3.
--- Automates the whole fortress: auto-embark, blueprint-based room
--- placement and digging, workshops, stockpiles, furniture, defense
--- traps, manager orders, labor management and camera control.
---
--- Usage::
---
---   enable df-ai            start the AI (works from the title screen)
---   disable df-ai           stop it
---   df-ai status            fortress + AI state summary
---   df-ai help              full command list
---   df-ai version           build information
---
+-- Gestiona una fortaleza desde el inicio de la partida.
+--[====[
+df-ai
+=====
+
+Tags: fort automation
+
+El bot elige el asentamiento, excava, construye, organiza el trabajo y
+controla las reservas. Puede actuar en una fortaleza ya abierta.
+
+Inicio y parada
+---------------
+  enable df-ai
+    Activa el bot. En la pantalla inicial puede cargar una partida o
+    fundar una fortaleza de forma independiente.
+  disable df-ai
+    Detiene el bot. Se conservan los edificios y las tareas del juego.
+  df-ai embark
+    Pide al bot activo que avance en la pantalla de embarque actual.
+
+Consultas
+---------
+  df-ai status
+    Muestra habitantes, seguimiento de unidades, salas, tareas y reservas.
+  df-ai report
+    Guarda el informe en df-ai-report.log y df-ai-report.json.
+  df-ai validate
+    Comprueba los planos instalados. Funciona con el bot apagado.
+  df-ai version
+    Muestra las versiones del mod y del juego.
+  df-ai help
+    Lista los comandos y las opciones de dfhack-config/df-ai.json.
+
+Opciones con el bot activo
+--------------------------
+  df-ai enable camera
+    Sigue amenazas y ciudadanos en actividad. Cambia de objetivo cada
+    2000 ticks. Si mueves la vista, espera 2400 ticks antes de volver.
+  df-ai disable camera
+    Deja el control de la vista en tus manos.
+  df-ai enable events
+    Activa el registro de eventos hasta que se apague el bot.
+  df-ai disable events
+    Detiene el registro de eventos.
+  df-ai enable trade_confirm
+    Confirma el intercambio al terminar de marcar los bienes.
+  df-ai disable trade_confirm
+    Permite revisar el intercambio antes de aceptarlo.
+
+Salida sin guardar
+------------------
+  df-ai abandon
+    Cierra Dwarf Fortress de inmediato. Se pierde el progreso sin guardar.
+]====]
 --@enable = true
 --@module = true
 
@@ -303,6 +342,7 @@ end
 function AI:shutdown()
     debug_log('AI shutting down')
     if dfhack.isMapLoaded() then
+        if self.camera then safe(function() self.camera:stop() end, 'release camera') end
         if self.stocks then safe(function() self.stocks:restore_settings() end, 'restore kitchen') end
         if self.trade then safe(function() self.trade:reset() end, 'release broker') end
         safe(function() self:clear_defense({}) end, 'clear defense')
@@ -519,8 +559,10 @@ function AI:tag_enemies()
                     local orders = {}
                     if all then pop:military_all_squads_attack_unit(u,'major threat',orders)
                     else pop:military_random_squad_attack_unit(u,'visible threat',orders) end
-                    if #orders > 0 then self.defense_orders[u.id] = orders end
-                    if self.camera and self.camera.enabled then self.camera:follow_unit(u.id) end
+                    if #orders > 0 then
+                        self.defense_orders[u.id] = orders
+                        if self.camera then self.camera:follow_unit(u.id) end
+                    end
                 end
             end
         end
@@ -998,6 +1040,7 @@ end
 
 function AI:status()
     local parts = {'=== df-ai Status ==='}
+    if self.camera then table.insert(parts, self.camera:status()) end
     if self.population then
         table.insert(parts, self.population:status())
     end
@@ -1125,10 +1168,7 @@ local function handle_toggle(sub, enable)
     elseif sub == 'camera' then
         the_ai.config.camera = enable
         if the_ai.camera then
-            the_ai.camera.enabled = enable
-            if enable and the_ai.camera.startup then
-                the_ai.camera:startup()
-            end
+            if enable then the_ai.camera:startup() else the_ai.camera:stop() end
         end
         save_config(the_ai.config)
     elseif sub == 'trade_confirm' then
@@ -1187,7 +1227,9 @@ Usage:
   disable df-ai             Stop the AI (designations/buildings stay).
   df-ai status              Citizens, military, rooms, tasks, watched
                             items, priority rules in progress.
-  df-ai report              Write a full JSON report to df-ai-report.json.
+  df-ai report              Write df-ai-report.log and df-ai-report.json.
+  df-ai validate            Check the installed blueprint files.
+  df-ai abandon             Exit DF immediately without saving.
   df-ai embark              Manually trigger one auto-embark attempt.
   df-ai enable <option>     Toggle: events, camera, trade_confirm.
   df-ai disable <option>    Same options reversed.
@@ -1203,7 +1245,7 @@ Config file: dfhack-config/df-ai.json
   embark_mode               'finder' (default) | 'quick' | 'scored'
   world_size, world_history, world_minerals   presets 0-4 (defaults 1, 1, 3)
   camera                    true — camera follows interesting events
-                            (yields for ~2 min whenever you pan manually)
+                            (yields for 2400 ticks after a manual pan)
   trade_confirm             false — auto-press Trade after marking goods;
                             goods auto-mark whenever the trade screen is
                             open and a caravan sits at the depot

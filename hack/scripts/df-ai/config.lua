@@ -1,3 +1,16 @@
+-- Lee las preferencias del bot al iniciarlo.
+--[====[
+df-ai/config
+============
+
+Tags: fort automation
+
+Lee las preferencias del bot al iniciarlo.
+
+Componente interno de df-ai. Se inicia con el bot mediante enable df-ai.
+Edita dfhack-config/df-ai.json con el bot apagado.
+Consulta las opciones con df-ai help.
+]====]
 --@module = true
 
 local config = {}

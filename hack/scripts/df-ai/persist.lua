@@ -1,3 +1,15 @@
+-- Guarda el plan y recupera las tareas al cargar la fortaleza.
+--[====[
+df-ai/persist
+=============
+
+Tags: fort automation
+
+Guarda el plan y recupera las tareas al cargar la fortaleza.
+
+Componente interno de df-ai. Se inicia con el bot mediante enable df-ai.
+Guarda la partida como de costumbre. Usa df-ai status al volver.
+]====]
 --@module = true
 -- persist.lua — plan state persistence (C++ plan_persist.cpp parity)
 --

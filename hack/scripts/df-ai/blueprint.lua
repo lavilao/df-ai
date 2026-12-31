@@ -1,3 +1,15 @@
+-- Coloca los planos de la fortaleza en el mapa.
+--[====[
+df-ai/blueprint
+===============
+
+Tags: fort automation
+
+Coloca los planos de la fortaleza en el mapa.
+
+Componente interno de df-ai. Se inicia con el bot mediante enable df-ai.
+Comprueba los archivos de df-ai-blueprints con df-ai validate.
+]====]
 --@module = true
 --
 -- df-ai blueprint placement engine — Lua port of the original C++ system

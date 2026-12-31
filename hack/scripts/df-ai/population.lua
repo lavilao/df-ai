@@ -1,3 +1,15 @@
+-- Gestiona residentes, oficios, dormitorios y defensa.
+--[====[
+df-ai/population
+================
+
+Tags: fort automation
+
+Gestiona residentes, oficios, dormitorios y defensa.
+
+Componente interno de df-ai. Se inicia con el bot mediante enable df-ai.
+Consulta habitantes y escuadras con df-ai status.
+]====]
 --@module = true
 
 local Population = {}

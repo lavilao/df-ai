@@ -812,6 +812,8 @@ do
 
     -- mutable follow_unit: the r3.11 manual-yield contract needs it
     local saved_plotinfo = df_mock.global.plotinfo
+    local saved_pause = df_mock.global.pause_state
+    df_mock.global.pause_state = false
     local follow_backing = { follow_unit = -1 }
     df_mock.global.plotinfo = make_struct(follow_backing, {})
 
@@ -850,6 +852,75 @@ do
     for _ = 1, 120 do c:update() end
     check(#revealed >= 2, 'autonomous following resumes after the cooldown')
 
+    local saved_block, saved_unit = dfhack_mock.maps.getTileBlock, df_mock.unit
+    local saved = {}
+    for _,name in ipairs{'creature_raw','creature_raw_flags','job_type','job_type_class',
+            'activity_entry','activity_event_conflictst','conflict_level',
+            'syndrome','creature_interaction_effect_body_transformationst'} do
+        saved[name] = {df_mock[name]}
+    end
+    dfhack_mock.maps.getTileBlock = function(x)
+        local des = make_struct({hidden=x==1},{d=true})
+        return {designation={[x]={[1]=des}}}
+    end
+    df_mock.creature_raw_flags = {HAS_ANY_MEGABEAST=1}
+    df_mock.creature_raw = {find=function(race)
+        return {flags=make_struct({[1]=race==1},{is_set=true})}
+    end}
+    df_mock.job_type = {Sleep=3,attrs={{type=1},{type=2}}}
+    df_mock.job_type_class = {'Digging','Medicine'}
+    local units = {}
+    for id=1,7 do
+        units[id] = {id=id,pos={x=id,y=1,z=1},race=id<=3 and 1 or 2,
+            flags1=make_struct({caged=id==2},{skeleton=true}),citizen=id==4 or id==5}
+    end
+    units[4].job = {current_job={job_type=1}}
+    units[5].job = {current_job={job_type=2}}
+    df_mock.unit = {find=function(id) return units[id] end}
+    df_mock.global.world.units.active = dfvec(units)
+    c:stop()
+    c:startup()
+    c:update()
+    check(follow_backing.follow_unit==3, 'visible beast wins, hidden and caged beasts ignored')
+    for _=1,39 do c:update() end
+    check(follow_backing.follow_unit==3, 'no premature rotation')
+    c:update()
+    check(follow_backing.follow_unit==5, 'medicine before mining after 2000 ticks')
+    for _=1,40 do c:update() end
+    check(follow_backing.follow_unit==4, 'rotation skips recent targets')
+    local enemy = {conflict_level=2}
+    df_mock.conflict_level = {Training=2,Encounter=0}
+    df_mock.activity_event_conflictst = {is_instance=function() return true end}
+    df_mock.activity_entry = {find=function() return {events=dfvec({{sides=dfvec({{enemies=dfvec({enemy})}})}})} end}
+    units[6].activities = dfvec({1})
+    c:pick_target()
+    check(c.following==3, 'training ignored, return to oldest when everyone is recent')
+    enemy.conflict_level=3
+    c:pick_target()
+    check(c.following==6, 'combat participant followed')
+    units[7].syndromes = {active=dfvec({{type=42}})}
+    df_mock.syndrome = {find=function() return {ce=dfvec({{}})} end}
+    df_mock.creature_interaction_effect_body_transformationst = {is_instance=function() return true end}
+    c:pick_target()
+    check(c.following==7, 'transformation followed')
+    follow_backing.follow_unit=4
+    c:follow_unit(3)
+    c:stop()
+    check(follow_backing.follow_unit==4, 'defense and stop respect a player-selected unit')
+    follow_backing.follow_unit,follow_backing.follow_item=-1,100
+    c:startup()
+    c:update()
+    check(follow_backing.follow_item==100 and c.following==-1, 'item tracking takes precedence')
+    follow_backing.follow_item=-1
+    for _=1,48 do c:update() end
+    check(c.following==3, 'bot resumes when the item is released and cooldown expires')
+    for _,u in ipairs(units) do u.alive=false end
+    c:update()
+    check(follow_backing.follow_unit==-1, 'release stale native target with no candidates')
+    for name,value in pairs(saved) do df_mock[name]=value[1] end
+    dfhack_mock.maps.getTileBlock,df_mock.unit=saved_block,saved_unit
+    df_mock.global.world.units.active=df_mock.global.world.units.all
+
     -- reveal API missing -> the cursor fallback still works on demand
     dfhack_mock.gui.revealInDwarfmodeMap = nil
     follow_backing.follow_unit = -1
@@ -860,6 +931,7 @@ do
         'cursor fallback wrote the followed dwarf position')
 
     df_mock.global.plotinfo = saved_plotinfo
+    df_mock.global.pause_state = saved_pause
 end
 
 -- ============================================================

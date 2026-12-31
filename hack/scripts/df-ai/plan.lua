@@ -1,3 +1,15 @@
+-- Organiza la secuencia de obras, muebles y zonas.
+--[====[
+df-ai/plan
+==========
+
+Tags: fort automation
+
+Organiza la secuencia de obras, muebles y zonas.
+
+Componente interno de df-ai. Se inicia con el bot mediante enable df-ai.
+Consulta el avance de las salas y las tareas con df-ai status.
+]====]
 --@module = true
 
 local json = require('json')

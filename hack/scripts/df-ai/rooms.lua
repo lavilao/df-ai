@@ -1,3 +1,15 @@
+-- Define los espacios, accesos y muebles de cada sala.
+--[====[
+df-ai/rooms
+===========
+
+Tags: fort automation
+
+Define los espacios, accesos y muebles de cada sala.
+
+Componente interno de df-ai. Se inicia con el bot mediante enable df-ai.
+Comprueba las plantillas con df-ai validate.
+]====]
 --@module = true
 
 local room = {}

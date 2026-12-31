@@ -134,14 +134,27 @@ local modules = {
     'df-ai/compat', 'df-ai/config', 'df-ai/uihelp', 'df-ai/camera',
     'df-ai/embark', 'df-ai/rooms', 'df-ai/blueprint', 'df-ai/priorities',
     'df-ai/plan', 'df-ai/population',
-    'df-ai/stocks', 'df-ai/trade',
+    'df-ai/stocks', 'df-ai/trade', 'df-ai/persist',
 }
 
 local failures = 0
 
 print('=== df-ai module load smoke test (mock DFHack API, lua ' .. _VERSION .. ') ===')
 
+-- gui/launcher obtains both the short description and the embedded help
+-- from script headers, including modules exposed in the search results.
+local function check_help(name)
+    local f = assert(io.open(SCRIPTS .. '/' .. name .. '.lua'))
+    local first, body = f:read('*l'), f:read('*a')
+    f:close()
+    local help = body:match('^%-%-%[====%[(.-)%]====%]')
+    assert(first:match('^%-%- %S') and help and help:match('^%s*(%S+)') == name, name)
+    assert(help:find('enable df-ai', 1, true), name)
+end
+check_help('df-ai')
+
 for _, name in ipairs(modules) do
+    check_help(name)
     local ok, result = load_script(name)
     if ok and type(result) == 'table' then
         local n = 0

@@ -3,7 +3,7 @@
 ## Planificación de fortalezas nuevas
 
 El plan genérico reserva primero espacio subterráneo para carpintería, mampostería,
-cocina, destilería, dormitorio y una granja de alimentos. Si falta alguna de estas
+mecánica, cocina, destilería, dormitorio y una granja de alimentos. Si falta alguna de estas
 salas, el bot reintenta la planificación sin omitir las comprobaciones del terreno.
 El bot calcula automáticamente cuántos intentos dedicar a la expansión según
 el tamaño del mapa. Reserva como máximo un 10 % para los exteriores aleatorios.
@@ -20,7 +20,7 @@ Las partidas con un plano guardado conservan su distribución.
    ```
    dwarf fortress/
    ├── hack/scripts/df-ai.lua
-   ├── hack/scripts/df-ai/          (10 módulos .lua)
+   ├── hack/scripts/df-ai/          (13 módulos .lua)
    ├── df-ai-blueprints/plans/      (generic01.json)
    ├── df-ai-blueprints/templates/  (82 plantillas de salas)
 │   └── df-ai-blueprints/instances/ (instancias: talleres/almacenes tipados)
@@ -45,6 +45,19 @@ Las partidas con un plano guardado conservan su distribución.
 > zonas tranquilas, mientras que `Savagery: 2` busca zonas salvajes.
 > Si ya estás dentro de una fortaleza, `enable df-ai` arranca el AI al
 > momento.
+
+### Cámara y ayuda dentro del juego
+
+Abre `gui/launcher` y escribe `df-ai` para consultar el panel de ayuda sin
+ejecutar el comando. Las entradas `df-ai/…` describen los módulos internos.
+Para cambiar el seguimiento con el bot activo usa `df-ai enable camera` o
+`df-ai disable camera`. La preferencia se guarda en `dfhack-config/df-ai.json`.
+
+La cámara elige una unidad visible cada 2000 ticks. Da prioridad a grandes
+amenazas, combates y ciudadanos según su trabajo. Una orden de ataque puede
+centrar la vista de inmediato en el objetivo. Si mueves la vista, el bot espera
+2400 ticks antes de reanudar la rotación. Si eliges seguir una unidad o un
+objeto, conserva tu selección. Consulta el seguimiento con `df-ai status`.
 
 Si algo falla, copia el texto de error de la consola de DFHack y repórtalo
 en [Issues](../../issues).

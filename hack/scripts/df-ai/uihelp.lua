@@ -1,3 +1,15 @@
+-- Permite al bot manejar las pantallas del juego.
+--[====[
+df-ai/uihelp
+============
+
+Tags: fort automation
+
+Permite al bot manejar las pantallas del juego.
+
+Componente interno de df-ai. Se inicia con el bot mediante enable df-ai.
+Para ver los comandos disponibles usa df-ai help.
+]====]
 --@module = true
 -- df-ai port: UI automation helpers for DF 53.16 (mouse-click driven)
 local M = {}

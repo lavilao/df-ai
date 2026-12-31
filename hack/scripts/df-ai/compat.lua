@@ -1,3 +1,15 @@
+-- Adapta materiales, tipos de objeto y tareas a la API del juego.
+--[====[
+df-ai/compat
+============
+
+Tags: fort automation
+
+Adapta materiales, tipos de objeto y tareas a la API del juego.
+
+Componente interno de df-ai. Se inicia con el bot mediante enable df-ai.
+Consulta las versiones instaladas con df-ai version.
+]====]
 --@module = true
 -- compat.lua — API compatibility layer for DF 53.16 / DFHack 53.16-r3
 -- Centralizes every enum rename / structural change between DF 0.47.05 and

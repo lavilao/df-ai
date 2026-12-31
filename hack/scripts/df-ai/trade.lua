@@ -1,3 +1,16 @@
+-- Marca bienes para comerciar con las caravanas.
+--[====[
+df-ai/trade
+===========
+
+Tags: fort automation
+
+Marca bienes para comerciar con las caravanas.
+
+Componente interno de df-ai. Se inicia con el bot mediante enable df-ai.
+Usa df-ai enable trade_confirm para aceptar el trato sin preguntar.
+Usa df-ai disable trade_confirm para revisarlo primero.
+]====]
 --@module = true
 -- Trade sessions run on frames since the negotiation UI pauses the clock.
 local Trade = {}
