@@ -70,6 +70,7 @@ class PackageTests(unittest.TestCase):
         plugin.parent.mkdir(parents=True, exist_ok=True)
         plugin.write_bytes(binary_header(platform))
         provenance = dict(dfhack_version=config['version'], source_commit=config['source_commit'],
+                          dfhack_build=config['version'] + '-0-g' + config['source_commit'][:8],
                           upstream_fix=config['upstream_fix'], platform=platform,
                           patch_sha256=bundle.sha256(bundle.ROOT / 'test/live_logs/autolabor-53.16-r3.patch'),
                           plugin_sha256=bundle.sha256(plugin), df_ai_commit='f' * 40,

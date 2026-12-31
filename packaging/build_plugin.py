@@ -24,6 +24,10 @@ def main():
     source, build, stage = (p.resolve() for p in (args.source, args.build, args.stage))
     if run('git', '-C', str(source), 'rev-parse', 'HEAD') != config['source_commit']:
         raise SystemExit('DFHack checkout does not match the pinned commit')
+    description = run('git', '-C', str(source), 'describe', '--tags', '--abbrev=8', '--long')
+    expected = config['version'] + '-0-g' + config['source_commit'][:8]
+    if description != expected:
+        raise SystemExit(f'DFHack release tag missing or incorrect, expected {expected}')
     patch = ROOT / 'test/live_logs/autolabor-53.16-r3.patch'
     subprocess.run(['git', 'apply', '--check', str(patch)], cwd=source, check=True)
     subprocess.run(['git', 'apply', str(patch)], cwd=source, check=True)
@@ -43,6 +47,7 @@ def main():
         raise SystemExit(f'Missing compiled plugin {plugin}')
     provenance = {
         'dfhack_version': config['version'],
+        'dfhack_build': description,
         'source_commit': config['source_commit'],
         'upstream_fix': config['upstream_fix'],
         'patch_sha256': hashlib.sha256(patch.read_bytes()).hexdigest(),

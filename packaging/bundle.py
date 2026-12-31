@@ -85,6 +85,7 @@ def verify_tree(root):
             or provenance['patch_sha256'] != sha256(ROOT / 'test/live_logs/autolabor-53.16-r3.patch')
             or provenance['platform'] != platform
             or provenance['dfhack_version'] != CONFIG['version']
+            or provenance['dfhack_build'] != CONFIG['version'] + '-0-g' + CONFIG['source_commit'][:8]
             or provenance['upstream_fix'] != CONFIG['upstream_fix']
             or provenance['df_ai_commit'] != manifest['df_ai_commit']):
         raise ValueError('Native plugin provenance does not match package')
