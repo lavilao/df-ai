@@ -329,6 +329,26 @@ do
     check('reject start-only layout', not ok and reason:find('missing underground room'), reason)
 end
 
+-- The live fortress had hundreds of trap requests and no place to make
+-- mechanisms. A workshop count alone cannot distinguish that layout.
+do
+    math.randomseed(42)
+    local load = blueprint.load_all
+    blueprint.load_all = function()
+        local plan, variants = load()
+        local filtered = {}
+        for _, rb in ipairs(variants) do
+            if rb.name ~= 'workshop_mechanics' then filtered[#filtered+1] = rb end
+        end
+        return plan, filtered
+    end
+    local ok, reason = blueprint.build(rooms_mod, {
+        entrance = { x = 48, y = 48, z = SURFACE_Z }, map = MAP,
+    })
+    blueprint.load_all = load
+    check('reject a plan without a mechanic', not ok and reason:find('Mechanics'), reason)
+end
+
 local function check_core(result, stats)
         local found, outside = {}, 0
         for _, r in ipairs(result) do
@@ -339,7 +359,7 @@ local function check_core(result, stats)
             elseif r.outdoor and r.type == 'farmplot' then outside = outside + 1 end
         end
         check('underground farm and bedroom', found.food and found.bedroom)
-        for _, name in ipairs({'Carpenters', 'Masons', 'Kitchen', 'Still'}) do
+        for _, name in ipairs({'Carpenters', 'Masons', 'Kitchen', 'Still', 'Mechanics'}) do
             check('underground workshop ' .. name, found[df.workshop_type[name]])
         end
         check('limited outdoor farming', outside <= 2, outside)

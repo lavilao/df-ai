@@ -1273,7 +1273,9 @@ end
 
 -- A bedroom wing alone is only a corridor. Check actual surviving rooms.
 local function missing_core(pl)
-    local need = {Carpenters=true, Masons=true, Still=true, Kitchen=true,
+    -- Without a mechanic the trap ring, levers and gate links all wait
+    -- indefinitely for mechanisms. Place the shop before optional rooms.
+    local need = {Carpenters=true, Masons=true, Still=true, Kitchen=true, Mechanics=true,
         bedroom=true, food=true}
     for _, rec in ipairs(pl.rooms) do
         local r = rec.data
@@ -1297,6 +1299,7 @@ local function starter_candidates(pl, avail)
                 or t == 'generic01_dormitory'))
             or (need.food and t == 'generic01_underground_farm_start' and rb.name == 'food')
             or (t == 'generic01_workshop_3x3' and ((need.Still and rb.name == 'workshop_still')
+                or (need.Mechanics and rb.name == 'workshop_mechanics')
                 or (need.Kitchen and rb.name == 'workshop_kitchen'))) then
             out[#out + 1] = rb
         end
