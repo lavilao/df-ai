@@ -131,7 +131,12 @@ end
 -- actual modal button, never a fixed screen coordinate. The caller checks
 -- that a popup is present and dwarfmode is the topmost screen.
 function Embark:dismiss_popup()
-    local col, row = read_buttons()('okay', true)
+    local find = read_buttons()
+    -- Stacked announcements show More until only the last one remains.
+    local status = df.global.world.status
+    local col, row
+    if status and status.popups and #status.popups > 1 then col, row = find(' more ', true) end
+    if not col then col, row = find('okay', true) end
     if col then return click_grid(col, row) end
     return false
 end

@@ -508,8 +508,16 @@ do
     bot:dismiss_popup()
     check(df_mock.gps.mouse_y == 41 and keys_sent[#keys_sent] == '_MOUSE_L',
         'arrival uses the visible Okay button in the lower half')
-    labels = {}
+    labels = {[34] = '                                                            More     '}
     local world = df_mock.global.world
+    local old_status = world.status
+    world.status = {popups={{},{}}}
+    check(bot:dismiss_popup() and df_mock.gps.mouse_y == 34 and df_mock.gps.mouse_x == 61,
+        'stacked appointments advance through the More button')
+    world.status.popups[2] = nil
+    check(not bot:dismiss_popup(), 'last popup waits for Okay')
+    world.status = old_status
+    labels = {}
     local previous_state, previous_data = world.worldgen_status, world.world_data
     cur_screen_mock = {mode=0, menu_line_id=dfvec({1,2,3})}
     labels[35] = 'Start new game in existing world'
