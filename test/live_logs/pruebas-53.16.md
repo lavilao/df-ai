@@ -145,6 +145,14 @@ El registro llega al tick 218400 del año 6, con 505 muestras diarias para 504 d
 
 En el tick 161261 del año 6 una interrupción externa dejó abierto el menú de opciones. Se cerró para reanudar la simulación sin cambiar órdenes, recursos ni el reloj del juego. Las muestras diarias se mantienen a intervalos de 1200 ticks. Este tramo incluye esa intervención de interfaz.
 
+### Interrupción y repetición del ensayo
+
+El 31 de diciembre de 2026 a las 10:58 UTC se comprobó que el proceso anterior había terminado y que su instalación en /tmp/dfyears ya no existía. El registro conservado en el repositorio acredita 504 días, con 22 ciudadanos y ninguna baja. La última muestra, en el tick 218400 del año 6, contiene 23 alimentos, 50 comidas, 130 bebidas, 44 camas, 29 tareas generales y 356 de mobiliario. De ellas, 373 estaban bloqueadas. Los tres años siguen pendientes.
+
+Se inició otra fortaleza desde el menú, en el mismo mundo y sitio (96,163), con los scripts de aea8520 y siete fundadores en el tick 16800 del año 5. El menú del juego también ofrece guardados del directorio global aunque se use el modo portátil. Se fijó embark_continue_fort a false para iniciar una fortaleza nueva. Los intentos previos que cargaron ese guardado se archivaron aparte y se excluyen del ensayo.
+
+La repetición usa DF Classic 53.16 y DFHack 53.16-r3, cámara desactivada, límite de 1500 FPS y autoguardado estacional. La instalación, los registros y los guardados están en /workspaces/df-ai-runtime/survival. Se solicitó además un primer guardado con quicksave y se verificó save/autosave 1/world.sav. run.json conserva el commit, los hashes de los scripts y el objetivo del año 8, tick 16800. monitor.py observa el proceso y actualiza progress.json cada 30 segundos. La medición se contabiliza por separado del ensayo anterior. La primera fila daily se escribió antes del primer recuento de existencias del bot y contiene ceros transitorios. Desde el tick 18000 aparecen las reservas iniciales de 30 alimentos y 60 bebidas.
+
 ## Acceso a la mina (#8)
 
 En el tick 254022 del año 6, el planificador consideraba excavada la entrada del puesto de avanzada en (99,17,174). La trampilla 13 ocupaba un arbusto en (104,18,174). Debajo quedaba una pared oculta con una orden de escalera. La comprobación anterior solo detectaba suelo intacto. La corrección exige una escalera descendente o de doble sentido antes de dar la excavación por terminada y antes de construir una trampilla pendiente. Las trampillas ya instaladas se conservan.
