@@ -706,7 +706,7 @@ local production = {
     {'floodgate', 'Masons', 'ConstructFloodgate'}, {'statue', 'Masons', 'ConstructStatue'},
     {'cabinet', 'Masons', 'ConstructCabinet'}, {'chest', 'Masons', 'ConstructChest'},
     {'bucket', 'Carpenters', 'MakeBucket'}, {'bin', 'Carpenters', 'ConstructBin'},
-    {'cage', 'Carpenters', 'MakeCage'}, {'coal', 'WoodFurnace', 'MakeCharcoal'},
+    {'cage', 'Carpenters', 'MakeCage'},
 }
 
 function Stocks:workshop_job(b, key, job_type, reaction)
@@ -797,7 +797,6 @@ function Stocks:run_workshops()
                 and (free.plants or 0) > 0))
             and (key ~= 'meal' or (free.food or 0) >= 2)
             and (shop ~= 'Carpenters' or (free.wood or 0) > 0)
-            and (shop ~= 'WoodFurnace' or (free.wood or 0) > 5)
             and (shop ~= 'Masons' and shop ~= 'Mechanics' or (free.stone or 0) > 0)
         if b and job and available and (free[key] or 0) < goal
             and not pending[job .. '/' .. (reaction or '')] then
@@ -848,7 +847,10 @@ function Stocks:act(item_key, amount)
     end
 
     if item_key == 'coal' then
-        self:queue_job_amount(df.job_type.MakeCharcoal, amount)
+        -- assignToWorkshop requires a building_workshopst. A furnace
+        -- receives a manager order instead. Reserve logs for beds and barrels.
+        local spare = math.max(0,(self.count_free.wood or 0)-5)
+        if spare>0 then self:queue_job_amount(df.job_type.MakeCharcoal,math.min(amount,spare)) end
     elseif item_key == 'pick' then
         self:queue_order(df.job_type.MakeWeapon, IT.WEAPON, compat.weapon_subtype('PICK'), amount)
     elseif item_key == 'axe' then

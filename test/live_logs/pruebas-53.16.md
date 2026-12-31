@@ -36,3 +36,9 @@ En otra partida se ejecutó live_checkpoint save durante la excavación. Tras re
 | 12 | 3 | Matched 271 rooms 81 tasks 25 orders |
 
 La activación entre ambas pruebas conservó las 271 salas y las 25 órdenes. El número de tareas cambió al avanzar la simulación. Por eso la comparación exacta se hace antes de reanudarla.
+
+## Dos temporadas de cultivo (#5)
+
+La parcela 1 (66–68,38–40,173) llegó a fase 3/3. El juego confirmó MUSHROOM_HELMET_PLUMP para las cuatro estaciones en el tick 126327. En primavera se observó la secuencia de siembra, cosecha y resiembra en 66,38,173 (26550, 57950 y 59650). En verano, tras el cambio de estación del tick 100800, se cosechó en 66,40,173 en 114950 y se volvió a sembrar allí en 115350. En el tick 130800 quedaban 35 semillas libres. El recuento de semillas es global.
+
+En la parcela de roca de 58,54,169, el primer riego dejó barro en una de las nueve casillas. El máximo observado fue 1/7 de profundidad dentro y 0/7 en el perímetro al inspeccionarla en el tick 126327. La cobertura completa de barro sigue pendiente de verificación.

@@ -1982,6 +1982,118 @@ do
     df_mock.manager_order, df_mock.workquota_frequency_type, df_mock.global.world = old_order, old_freq, old_world
 end
 
+do
+    local Plan = dfhack_mock.run_script_with_env(nil,'df-ai/plan',{module=true})
+    local pl = Plan.new({})
+    local closed,open = {closed=true},{closed=false}
+    check(pl:gate_action(closed,closed,0,0,true)=='input','dry reserve fills through input')
+    check(pl:gate_action(open,closed,6,0,true)=='input','full reserve isolates source before draining')
+    check(not pl:gate_action({closing=true},closed,7,0,true),'transitions cannot race another pull')
+    check(pl:gate_action(closed,closed,7,0,true)=='output','isolated reserve fills well')
+    check(pl:gate_action(closed,open,3,6,true)=='output','stop on full cistern')
+    check(pl:gate_action(open,closed,nil,0,false)=='input' and not pl:gate_action(closed,closed,0,0,false),
+        'unknown water or unsafe corridors never open a gate')
+    local old_units = dfhack_mock.units
+    dfhack_mock.units={isAlive=function() return true end,isCitizen=function(u) return u.citizen end,
+        isInvader=function(u) return u.invader end}
+    local function ref(citizen,invader)
+        return {getType=function() return df_mock.general_ref_type.CONTAINS_UNIT end,
+            getUnit=function() return {citizen=citizen,invader=invader} end}
+    end
+    local cage = {general_refs={ref(true,false)}}
+    check(pl:cage_status(cage)=='citizens','identify trapped citizen')
+    table.insert(cage.general_refs,ref(false,true))
+    check(pl:cage_status(cage)=='unsafe','mixed cage vetoes rescue')
+    cage.general_refs={}
+    check(pl:cage_status(cage)=='empty','empty cage finishes rescue')
+    dfhack_mock.units = old_units
+
+    local Stocks = dfhack_mock.run_script_with_env(nil,'df-ai/stocks',{module=true})
+    local old_world,old_tick,old_job = df_mock.global.world,df_mock.global.cur_year_tick,dfhack_mock.job
+    local s = Stocks.new({plan={rooms={{type='workshop',bld_id=42}}}})
+    df_mock.global.cur_year,df_mock.global.cur_year_tick=5,0
+    for _,k in ipairs{'drink','meal','coal','block','wood'} do
+        s.count_free[k]=s:num_needed(k)+10
+        check(s:target(k)==s:num_needed(k),'baseline target '..k)
+    end
+    df_mock.global.cur_year_tick=1200
+    for _,k in ipairs{'drink','meal','coal','block','wood'} do
+        s.count_free[k]=s:num_needed(k)+1
+        check(s:target(k)>s.count_free[k] and s:target(k)<=2*s:num_needed(k),'early replenishment '..k)
+    end
+    local old_type,old_find,old_jobs = df_mock.workshop_type,df_mock.building.find,df_mock.job_type
+    df_mock.workshop_type={[4]='Still'}
+    df_mock.job_type = {CustomReaction=1}
+    dfhack_mock.job={assignToWorkshop=function() end}
+    local shop = {jobs={},profile={flags={}},getSubtype=function() return 4 end,
+        getBuildStage=function() return 3 end,getMaxBuildStage=function() return 3 end}
+    df_mock.building.find = function() return shop end
+    df_mock.global.world={manager_orders={all={}}}
+    s.count_free.plants,s.count_free.barrel=10,1
+    local sent=0
+    s.workshop_job=function(_,b,k,j,r)
+        sent=sent+1
+        b.jobs[1]={job_type=j,reaction_name=r}
+        return true
+    end
+    s:run_workshops()
+    s:run_workshops()
+    check(sent==1,'declining drinks trigger one job before quota is exhausted')
+    local order = shop.jobs[1]
+    order.amount_left=2
+    df_mock.global.world.manager_orders.all={order}
+    shop.jobs={}
+    s:run_workshops()
+    check(sent==1,'pending manager order prevents duplicate brewing')
+    df_mock.workshop_type,df_mock.building.find,df_mock.job_type=old_type,old_find,old_jobs
+    df_mock.global.world,df_mock.global.cur_year_tick,dfhack_mock.job=old_world,old_tick,old_job
+end
+
+do
+    -- statue_site (#14): only interior corners of largish rooms, never
+    -- corridors/workshops, occupied tiles, doorways or foreign rooms
+    local Plan = dfhack_mock.run_script_with_env(nil,'df-ai/plan',{module=true})
+    local Rooms = dfhack_mock.run_script_with_env(nil,'df-ai/rooms',{module=true})
+    local pl = Plan.new({})
+    pl:load_rooms_module()
+    pl.rooms = {}
+    local old_flags, old_tt = dfhack_mock.maps.getTileFlags, dfhack_mock.maps.getTileType
+    local occupied = {}
+    dfhack_mock.maps.getTileFlags = function(pos)
+        return { hidden = false, flow_size = 0 },
+            { building = occupied[pos.x .. ',' .. pos.y .. ',' .. pos.z] or 0 }
+    end
+    dfhack_mock.maps.getTileType = function() return df_mock.tiletype_shape.FLOOR end
+    local function mkrroom(typ, x, y, w, h)
+        local r = Rooms.room.new(typ, {x=x,y=y,z=9}, {x=x+w,y=y+h,z=9}, {})
+        pl.rooms[#pl.rooms + 1] = r
+        return r
+    end
+    local corr = mkrroom('corridor', 0, 0, 4, 4)
+    check(not pl:statue_site(corr), 'no statue in corridors')
+    local shop = mkrroom('workshop', 10, 0, 4, 4)
+    check(not pl:statue_site(shop), 'no statue in workshops')
+    local tiny = mkrroom('bedroom', 20, 0, 1, 4)
+    check(not pl:statue_site(tiny), 'no statue in narrow rooms')
+    local bed = mkrroom('bedroom', 30, 30, 3, 3)
+    local site = pl:statue_site(bed)
+    check(site and site.type == 'statue' and site.pos.x == 30 and site.pos.y == 30,
+        'statue reserved at first free corner')
+    occupied['30,30,9'] = 1
+    site = pl:statue_site(bed)
+    check(site and site.pos.x == 30 and site.pos.y == 33,
+        'occupied corner skipped for next free corner')
+    bed.layout[1] = Rooms.furniture.new('door', {x=31,y=33,z=9})
+    site = pl:statue_site(bed)
+    check(site and site.pos.x == 33 and site.pos.y == 30,
+        'door-adjacent corner skipped')
+    local foreign = mkrroom('bedroom', 33, 30, 2, 1)
+    site = pl:statue_site(bed)
+    check(site and site.pos.x == 33 and site.pos.y == 33,
+        'corner inside another room skipped')
+    dfhack_mock.maps.getTileFlags, dfhack_mock.maps.getTileType = old_flags, old_tt
+end
+
 print(failures == 0 and '=== ALL UNIT TESTS PASS ==='
     or ('=== ' .. failures .. ' FAILURES ==='))
 os.exit(failures == 0 and 0 or 1)

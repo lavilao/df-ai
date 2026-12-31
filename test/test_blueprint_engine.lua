@@ -126,6 +126,7 @@ df.tiletype_material = {
 }
 df.tiletype = {
     attrs = {
+        [42] = {shape=df.tiletype_shape.FLOOR,material=df.tiletype_material.RIVER},
         [TILE_ROCK] = { shape = df.tiletype_shape.WALL,
             material = df.tiletype_material.STONE },
         [TILE_FLOOR] = { shape = df.tiletype_shape.FLOOR,
@@ -599,6 +600,100 @@ do
         priority_rules=priorities.prepare({{action='dig', match={type='bedroom'}}}),
         wantdig=function(_, r) r.tried = true return r == second end}
     check('skip refused dig requests', priorities.checkidle(mock) and first.tried and second.tried)
+end
+
+do
+    local function hall(x)
+        return rooms_mod.room.new('corridor',{x=x,y=20,z=8},{x=x+2,y=22,z=8},{corridor_type='corridor'})
+    end
+    local a,b = hall(20),hall(24)
+    local p = {interior={},no_room={},no_corridor={},corridor={},room_connect={},map=MAP}
+    local halls,rooms = {a,b},{a,b}
+    a.layout[1] = rooms_mod.furniture.new('none',{x=22,y=20,z=8},{dig=df.tile_dig_designation.UpStair})
+    b.layout[1] = rooms_mod.furniture.new('door',{x=24,y=21,z=8})
+    local function doors() blueprint.add_extra_doors(p,rooms,halls,rooms_mod) end
+    b.accesspath = {a}
+    doors()
+    check('skip short accesspaths',#rooms==2)
+    b.accesspath = {}
+    local wall = get_block(23,22,8).designation[7][6]
+    wall.water_table = true
+    doors()
+    check('skip aquifer, stairs and occupied edges',#rooms==2)
+    wall.water_table = false
+    doors()
+    doors()
+    check('one extra door only on the free wall with both dependencies',#rooms==3 and #halls==3
+        and rooms[3].min.x==23 and rooms[3].min.y==22 and #rooms[3].accesspath==2
+        and rooms[3].layout[1].type=='door' and rooms[3].build_when_accessible)
+    local shop = hall(28)
+    shop.type='workshop'
+    rooms[#rooms+1] = shop
+    doors()
+    check('workshop cannot serve as corridor',#rooms==4)
+
+    local origin = {x=10,y=12,z=9}
+    local river = get_block(8,12,9)
+    river.tiletype[8][12],river.designation[8][12].flow_size = 42,7
+    local route,plug = blueprint.river_route(p,origin,'well')
+    check('intake stops before sealed riverbank',route and #route==1 and plug.x==9 and plug.rx==8)
+    get_block(10,12,9).designation[10][12].water_table = true
+    check('no route through wet entrance',not blueprint.river_route(p,origin,'well'))
+    get_block(10,12,9).designation[10][12].water_table = false
+    river.tiletype[8][12],river.designation[8][12].flow_size = TILE_ROCK,0
+    check('landlocked well cannot register an intake',not blueprint.river_route(p,origin,'well'))
+
+    local parent = hall(35)
+    parent.status = 'finished'
+df.global = df.global or {}
+    local old = df.global.world
+    df.global.world = {map={x_count=96,y_count=96}}
+    local plan = {corridors={parent},rooms={parent}}
+    local tile = get_block(35,20,8)
+    tile.tiletype[3][4]=TILE_FLOOR
+    for _,kind in ipairs{'bedroom','dininghall','workshop'} do
+        local r = blueprint.extension(plan,rooms_mod,kind,df.workshop_type.Still)
+        check('connected '..kind..' preserves existing rooms',r and r.accesspath[1]==parent and
+            r.layout[1].type=='door' and plan.rooms[1]==parent and parent.status=='finished')
+    end
+    tile.tiletype[3][4]=TILE_ROCK
+    check('changed terrain prevents expansion',not blueprint.extension(plan,rooms_mod,'bedroom'))
+    df.global.world = old
+end
+
+do
+    -- handle_special_exits (#13): a safe aqueduct registers its route,
+    -- an unreachable or unknown '_' exit discards the whole instance
+    local function exit_rec(exit_name, cistern_type)
+        local sibs = { {}, {} }
+        local rec = {
+            data = { exits = { { exit_name, 0, 0, 0 } }, cistern_type = cistern_type },
+            min = { x = 10, y = 12, z = 9 },
+            rb = { type = 'cistern', tmpl_name = 'reserve', name = 'r1' },
+            inst = { rooms = sibs },
+        }
+        return rec, sibs
+    end
+    local function exit_placer(recs)
+        return { rooms = recs, map = MAP, interior = {}, corridor = {},
+            no_room = {}, no_corridor = {}, log = function() end }
+    end
+    local river = get_block(8, 12, 9)
+    river.tiletype[8][12], river.designation[8][12].flow_size = 42, 7
+    local rec, sibs = exit_rec('_aqueduct_to_river', 'reserve')
+    blueprint.handle_special_exits(exit_placer({ rec }))
+    check('safe aqueduct exit registers route and intake',
+        rec.route and #rec.route == 1 and rec.intake.x == 9 and rec.intake.rx == 8
+        and not sibs[1].removed and not sibs[2].removed)
+    river.tiletype[8][12], river.designation[8][12].flow_size = TILE_ROCK, 0
+    local rec2, sibs2 = exit_rec('_aqueduct_to_river', 'reserve')
+    blueprint.handle_special_exits(exit_placer({ rec2 }))
+    check('landlocked aqueduct exit discards instance',
+        not rec2.route and sibs2[1].removed and sibs2[2].removed)
+    local rec3, sibs3 = exit_rec('_sewer_to_nowhere', 'reserve')
+    blueprint.handle_special_exits(exit_placer({ rec3 }))
+    check('unknown special exit discards instance',
+        not rec3.route and sibs3[1].removed and sibs3[2].removed)
 end
 
 print('=== ' .. (failures == 0 and 'ALL BLUEPRINT-ENGINE TESTS PASS'

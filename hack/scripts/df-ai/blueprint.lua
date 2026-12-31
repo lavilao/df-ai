@@ -1349,6 +1349,11 @@ function Placer:handle_special_exits()
     end
 end
 
+-- exported for tests: run the exit handling against a placer table
+function M.handle_special_exits(placer)
+    return Placer.handle_special_exits(placer)
+end
+
 function Placer:build()
     local plan = self.plan
     local start_tags = { plan.start }
