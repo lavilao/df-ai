@@ -1,6 +1,6 @@
 {
   "commit": "aea852087d3d7b31f459377c0c87437bd4f2f703",
-  "pid": 9664,
+  "pid": 29816,
   "start": [
     5,
     16800
@@ -38,27 +38,961 @@
       "response": "\u001b[0m50.0\t5.0\t1500.0\t5\t290622\n\u001b[0m"
     }
   ],
-  "checkpoint_utc": "2026-12-31T13:13:01.083905+00:00",
-  "last_sample": [
-    7,
-    112800
+  "recoveries": [
+    {
+      "utc": "2026-12-31T13:03:40.991865+00:00",
+      "from_save": "save/autosave 1",
+      "position": [
+        7,
+        100800
+      ],
+      "previous_last_sample": [
+        7,
+        112800
+      ],
+      "discarded_days": 10,
+      "reason": "Repeated reload attempts reproduce SIGSEGV in autolabor reagent filter lookup; native plugin patched",
+      "archive": "recovery-20261231T1301",
+      "new_pid": 99399,
+      "observer_sha256": "9ece01563ce6b796321c394daeda5c921b79f371c9c889abb26b0c80b601c96f",
+      "observer_change": "Seed pre-save living citizens, align resumed daily observations to 1200 ticks",
+      "first_resume_interrupted": true,
+      "tracked_session": 98193,
+      "original_termination_cause": "unknown"
+    },
+    {
+      "utc": "2026-12-31T18:11:00.803595+00:00",
+      "from_save": "save/autosave 1",
+      "position": [
+        7,
+        201600
+      ],
+      "previous_last_sample": [
+        7,
+        259200
+      ],
+      "discarded_days": 48,
+      "reason": "T3 server restart cancelled game and monitor",
+      "archive": "recovery-20261231T1809",
+      "new_pid": 4934,
+      "observer_sha256": "82478bffa0798c7177dd6ce22100f16138ec306868b132bbacf87193c8ba8490",
+      "observer_change": "Seed living citizens from retained prefix and wait until the next day before sampling",
+      "tracked_session": 96707,
+      "observation_gap": "enable df-ai unpaused automatically before observer installation; first resumed daily sample follows year 7 tick 202835"
+    },
+    {
+      "utc": "2026-12-31T18:40:15.153139+00:00",
+      "from_save": "save/autosave 1",
+      "position": [
+        7,
+        302400
+      ],
+      "previous_last_sample": [
+        7,
+        396000
+      ],
+      "discarded_days": 78,
+      "reason": "Turn interruption terminated the game and monitor before completion",
+      "archive": "recovery-20261231T1838",
+      "new_pid": 29816,
+      "observer_sha256": "dca44f912921447a47a4abe4c6438a46915744428e1fd09555301a1292752673",
+      "observer_change": "Seed citizens from retained prefix; install before enabling the bot and sample on the next day",
+      "tracked_session": 23366
+    }
   ],
-  "days": 752,
-  "daily_samples": 753,
-  "contiguous": true,
-  "complete": false,
-  "events": {
-    "map": 1,
-    "arrival": 43,
-    "daily": 753,
-    "housing": 753,
-    "uses": 1352,
-    "workshop": 1282,
-    "PlantSeeds": 939,
-    "HarvestPlants": 360,
-    "death": 3
+  "native_plugin_patch": {
+    "plugin": "autolabor",
+    "source_commit": "0bf381cc1615656acf756e6e67573fffca715125",
+    "patch": "autolabor-empty-filters.patch",
+    "before_sha256": "694250bac50084650cf2536d6e1b9df4a8ca4115815e8f7097369483ac8038be",
+    "after_sha256": "0f90d9b6e9d5dd27910aa782e5cd4f1c67e786d7b3d6ca9377aed8110638cc98",
+    "installed_utc": "2026-12-31T13:18:54.011377+00:00",
+    "change": "Return NONE for missing building or empty/null craft reagent filter instead of dereferencing",
+    "stage": "Completed three simulated years with legacy autolabor enabled, then paused at year 8 tick 16802"
   },
-  "observer_sha256": "1c2b501a5221eb993611f6daa6e6eb8aafcae32180b565f76deefae6b0074f10",
-  "checkpoint_note": "Original run before reload attempts; recovery has not yet progressed beyond saved season.",
-  "recovery_status": "Repeated reload failures, diagnosed SIGSEGV in native DFHack autolabor; no additional measured days"
+  "finish_control": {
+    "script": "hack/scripts/finish-survival.lua",
+    "sha256": "8e70cde2beb41fac6223a3b72839ff7e34235e08e4eb6aeccdb87031516f5cd2",
+    "target": [
+      8,
+      16802
+    ],
+    "actions": "After the final daily observation, write report, disable bot, pause and request quicksave",
+    "source": "-- Stop the three-year experiment after the final daily observation.\nassert(dfhack.isMapLoaded())\nassert(not survival_finish_scheduled)\nlocal target = 8 * 403200 + 16802\nlocal remaining = target - (df.global.cur_year * 403200 + df.global.cur_year_tick)\nassert(remaining > 0)\nsurvival_finish_scheduled = true\ndfhack.timeout(remaining, 'ticks', function()\n    dfhack.run_script('df-ai', 'report')\n    dfhack.run_command('disable', 'df-ai')\n    df.global.pause_state = true\n    require('json').encode_file({year=df.global.cur_year, tick=df.global.cur_year_tick,\n        unix=os.time(), paused=df.global.pause_state}, 'completion.json', {pretty=true})\n    dfhack.run_script('quicksave')\nend)\nprint('finish scheduled', remaining)\n"
+  },
+  "additional_saves": "During final continuation, request a quicksave every ten simulated days to limit losses after interruptions",
+  "final_save": {
+    "path": "/workspaces/df-ai-runtime/survival/save/autosave 2",
+    "saved_utc": "2026-12-31T19:07:10.036971+00:00",
+    "files_sha256": {
+      "unit-14.dat": "2110944cfdfc162ca6c1eb24d12570bc025804b573ee68a6f8fc2f0449041fdd",
+      "region_snapshot-1.dat": "9a81e6cec63a3f937dee252dd3f40cf726acce47983ed5fed46fb580dde2d50a",
+      "unit-19.dat": "4b9a50676e8a7239679084f55f03ad29c43bd81c2204a3988ddc7483c8b990bf",
+      "unit-1.dat": "8f693d00c02457893d74bd695b3712f1a15f69f414a0c824cdb95ade9b247906",
+      "art_image-0.dat": "812a9e18390af5e6ba4327d24713d1fdf1be7db0adb3e59d65b29663c81ff99a",
+      "unit-25.dat": "62a21ea9db5414ca916e23991d708f5f2a907131efe7090fe199782661ccfa9a",
+      "unit-17.dat": "bf47a931865511630e78b093042964c1ea895f6a51f3c2b551721fdf3f9768d4",
+      "unit-22.dat": "d06f07efb64af2067d9abd2dcc2043ce98f49cd02c0897a2a40c342b3d4623d4",
+      "unit-21.dat": "e2712bcd96b566fa68e138c321e652741a1153eb180627455f21a6a8f42e2aed",
+      "unit-2.dat": "396062824b187e6fb8e02017ef6bdf30f45a53b62735705ee4ac2b224482fe2c",
+      "world.sav": "36a6e975aa4f8e6d9e33bca63a54230619c0022c88b99925fe08eb974896d031",
+      "dfhack-world.dat": "ffd1e4a0eed7cb3285d60a0b2ad434e156d71cb95993a5bdd414edd5bd47c5f2",
+      "feature-2-1.dat": "2db6877ccced254320433d0148036a60ef97e021eadfbc922acd0852f0133055",
+      "unit-15.dat": "11ecd2507ff842a16b444de8bcce63dce3ea6ae38001ac94e5f7e8a219906109",
+      "feature-1-2.dat": "6401a544b13efa3ef608a69cb6389e887e92bce2b550f2430d313ca185465ac5",
+      "dfhack-perf-counters.dat": "4b98bcaa2cd9909f87c5ccc2e8b88d81cc3ac4e33a5061eca04ef3655abf8ef0",
+      "feature-2-2.dat": "7373af603369a5859274300c3d826f04f06d6d78b45955e6d4467f37eeb1ca05",
+      "unit-0.dat": "0d401ffc198e46d02e6e2976c28c14e781cf442bdb5e3ae6ae56a9ee3e34fbdf",
+      "dfhack-status.dat": "59c3b8db033fee602ca41102a5daa8676ea6ce3adc9ca32e74000bdfab62e032",
+      "feature-1-1.dat": "f6eef3bdb266feb677d0f6d4a91d2852feb9e81d927d5e5eab6a947506f84448",
+      "unit-16.dat": "da8970fdb27ca1e2b929995d7fbb95aa9d3289a164bc99d05c1b2683e4945164",
+      "unit-20.dat": "c62b32610dec20bf782a1e782e8bd55f3ed92706d2f78f5357a9e8325c810d18",
+      "unit-18.dat": "8e5886f8c530adff98e69660337e127556c2de372cf00048aba0d4efa43d0602",
+      "dfhack-entity-38.dat": "5e5e1f2b0712253ac24b7b9a2b5052035dfcedeed969f40a92d81c954c199935"
+    }
+  },
+  "checkpoint_control": {
+    "source": "assert(not survival_checkpoints_scheduled)\nsurvival_checkpoints_scheduled=true\nlocal function checkpoint()\n    if not dfhack.isMapLoaded() then return end\n    if df.global.cur_year * 403200 + df.global.cur_year_tick >= 8 * 403200 + 16800 then return end\n    local f=assert(io.open('save-checkpoints.tsv','a'))\n    f:write(df.global.cur_year,'\\t',df.global.cur_year_tick,'\\t',os.time(),'\\n')\n    f:close()\n    if not df.global.plotinfo.main.autosave_request then dfhack.run_script('quicksave') end\n    dfhack.timeout(12000,'ticks',checkpoint)\nend\ndfhack.timeout(12000,'ticks',checkpoint)\n",
+    "sha256": "da09a19a788d40830604bccef330a5b8001542578925a5c21219bed80deea1e0"
+  },
+  "final_citizens": {
+    "path": "supervivencia-ciudadanos.tsv",
+    "sha256": "c0958e4dc38f6bc5f3fd2c2d45485086b6040417b5dd09da94f8c1a9857ecc05",
+    "name_format": "English translation produced by dfhack.translation.translateName(name,true), converted from CP437 to UTF-8",
+    "observed_at": [
+      8,
+      16802
+    ]
+  },
+  "bot_report": {
+    "path": "supervivencia-informe-final.txt",
+    "sha256": "9c8a39163de91f8db07702c5b2211d872897fbd7435db529b528d6fd34ef8eb4",
+    "note": "Bot population count excludes babies; observer includes living baby 364"
+  },
+  "checkpoint_utc": "2026-12-31T19:08:09.535503+00:00",
+  "last_sample": [
+    8,
+    16800
+  ],
+  "days": 1008,
+  "daily_samples": 1007,
+  "expected_daily_samples": 1009,
+  "missing_daily_samples": [
+    [
+      7,
+      202800
+    ],
+    [
+      7,
+      204000
+    ]
+  ],
+  "contiguous": false,
+  "complete": true,
+  "deduplicated_snapshots_at_publication": [],
+  "events": {
+    "map": 4,
+    "arrival": 57,
+    "daily": 1007,
+    "housing": 1007,
+    "uses": 4099,
+    "workshop": 4505,
+    "PlantSeeds": 1398,
+    "HarvestPlants": 518,
+    "death": 4
+  },
+  "arrivals": [
+    [
+      "5",
+      "16800",
+      "arrival",
+      "129"
+    ],
+    [
+      "5",
+      "16800",
+      "arrival",
+      "130"
+    ],
+    [
+      "5",
+      "16800",
+      "arrival",
+      "131"
+    ],
+    [
+      "5",
+      "16800",
+      "arrival",
+      "132"
+    ],
+    [
+      "5",
+      "16800",
+      "arrival",
+      "133"
+    ],
+    [
+      "5",
+      "16800",
+      "arrival",
+      "134"
+    ],
+    [
+      "5",
+      "16800",
+      "arrival",
+      "135"
+    ],
+    [
+      "5",
+      "141600",
+      "arrival",
+      "245"
+    ],
+    [
+      "5",
+      "141600",
+      "arrival",
+      "246"
+    ],
+    [
+      "5",
+      "142800",
+      "arrival",
+      "247"
+    ],
+    [
+      "5",
+      "142800",
+      "arrival",
+      "248"
+    ],
+    [
+      "5",
+      "142800",
+      "arrival",
+      "249"
+    ],
+    [
+      "5",
+      "142800",
+      "arrival",
+      "252"
+    ],
+    [
+      "5",
+      "142800",
+      "arrival",
+      "255"
+    ],
+    [
+      "5",
+      "237600",
+      "arrival",
+      "294"
+    ],
+    [
+      "5",
+      "240000",
+      "arrival",
+      "296"
+    ],
+    [
+      "5",
+      "241200",
+      "arrival",
+      "297"
+    ],
+    [
+      "5",
+      "242400",
+      "arrival",
+      "298"
+    ],
+    [
+      "5",
+      "243600",
+      "arrival",
+      "299"
+    ],
+    [
+      "6",
+      "30000",
+      "arrival",
+      "317"
+    ],
+    [
+      "6",
+      "32400",
+      "arrival",
+      "319"
+    ],
+    [
+      "6",
+      "32400",
+      "arrival",
+      "320"
+    ],
+    [
+      "6",
+      "158400",
+      "arrival",
+      "321"
+    ],
+    [
+      "6",
+      "159600",
+      "arrival",
+      "322"
+    ],
+    [
+      "6",
+      "159600",
+      "arrival",
+      "323"
+    ],
+    [
+      "6",
+      "232800",
+      "arrival",
+      "343"
+    ],
+    [
+      "6",
+      "232800",
+      "arrival",
+      "344"
+    ],
+    [
+      "6",
+      "232800",
+      "arrival",
+      "345"
+    ],
+    [
+      "6",
+      "234000",
+      "arrival",
+      "346"
+    ],
+    [
+      "7",
+      "58800",
+      "arrival",
+      "348"
+    ],
+    [
+      "7",
+      "62400",
+      "arrival",
+      "351"
+    ],
+    [
+      "7",
+      "63600",
+      "arrival",
+      "354"
+    ],
+    [
+      "7",
+      "63600",
+      "arrival",
+      "355"
+    ],
+    [
+      "7",
+      "64800",
+      "arrival",
+      "357"
+    ],
+    [
+      "7",
+      "67200",
+      "arrival",
+      "364"
+    ],
+    [
+      "7",
+      "69600",
+      "arrival",
+      "358"
+    ],
+    [
+      "7",
+      "70800",
+      "arrival",
+      "359"
+    ],
+    [
+      "7",
+      "70800",
+      "arrival",
+      "360"
+    ],
+    [
+      "7",
+      "72000",
+      "arrival",
+      "361"
+    ],
+    [
+      "7",
+      "73200",
+      "arrival",
+      "362"
+    ],
+    [
+      "7",
+      "74400",
+      "arrival",
+      "363"
+    ],
+    [
+      "7",
+      "75600",
+      "arrival",
+      "338"
+    ],
+    [
+      "7",
+      "79200",
+      "arrival",
+      "280"
+    ],
+    [
+      "7",
+      "123600",
+      "arrival",
+      "373"
+    ],
+    [
+      "7",
+      "126000",
+      "arrival",
+      "374"
+    ],
+    [
+      "7",
+      "130800",
+      "arrival",
+      "377"
+    ],
+    [
+      "7",
+      "135600",
+      "arrival",
+      "380"
+    ],
+    [
+      "7",
+      "136800",
+      "arrival",
+      "381"
+    ],
+    [
+      "7",
+      "136800",
+      "arrival",
+      "382"
+    ],
+    [
+      "7",
+      "138000",
+      "arrival",
+      "383"
+    ],
+    [
+      "7",
+      "139200",
+      "arrival",
+      "384"
+    ],
+    [
+      "7",
+      "228000",
+      "arrival",
+      "392"
+    ],
+    [
+      "7",
+      "228000",
+      "arrival",
+      "393"
+    ],
+    [
+      "7",
+      "229200",
+      "arrival",
+      "394"
+    ],
+    [
+      "7",
+      "229200",
+      "arrival",
+      "395"
+    ],
+    [
+      "7",
+      "232800",
+      "arrival",
+      "398"
+    ],
+    [
+      "7",
+      "238800",
+      "arrival",
+      "401"
+    ]
+  ],
+  "deaths": [
+    [
+      "5",
+      "141600",
+      "death",
+      "131",
+      "NONE"
+    ],
+    [
+      "6",
+      "175200",
+      "death",
+      "132",
+      "NONE"
+    ],
+    [
+      "7",
+      "57600",
+      "death",
+      "134",
+      "NONE"
+    ],
+    [
+      "7",
+      "370800",
+      "death",
+      "363",
+      "NONE"
+    ]
+  ],
+  "last_state": {
+    "year": 8,
+    "tick": 16800,
+    "citizens": 52,
+    "food": 594,
+    "meals": 72,
+    "drinks": 181,
+    "seeds": 99,
+    "plants": 5,
+    "barrels": 5,
+    "beds": 39,
+    "generic_tasks": 9,
+    "furniture_tasks": 169,
+    "blocked_tasks": 175,
+    "suspended_jobs": 0,
+    "manager_orders": 72
+  },
+  "last_housing": [
+    "8",
+    "16800",
+    "housing",
+    "39",
+    "39",
+    "0",
+    "168",
+    "0"
+  ],
+  "minimum_food_plus_meals_excluding_initial_transient": 20,
+  "minimum_drinks_excluding_initial_transient": 45,
+  "scripts_unchanged": true,
+  "observers": {
+    "live_survival.lua": {
+      "sha256": "1c2b501a5221eb993611f6daa6e6eb8aafcae32180b565f76deefae6b0074f10",
+      "source": "-- Run as a DFHack script before enabling df-ai at the title screen.\n-- Append observations only. No changes to stocks, orders, jobs or the clock.\nlocal key = 'df-ai-observer'\nlocal function record(kind, ...)\n    local file = assert(io.open('df-ai-survival.tsv', 'a'))\n    file:write(df.global.cur_year, '\\t', df.global.cur_year_tick, '\\t', kind)\n    for _, v in ipairs({...}) do file:write('\\t', tostring(v)) end\n    file:write('\\n')\n    file:close()\nend\nlocal function start()\n    local known, uses = {}, {}\n    -- Observe assigned jobs in progress. Stage and times_used are sampled\n    -- separately to distinguish an assignment from actual workshop use.\n    local seen = {}\n    local function jobs()\n        if not dfhack.isMapLoaded() then return end\n        dfhack.timeout(50,'ticks',jobs)\n        local link = df.global.world.jobs.list.next\n        while link do\n            local job = link.item\n            link = link.next\n            if job and not seen[job.id] and dfhack.job.getWorker(job) then\n                local name = df.job_type[job.job_type]\n                if name == 'PlantSeeds' or name == 'HarvestPlants' then\n                    record(name,job.id,job.pos.x,job.pos.y,job.pos.z)\n                elseif name ~= 'ConstructBuilding' then\n                    local b = dfhack.job.getHolder(job)\n                    if b and df.building_workshopst:is_instance(b) then\n                        record('workshop',df.workshop_type[b:getSubtype()],b.id,\n                            b.x1,b.y1,b.z,b:getBuildStage(),b:getMaxBuildStage(),\n                            name,job.reaction_name,job.id)\n                    end\n                end\n                seen[job.id] = true\n            end\n        end\n    end\n    jobs()\n    local function sample()\n        if not dfhack.isMapLoaded() then return end\n        dfhack.timeout(1200, 'ticks', sample)\n        local ai = dfhack.script_environment('df-ai').the_ai\n        if not ai or not ai.plan or not ai.stocks then return end\n        local plan, s = ai.plan, ai.stocks.count_free\n        local pop, beds, blocked, suspended = 0, 0, 0, 0\n        local reserved, assigned, pending_beds, traps, failures = 0, 0, 0, 0, 0\n        for _, r in ipairs(plan.room_category.bedroom or {}) do\n            if r.owner and r.owner >= 0 then\n                reserved = reserved + 1\n                local zone = df.building.find(r.zone_id or -1)\n                if zone and df.building_civzonest:is_instance(zone) and zone.assigned_unit_id == r.owner then\n                    assigned = assigned + 1\n                end\n            end\n        end\n        for _, u in ipairs(dfhack.units.getCitizens()) do\n            if dfhack.units.isAlive(u) then\n                pop = pop + 1\n                if not known[u.id] then record('arrival', u.id) end\n                known[u.id] = true\n            end\n        end\n        for id in pairs(known) do\n            local u = df.unit.find(id)\n            if u and dfhack.units.isDead(u) then\n                record('death', id, df.death_type[u.counters.death_cause] or 'unknown')\n                known[id] = nil\n            end\n        end\n        for _, b in ipairs(df.global.world.buildings.all) do\n            if df.building_workshopst:is_instance(b) and b:getBuildStage() == b:getMaxBuildStage() then\n                if uses[b.id] ~= b.times_used then\n                    record('uses', df.workshop_type[b:getSubtype()], b.id, b.x1, b.y1, b.z,\n                        b:getBuildStage(), b:getMaxBuildStage(), b.times_used)\n                    uses[b.id] = b.times_used\n                end\n            end\n            if df.building_bedst:is_instance(b) and b:getBuildStage() == b:getMaxBuildStage() then beds = beds + 1 end\n        end\n        for _, queue in ipairs{plan.tasks_generic, plan.tasks_furniture} do\n            for _, task in ipairs(queue) do\n                if queue == plan.tasks_furniture then\n                    local kind = task.furniture and task.furniture.type\n                    if kind == 'bed' then pending_beds = pending_beds + 1 end\n                    if kind == 'cage_trap' then traps = traps + 1 end\n                    if tostring(task.last_status):find('failed:', 1, true) then failures = failures + 1 end\n                end\n                if task.blocked or (task.room and (task.room._dig_stall or 0) >= 3) then blocked = blocked + 1 end\n            end\n        end\n        local link = df.global.world.jobs.list.next\n        while link do\n            if link.item and link.item.flags.suspend then suspended = suspended + 1 end\n            link = link.next\n        end\n        record('daily', pop, s.food or 0, s.meal or 0, s.drink or 0, s.seeds or 0,\n            s.plants or 0, s.barrel or 0, beds, #plan.tasks_generic, #plan.tasks_furniture,\n            blocked, suspended, #df.global.world.manager_orders.all)\n        record('housing', reserved, assigned, pending_beds, traps, failures)\n    end\n    record('map')\n    sample()\nend\ndfhack.onStateChange[key] = function(sc)\n    if sc == SC_MAP_LOADED then start() end\nend\nif dfhack.isMapLoaded() then start() end\n"
+    },
+    "live_survival_recovery.lua": {
+      "sha256": "9ece01563ce6b796321c394daeda5c921b79f371c9c889abb26b0c80b601c96f",
+      "source": "-- Run as a DFHack script before enabling df-ai at the title screen.\n-- Append observations only. No changes to stocks, orders, jobs or the clock.\nlocal key = 'df-ai-observer'\nlocal function record(kind, ...)\n    local file = assert(io.open('df-ai-survival.tsv', 'a'))\n    file:write(df.global.cur_year, '\\t', df.global.cur_year_tick, '\\t', kind)\n    for _, v in ipairs({...}) do file:write('\\t', tostring(v)) end\n    file:write('\\n')\n    file:close()\nend\nlocal function start()\n    local known, uses = {[129]=true,[130]=true,[133]=true,[135]=true,[245]=true,[246]=true,[247]=true,[248]=true,[249]=true,[252]=true,[255]=true,[280]=true,[294]=true,[296]=true,[297]=true,[298]=true,[299]=true,[317]=true,[319]=true,[320]=true,[321]=true,[322]=true,[323]=true,[338]=true,[343]=true,[344]=true,[345]=true,[346]=true,[348]=true,[351]=true,[354]=true,[355]=true,[357]=true,[358]=true,[359]=true,[360]=true,[361]=true,[362]=true,[363]=true,[364]=true}, {}\n    -- Observe assigned jobs in progress. Stage and times_used are sampled\n    -- separately to distinguish an assignment from actual workshop use.\n    local seen = {}\n    local function jobs()\n        if not dfhack.isMapLoaded() then return end\n        dfhack.timeout(50,'ticks',jobs)\n        local link = df.global.world.jobs.list.next\n        while link do\n            local job = link.item\n            link = link.next\n            if job and not seen[job.id] and dfhack.job.getWorker(job) then\n                local name = df.job_type[job.job_type]\n                if name == 'PlantSeeds' or name == 'HarvestPlants' then\n                    record(name,job.id,job.pos.x,job.pos.y,job.pos.z)\n                elseif name ~= 'ConstructBuilding' then\n                    local b = dfhack.job.getHolder(job)\n                    if b and df.building_workshopst:is_instance(b) then\n                        record('workshop',df.workshop_type[b:getSubtype()],b.id,\n                            b.x1,b.y1,b.z,b:getBuildStage(),b:getMaxBuildStage(),\n                            name,job.reaction_name,job.id)\n                    end\n                end\n                seen[job.id] = true\n            end\n        end\n    end\n    jobs()\n    local function sample()\n        local offset = df.global.cur_year_tick % 1200\n        if offset ~= 0 then\n            dfhack.timeout(1200-offset, 'ticks', sample)\n            return\n        end\n        if not dfhack.isMapLoaded() then return end\n        dfhack.timeout(1200, 'ticks', sample)\n        local ai = dfhack.script_environment('df-ai').the_ai\n        if not ai or not ai.plan or not ai.stocks then return end\n        local plan, s = ai.plan, ai.stocks.count_free\n        local pop, beds, blocked, suspended = 0, 0, 0, 0\n        local reserved, assigned, pending_beds, traps, failures = 0, 0, 0, 0, 0\n        for _, r in ipairs(plan.room_category.bedroom or {}) do\n            if r.owner and r.owner >= 0 then\n                reserved = reserved + 1\n                local zone = df.building.find(r.zone_id or -1)\n                if zone and df.building_civzonest:is_instance(zone) and zone.assigned_unit_id == r.owner then\n                    assigned = assigned + 1\n                end\n            end\n        end\n        for _, u in ipairs(dfhack.units.getCitizens()) do\n            if dfhack.units.isAlive(u) then\n                pop = pop + 1\n                if not known[u.id] then record('arrival', u.id) end\n                known[u.id] = true\n            end\n        end\n        for id in pairs(known) do\n            local u = df.unit.find(id)\n            if u and dfhack.units.isDead(u) then\n                record('death', id, df.death_type[u.counters.death_cause] or 'unknown')\n                known[id] = nil\n            end\n        end\n        for _, b in ipairs(df.global.world.buildings.all) do\n            if df.building_workshopst:is_instance(b) and b:getBuildStage() == b:getMaxBuildStage() then\n                if uses[b.id] ~= b.times_used then\n                    record('uses', df.workshop_type[b:getSubtype()], b.id, b.x1, b.y1, b.z,\n                        b:getBuildStage(), b:getMaxBuildStage(), b.times_used)\n                    uses[b.id] = b.times_used\n                end\n            end\n            if df.building_bedst:is_instance(b) and b:getBuildStage() == b:getMaxBuildStage() then beds = beds + 1 end\n        end\n        for _, queue in ipairs{plan.tasks_generic, plan.tasks_furniture} do\n            for _, task in ipairs(queue) do\n                if queue == plan.tasks_furniture then\n                    local kind = task.furniture and task.furniture.type\n                    if kind == 'bed' then pending_beds = pending_beds + 1 end\n                    if kind == 'cage_trap' then traps = traps + 1 end\n                    if tostring(task.last_status):find('failed:', 1, true) then failures = failures + 1 end\n                end\n                if task.blocked or (task.room and (task.room._dig_stall or 0) >= 3) then blocked = blocked + 1 end\n            end\n        end\n        local link = df.global.world.jobs.list.next\n        while link do\n            if link.item and link.item.flags.suspend then suspended = suspended + 1 end\n            link = link.next\n        end\n        record('daily', pop, s.food or 0, s.meal or 0, s.drink or 0, s.seeds or 0,\n            s.plants or 0, s.barrel or 0, beds, #plan.tasks_generic, #plan.tasks_furniture,\n            blocked, suspended, #df.global.world.manager_orders.all)\n        record('housing', reserved, assigned, pending_beds, traps, failures)\n    end\n    record('map')\n    sample()\nend\ndfhack.onStateChange[key] = function(sc)\n    if sc == SC_MAP_LOADED then start() end\nend\nif dfhack.isMapLoaded() then start() end\n"
+    },
+    "live_survival_recovery2.lua": {
+      "sha256": "82478bffa0798c7177dd6ce22100f16138ec306868b132bbacf87193c8ba8490",
+      "source": "-- Run as a DFHack script before enabling df-ai at the title screen.\n-- Append observations only. No changes to stocks, orders, jobs or the clock.\nlocal key = 'df-ai-observer'\nlocal function record(kind, ...)\n    local file = assert(io.open('df-ai-survival.tsv', 'a'))\n    file:write(df.global.cur_year, '\\t', df.global.cur_year_tick, '\\t', kind)\n    for _, v in ipairs({...}) do file:write('\\t', tostring(v)) end\n    file:write('\\n')\n    file:close()\nend\nlocal function start()\n    local known, uses = {[129]=true,[130]=true,[133]=true,[135]=true,[245]=true,[246]=true,[247]=true,[248]=true,[249]=true,[252]=true,[255]=true,[280]=true,[294]=true,[296]=true,[297]=true,[298]=true,[299]=true,[317]=true,[319]=true,[320]=true,[321]=true,[322]=true,[323]=true,[338]=true,[343]=true,[344]=true,[345]=true,[346]=true,[348]=true,[351]=true,[354]=true,[355]=true,[357]=true,[358]=true,[359]=true,[360]=true,[361]=true,[362]=true,[363]=true,[364]=true,[373]=true,[374]=true,[377]=true,[380]=true,[381]=true,[382]=true,[383]=true,[384]=true}, {}\n    -- Observe assigned jobs in progress. Stage and times_used are sampled\n    -- separately to distinguish an assignment from actual workshop use.\n    local seen = {}\n    local function jobs()\n        if not dfhack.isMapLoaded() then return end\n        dfhack.timeout(50,'ticks',jobs)\n        local link = df.global.world.jobs.list.next\n        while link do\n            local job = link.item\n            link = link.next\n            if job and not seen[job.id] and dfhack.job.getWorker(job) then\n                local name = df.job_type[job.job_type]\n                if name == 'PlantSeeds' or name == 'HarvestPlants' then\n                    record(name,job.id,job.pos.x,job.pos.y,job.pos.z)\n                elseif name ~= 'ConstructBuilding' then\n                    local b = dfhack.job.getHolder(job)\n                    if b and df.building_workshopst:is_instance(b) then\n                        record('workshop',df.workshop_type[b:getSubtype()],b.id,\n                            b.x1,b.y1,b.z,b:getBuildStage(),b:getMaxBuildStage(),\n                            name,job.reaction_name,job.id)\n                    end\n                end\n                seen[job.id] = true\n            end\n        end\n    end\n    jobs()\n    local function sample()\n        local offset = df.global.cur_year_tick % 1200\n        if offset ~= 0 then\n            dfhack.timeout(1200-offset, \"ticks\", sample)\n            return\n        end\n        if not dfhack.isMapLoaded() then return end\n        dfhack.timeout(1200, 'ticks', sample)\n        local ai = dfhack.script_environment('df-ai').the_ai\n        if not ai or not ai.plan or not ai.stocks then return end\n        local plan, s = ai.plan, ai.stocks.count_free\n        local pop, beds, blocked, suspended = 0, 0, 0, 0\n        local reserved, assigned, pending_beds, traps, failures = 0, 0, 0, 0, 0\n        for _, r in ipairs(plan.room_category.bedroom or {}) do\n            if r.owner and r.owner >= 0 then\n                reserved = reserved + 1\n                local zone = df.building.find(r.zone_id or -1)\n                if zone and df.building_civzonest:is_instance(zone) and zone.assigned_unit_id == r.owner then\n                    assigned = assigned + 1\n                end\n            end\n        end\n        for _, u in ipairs(dfhack.units.getCitizens()) do\n            if dfhack.units.isAlive(u) then\n                pop = pop + 1\n                if not known[u.id] then record('arrival', u.id) end\n                known[u.id] = true\n            end\n        end\n        for id in pairs(known) do\n            local u = df.unit.find(id)\n            if u and dfhack.units.isDead(u) then\n                record('death', id, df.death_type[u.counters.death_cause] or 'unknown')\n                known[id] = nil\n            end\n        end\n        for _, b in ipairs(df.global.world.buildings.all) do\n            if df.building_workshopst:is_instance(b) and b:getBuildStage() == b:getMaxBuildStage() then\n                if uses[b.id] ~= b.times_used then\n                    record('uses', df.workshop_type[b:getSubtype()], b.id, b.x1, b.y1, b.z,\n                        b:getBuildStage(), b:getMaxBuildStage(), b.times_used)\n                    uses[b.id] = b.times_used\n                end\n            end\n            if df.building_bedst:is_instance(b) and b:getBuildStage() == b:getMaxBuildStage() then beds = beds + 1 end\n        end\n        for _, queue in ipairs{plan.tasks_generic, plan.tasks_furniture} do\n            for _, task in ipairs(queue) do\n                if queue == plan.tasks_furniture then\n                    local kind = task.furniture and task.furniture.type\n                    if kind == 'bed' then pending_beds = pending_beds + 1 end\n                    if kind == 'cage_trap' then traps = traps + 1 end\n                    if tostring(task.last_status):find('failed:', 1, true) then failures = failures + 1 end\n                end\n                if task.blocked or (task.room and (task.room._dig_stall or 0) >= 3) then blocked = blocked + 1 end\n            end\n        end\n        local link = df.global.world.jobs.list.next\n        while link do\n            if link.item and link.item.flags.suspend then suspended = suspended + 1 end\n            link = link.next\n        end\n        record('daily', pop, s.food or 0, s.meal or 0, s.drink or 0, s.seeds or 0,\n            s.plants or 0, s.barrel or 0, beds, #plan.tasks_generic, #plan.tasks_furniture,\n            blocked, suspended, #df.global.world.manager_orders.all)\n        record('housing', reserved, assigned, pending_beds, traps, failures)\n    end\n    record('map')\n    dfhack.timeout(1200, 'ticks', sample)\nend\ndfhack.onStateChange[key] = function(sc)\n    if sc == SC_MAP_LOADED then start() end\nend\nif dfhack.isMapLoaded() then start() end\n"
+    },
+    "live_survival_recovery3.lua": {
+      "sha256": "dca44f912921447a47a4abe4c6438a46915744428e1fd09555301a1292752673",
+      "source": "-- Run as a DFHack script before enabling df-ai at the title screen.\n-- Append observations only. No changes to stocks, orders, jobs or the clock.\nlocal key = 'df-ai-observer'\nlocal function record(kind, ...)\n    local file = assert(io.open('df-ai-survival.tsv', 'a'))\n    file:write(df.global.cur_year, '\\t', df.global.cur_year_tick, '\\t', kind)\n    for _, v in ipairs({...}) do file:write('\\t', tostring(v)) end\n    file:write('\\n')\n    file:close()\nend\nlocal function start()\n    local known, uses = {[129]=true,[130]=true,[133]=true,[135]=true,[245]=true,[246]=true,[247]=true,[248]=true,[249]=true,[252]=true,[255]=true,[280]=true,[294]=true,[296]=true,[297]=true,[298]=true,[299]=true,[317]=true,[319]=true,[320]=true,[321]=true,[322]=true,[323]=true,[338]=true,[343]=true,[344]=true,[345]=true,[346]=true,[348]=true,[351]=true,[354]=true,[355]=true,[357]=true,[358]=true,[359]=true,[360]=true,[361]=true,[362]=true,[363]=true,[364]=true,[373]=true,[374]=true,[377]=true,[380]=true,[381]=true,[382]=true,[383]=true,[384]=true,[392]=true,[393]=true,[394]=true,[395]=true,[398]=true,[401]=true}, {}\n    -- Observe assigned jobs in progress. Stage and times_used are sampled\n    -- separately to distinguish an assignment from actual workshop use.\n    local seen = {}\n    local function jobs()\n        if not dfhack.isMapLoaded() then return end\n        dfhack.timeout(50,'ticks',jobs)\n        local link = df.global.world.jobs.list.next\n        while link do\n            local job = link.item\n            link = link.next\n            if job and not seen[job.id] and dfhack.job.getWorker(job) then\n                local name = df.job_type[job.job_type]\n                if name == 'PlantSeeds' or name == 'HarvestPlants' then\n                    record(name,job.id,job.pos.x,job.pos.y,job.pos.z)\n                elseif name ~= 'ConstructBuilding' then\n                    local b = dfhack.job.getHolder(job)\n                    if b and df.building_workshopst:is_instance(b) then\n                        record('workshop',df.workshop_type[b:getSubtype()],b.id,\n                            b.x1,b.y1,b.z,b:getBuildStage(),b:getMaxBuildStage(),\n                            name,job.reaction_name,job.id)\n                    end\n                end\n                seen[job.id] = true\n            end\n        end\n    end\n    jobs()\n    local function sample()\n        if not dfhack.isMapLoaded() then return end\n        dfhack.timeout(1200, 'ticks', sample)\n        local ai = dfhack.script_environment('df-ai').the_ai\n        if not ai or not ai.plan or not ai.stocks then return end\n        local plan, s = ai.plan, ai.stocks.count_free\n        local pop, beds, blocked, suspended = 0, 0, 0, 0\n        local reserved, assigned, pending_beds, traps, failures = 0, 0, 0, 0, 0\n        for _, r in ipairs(plan.room_category.bedroom or {}) do\n            if r.owner and r.owner >= 0 then\n                reserved = reserved + 1\n                local zone = df.building.find(r.zone_id or -1)\n                if zone and df.building_civzonest:is_instance(zone) and zone.assigned_unit_id == r.owner then\n                    assigned = assigned + 1\n                end\n            end\n        end\n        for _, u in ipairs(dfhack.units.getCitizens()) do\n            if dfhack.units.isAlive(u) then\n                pop = pop + 1\n                if not known[u.id] then record('arrival', u.id) end\n                known[u.id] = true\n            end\n        end\n        for id in pairs(known) do\n            local u = df.unit.find(id)\n            if u and dfhack.units.isDead(u) then\n                record('death', id, df.death_type[u.counters.death_cause] or 'unknown')\n                known[id] = nil\n            end\n        end\n        for _, b in ipairs(df.global.world.buildings.all) do\n            if df.building_workshopst:is_instance(b) and b:getBuildStage() == b:getMaxBuildStage() then\n                if uses[b.id] ~= b.times_used then\n                    record('uses', df.workshop_type[b:getSubtype()], b.id, b.x1, b.y1, b.z,\n                        b:getBuildStage(), b:getMaxBuildStage(), b.times_used)\n                    uses[b.id] = b.times_used\n                end\n            end\n            if df.building_bedst:is_instance(b) and b:getBuildStage() == b:getMaxBuildStage() then beds = beds + 1 end\n        end\n        for _, queue in ipairs{plan.tasks_generic, plan.tasks_furniture} do\n            for _, task in ipairs(queue) do\n                if queue == plan.tasks_furniture then\n                    local kind = task.furniture and task.furniture.type\n                    if kind == 'bed' then pending_beds = pending_beds + 1 end\n                    if kind == 'cage_trap' then traps = traps + 1 end\n                    if tostring(task.last_status):find('failed:', 1, true) then failures = failures + 1 end\n                end\n                if task.blocked or (task.room and (task.room._dig_stall or 0) >= 3) then blocked = blocked + 1 end\n            end\n        end\n        local link = df.global.world.jobs.list.next\n        while link do\n            if link.item and link.item.flags.suspend then suspended = suspended + 1 end\n            link = link.next\n        end\n        record('daily', pop, s.food or 0, s.meal or 0, s.drink or 0, s.seeds or 0,\n            s.plants or 0, s.barrel or 0, beds, #plan.tasks_generic, #plan.tasks_furniture,\n            blocked, suspended, #df.global.world.manager_orders.all)\n        record('housing', reserved, assigned, pending_beds, traps, failures)\n    end\n    record('map')\n    dfhack.timeout(1200, 'ticks', sample)\nend\ndfhack.onStateChange[key] = function(sc)\n    if sc == SC_MAP_LOADED then start() end\nend\nif dfhack.isMapLoaded() then start() end\n"
+    }
+  },
+  "finish": {
+    "paused": true,
+    "tick": 16802,
+    "unix": 1798744011,
+    "year": 8
+  },
+  "additional_quicksaves_requested": [
+    [
+      7,
+      314400,
+      1798742481
+    ],
+    [
+      7,
+      326400,
+      1798742541
+    ],
+    [
+      7,
+      338400,
+      1798742637
+    ],
+    [
+      7,
+      350400,
+      1798742867
+    ],
+    [
+      7,
+      362400,
+      1798743042
+    ],
+    [
+      7,
+      374400,
+      1798743259
+    ],
+    [
+      7,
+      386400,
+      1798743374
+    ],
+    [
+      7,
+      398400,
+      1798743543
+    ],
+    [
+      8,
+      7200,
+      1798743640
+    ]
+  ],
+  "annual_states": [
+    {
+      "year": 5,
+      "tick": 16800,
+      "citizens": 7,
+      "food": 0,
+      "meals": 0,
+      "drinks": 0,
+      "seeds": 0,
+      "plants": 0,
+      "barrels": 0,
+      "beds": 0,
+      "generic_tasks": 0,
+      "furniture_tasks": 0,
+      "blocked_tasks": 0,
+      "suspended_jobs": 0,
+      "manager_orders": 0
+    },
+    {
+      "year": 6,
+      "tick": 16800,
+      "citizens": 18,
+      "food": 13,
+      "meals": 47,
+      "drinks": 101,
+      "seeds": 11,
+      "plants": 8,
+      "barrels": 5,
+      "beds": 18,
+      "generic_tasks": 10,
+      "furniture_tasks": 214,
+      "blocked_tasks": 220,
+      "suspended_jobs": 0,
+      "manager_orders": 31
+    },
+    {
+      "year": 7,
+      "tick": 16800,
+      "citizens": 25,
+      "food": 66,
+      "meals": 56,
+      "drinks": 121,
+      "seeds": 25,
+      "plants": 14,
+      "barrels": 6,
+      "beds": 27,
+      "generic_tasks": 8,
+      "furniture_tasks": 168,
+      "blocked_tasks": 174,
+      "suspended_jobs": 0,
+      "manager_orders": 34
+    },
+    {
+      "year": 8,
+      "tick": 16800,
+      "citizens": 52,
+      "food": 594,
+      "meals": 72,
+      "drinks": 181,
+      "seeds": 99,
+      "plants": 5,
+      "barrels": 5,
+      "beds": 39,
+      "generic_tasks": 9,
+      "furniture_tasks": 169,
+      "blocked_tasks": 175,
+      "suspended_jobs": 0,
+      "manager_orders": 72
+    }
+  ],
+  "seasonal_states": [
+    {
+      "year": 5,
+      "tick": 100800,
+      "citizens": 7,
+      "food": 9,
+      "meals": 19,
+      "drinks": 114,
+      "seeds": 34,
+      "plants": 19,
+      "barrels": 4,
+      "beds": 7,
+      "generic_tasks": 27,
+      "furniture_tasks": 50,
+      "blocked_tasks": 65,
+      "suspended_jobs": 0,
+      "manager_orders": 26
+    },
+    {
+      "year": 5,
+      "tick": 201600,
+      "citizens": 13,
+      "food": 30,
+      "meals": 41,
+      "drinks": 116,
+      "seeds": 30,
+      "plants": 6,
+      "barrels": 4,
+      "beds": 13,
+      "generic_tasks": 16,
+      "furniture_tasks": 253,
+      "blocked_tasks": 260,
+      "suspended_jobs": 0,
+      "manager_orders": 29
+    },
+    {
+      "year": 5,
+      "tick": 302400,
+      "citizens": 18,
+      "food": 13,
+      "meals": 44,
+      "drinks": 104,
+      "seeds": 25,
+      "plants": 2,
+      "barrels": 4,
+      "beds": 18,
+      "generic_tasks": 11,
+      "furniture_tasks": 270,
+      "blocked_tasks": 276,
+      "suspended_jobs": 0,
+      "manager_orders": 31
+    },
+    {
+      "year": 6,
+      "tick": 0,
+      "citizens": 18,
+      "food": 12,
+      "meals": 50,
+      "drinks": 111,
+      "seeds": 15,
+      "plants": 9,
+      "barrels": 6,
+      "beds": 18,
+      "generic_tasks": 9,
+      "furniture_tasks": 223,
+      "blocked_tasks": 226,
+      "suspended_jobs": 0,
+      "manager_orders": 31
+    },
+    {
+      "year": 6,
+      "tick": 100800,
+      "citizens": 21,
+      "food": 27,
+      "meals": 50,
+      "drinks": 114,
+      "seeds": 10,
+      "plants": 0,
+      "barrels": 11,
+      "beds": 21,
+      "generic_tasks": 9,
+      "furniture_tasks": 170,
+      "blocked_tasks": 177,
+      "suspended_jobs": 0,
+      "manager_orders": 32
+    },
+    {
+      "year": 6,
+      "tick": 201600,
+      "citizens": 23,
+      "food": 43,
+      "meals": 51,
+      "drinks": 140,
+      "seeds": 20,
+      "plants": 5,
+      "barrels": 8,
+      "beds": 24,
+      "generic_tasks": 8,
+      "furniture_tasks": 170,
+      "blocked_tasks": 176,
+      "suspended_jobs": 0,
+      "manager_orders": 33
+    },
+    {
+      "year": 6,
+      "tick": 302400,
+      "citizens": 26,
+      "food": 48,
+      "meals": 56,
+      "drinks": 145,
+      "seeds": 27,
+      "plants": 6,
+      "barrels": 8,
+      "beds": 27,
+      "generic_tasks": 8,
+      "furniture_tasks": 168,
+      "blocked_tasks": 174,
+      "suspended_jobs": 0,
+      "manager_orders": 34
+    },
+    {
+      "year": 7,
+      "tick": 0,
+      "citizens": 25,
+      "food": 78,
+      "meals": 59,
+      "drinks": 130,
+      "seeds": 30,
+      "plants": 5,
+      "barrels": 7,
+      "beds": 27,
+      "generic_tasks": 9,
+      "furniture_tasks": 168,
+      "blocked_tasks": 175,
+      "suspended_jobs": 0,
+      "manager_orders": 34
+    },
+    {
+      "year": 7,
+      "tick": 100800,
+      "citizens": 39,
+      "food": 74,
+      "meals": 70,
+      "drinks": 170,
+      "seeds": 35,
+      "plants": 8,
+      "barrels": 4,
+      "beds": 30,
+      "generic_tasks": 8,
+      "furniture_tasks": 168,
+      "blocked_tasks": 174,
+      "suspended_jobs": 0,
+      "manager_orders": 35
+    },
+    {
+      "year": 7,
+      "tick": 201600,
+      "citizens": 47,
+      "food": 281,
+      "meals": 60,
+      "drinks": 149,
+      "seeds": 59,
+      "plants": 1,
+      "barrels": 12,
+      "beds": 35,
+      "generic_tasks": 9,
+      "furniture_tasks": 168,
+      "blocked_tasks": 175,
+      "suspended_jobs": 0,
+      "manager_orders": 45
+    },
+    {
+      "year": 7,
+      "tick": 302400,
+      "citizens": 53,
+      "food": 468,
+      "meals": 80,
+      "drinks": 158,
+      "seeds": 62,
+      "plants": 4,
+      "barrels": 7,
+      "beds": 39,
+      "generic_tasks": 9,
+      "furniture_tasks": 169,
+      "blocked_tasks": 176,
+      "suspended_jobs": 0,
+      "manager_orders": 57
+    },
+    {
+      "year": 8,
+      "tick": 0,
+      "citizens": 52,
+      "food": 480,
+      "meals": 74,
+      "drinks": 188,
+      "seeds": 93,
+      "plants": 4,
+      "barrels": 8,
+      "beds": 39,
+      "generic_tasks": 9,
+      "furniture_tasks": 169,
+      "blocked_tasks": 176,
+      "suspended_jobs": 0,
+      "manager_orders": 70
+    }
+  ],
+  "arrivals_by_season_excluding_founders": [
+    {
+      "year": 5,
+      "season_index": 1,
+      "count": 7
+    },
+    {
+      "year": 5,
+      "season_index": 2,
+      "count": 5
+    },
+    {
+      "year": 6,
+      "season_index": 0,
+      "count": 3
+    },
+    {
+      "year": 6,
+      "season_index": 1,
+      "count": 3
+    },
+    {
+      "year": 6,
+      "season_index": 2,
+      "count": 4
+    },
+    {
+      "year": 7,
+      "season_index": 0,
+      "count": 14
+    },
+    {
+      "year": 7,
+      "season_index": 1,
+      "count": 8
+    },
+    {
+      "year": 7,
+      "season_index": 2,
+      "count": 6
+    }
+  ],
+  "tsv_sha256": "a55c5368f82199f8336d22c25820fbce39cd34eb0254162e830c05de420af105"
 }

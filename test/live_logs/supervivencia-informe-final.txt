@@ -1,0 +1,45 @@
+=== df-ai Status ===
+  Camera: disabled
+  Citizens: 51
+  Military: 12
+  Squads: 2
+  pasture: 10
+  workshop: 81
+  pond: 4
+  pitcage: 1
+  location: 2
+  tradedepot: 1
+  nobleroom: 2
+  garbagedump: 1
+  bedroom: 39
+  outpost: 2
+  farmplot: 7
+  furnace: 3
+  releasecage: 1
+  corridor: 141
+  cemetery: 1
+  dininghall: 11
+  stockpile: 91
+  Tasks: 9 generic, 169 furniture
+  Priority rules: 67 (67 loaded)
+  Rules in progress: Start Mining Ores, Allow Unused Common Rooms
+  Past initial phase: true
+  Unsupported tasks: 0
+  Setup done: true
+  Fort entrance: table: 0x7fffdc3c73c0
+  Watched items (free / population-scaled quota):
+    ammo_combat: 0/177 LOW
+    armor_hands: 2/7 LOW
+    armor_head: 0/3 LOW
+    armor_shield: 0/3 LOW
+    armor_torso: 1/3 LOW
+    ash: 0/1 LOW
+    axe: 0/2 LOW
+    backpack: 0/2 LOW
+    bookcase: 0/2 LOW
+    chair: 2/3 LOW
+    cloth: 10/11 LOW
+    clothes_feet: 3/24 LOW
+    clothes_hands: 4/24 LOW
+    clothes_head: 0/12 LOW
+    clothes_legs: 0/12 LOW

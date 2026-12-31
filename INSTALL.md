@@ -62,6 +62,21 @@ objeto, conserva tu selección. Consulta el seguimiento con `df-ai status`.
 Si algo falla, copia el texto de error de la consola de DFHack y repórtalo
 en [Issues](../../issues).
 
+### Fallo conocido de autolabor al reanudar
+
+En Linux Classic con DFHack 53.16-r3 se reprodujo un cierre inesperado al
+reanudar un guardado con autolabor en modo legacy. El plugin nativo accedía
+al primer filtro de materiales de un trabajo cuando el vector estaba vacío.
+La continuación del ensayo usó un parche local de DFHack que comprueba
+ese caso y la existencia del taller. El archivo
+test/live_logs/autolabor-53.16-r3.patch del repositorio conserva el cambio
+y test/live_logs/autolabor-53.16-r3-crash.txt conserva la traza.
+
+Ese parche requiere reconstruir autolabor desde el código de DFHack
+53.16-r3, commit 0bf381cc1615656acf756e6e67573fffca715125. El paquete Lua
+de df-ai conserva las dependencias instaladas y no incorpora ese binario.
+Mantén copias de los guardados antes de probar una recuperación afectada.
+
 ---
 
 ## Quick start (English)
@@ -75,6 +90,17 @@ directly inside DFHack's embedded Lua 5.3 interpreter on any platform
 - Dwarf Fortress **53.16** (Steam or Classic — Linux Classic 64-bit is the
   tested platform)
 - DFHack **53.16-r3**
+
+### Known autolabor crash on reload
+
+A Linux Classic save reproduced a native autolabor SIGSEGV in DFHack
+53.16-r3 legacy mode when a running job had no reagent filters. The survival
+trial continued with a locally rebuilt autolabor plugin. The repository
+contains the source patch in test/live_logs/autolabor-53.16-r3.patch and
+the captured backtrace in test/live_logs/autolabor-53.16-r3-crash.txt.
+The patch targets DFHack commit 0bf381cc1615656acf756e6e67573fffca715125.
+The df-ai Lua archive does not replace that native dependency. Keep save
+backups before attempting recovery of an affected fortress.
 
 ### Option A — from a release archive (recommended)
 
