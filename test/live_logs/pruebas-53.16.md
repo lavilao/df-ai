@@ -138,3 +138,9 @@ La partida de supervivencia comenzó en el menú principal con los scripts de 19
 Llegaron ocho migrantes entre los ticks 144000 y 147600 y otros seis entre 256800 y 259200. El registro del juego confirmó las dos oleadas. Los 21 ciudadanos seguían vivos al aniversario. No se observaron bajas por hambre, sed ni otras causas. Las reservas diarias mínimas fueron 19 alimentos y comidas en conjunto y 50 bebidas.
 
 Las camas cuentan edificios terminados. En los controles del verano, otoño e invierno había 15, 21 y 21 dormitorios reservados, respectivamente, y ninguno con propietario efectivo en el juego. El apartado de dormitorios describe la corrección probada aparte. La cola de tareas bloqueadas incluye esperas de materiales. En el tick 306299 había 302 trampas esperando mecanismos y 53 puertas pendientes. El plano carecía de taller de mecánica. Desde f1cc223 el planificador comprueba que exista uno antes y después de eliminar salas sobrantes. Estos cambios posteriores no se cargaron en esta partida.
+
+## Año y medio de supervivencia (#8)
+
+El registro llega al tick 218400 del año 6, con 505 muestras diarias para 504 días completos. El único ciudadano nuevo desde el primer aniversario apareció en el tick 42000 del año 6. El registro del juego confirma un nacimiento. Al terminar el segundo verano había 22 habitantes, 29 alimentos, 49 comidas, 137 bebidas y 42 camas. Había 25 tareas generales y 354 de mobiliario, con 373 bloqueadas en total. No se registraron bajas.
+
+En el tick 161261 del año 6 una interrupción externa dejó abierto el menú de opciones. Se cerró para reanudar la simulación sin cambiar órdenes, recursos ni el reloj del juego. Las muestras diarias se mantienen a intervalos de 1200 ticks. Este tramo incluye esa intervención de interfaz.
