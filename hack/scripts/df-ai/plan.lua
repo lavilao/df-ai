@@ -2482,6 +2482,16 @@ function Plan:try_furnish(r, f)
             table.insert(items,item)
         end
     elseif material then
+        if f.type == 'cage_trap' then
+            -- A large trap ring can consume each mechanism as it is made.
+            -- Leave enough for a rescue lever and both ends of its link.
+            for _,task in ipairs(self.tasks_generic) do
+                if task.type == TASK_TYPE.rescue_caged and #find_build_materials(material,4) < 4 then
+                    f._wait_reason = 'mechanisms reserved for rescue'
+                    return false
+                end
+            end
+        end
         items = find_build_materials(material, 1)
         if #items == 0 then
             if f.type == 'statue' and self.ai.stocks then self.ai.stocks.need_statue = true end
@@ -2788,6 +2798,7 @@ function Plan:link_lever(src, dst)
 
         local job = df.job:new()
         job.job_type = df.job_type.LinkBuildingToTrigger
+        job.pos = {x=bld.centerx, y=bld.centery, z=bld.z}
         job.general_refs:insert('#', reflink)
         job.general_refs:insert('#', refhold)
         bld.jobs:insert('#', job)
@@ -2799,6 +2810,7 @@ function Plan:link_lever(src, dst)
             df.job_role_type.LinkToTarget, -1, 0)
         dfhack.job.attachJobItem(job, mechas[2],
             df.job_role_type.LinkToTrigger, -1, 0)
+        dfhack.job.checkBuildingsNow()
     end)
     if not ok then
         dfhack.printerr('[df-ai] lever link failed: ' .. tostring(err))

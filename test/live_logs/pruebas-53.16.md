@@ -72,3 +72,21 @@ En otra fortaleza de ensayo se inspeccionó la parcela 257 en el tick 356843 del
 | 54 | 0 | 0 | 0 | 0 | 0 |
 
 La escalera de acceso (62,52,168) también tenía 25 de barro, indicio de paso de agua. Seguía transitable (grupo 2272). La lectura final no mide la profundidad máxima durante el riego. Las pruebas de unit_fixes.lua cubren el corte con agua en el borde, al aumentar la cobertura o superar 1/7 en el interior, y la espera de evaporación antes de cultivar. Se reforzó el corte para desactivar la zona además de retirar la orden de llenado.
+
+## Rescate de ciudadanos (#11)
+
+En una fortaleza de prueba se preparó una jaula con un ciudadano y se dejó al juego ejecutar el traslado y la liberación. En la primera prueba se suministraron mecanismos y se corrigió la posición inválida del trabajo de enlace en curso. El ciudadano 131 estaba libre en el tick 366000 y volvió a HarvestPlants en 368442.
+
+Se repitió la prueba con el código corregido, la palanca 30 y un segundo ciudadano. Se creó la jaula 3577 con el ciudadano 129 en el tick 368934. El bot esperó a que el taller produjera los mecanismos. Desde la creación de la jaula se observaron los trabajos sin intervenir.
+
+| Tick del año 5 | Resultado |
+| --- | --- |
+| 372000 | Jaula asegurada en el edificio 322 |
+| 382094 | LinkBuildingToTrigger en (68,44,172) |
+| 382254 | El ciudadano 131 acepta el enlace |
+| 383754 | Un único mecanismo enlazado |
+| 383854 | El ciudadano 131 ejecuta PullLever |
+| 383934 | Ciudadano 129 libre y enlace retirado |
+| 386510 | Ciudadano 129 en (33,30,174), sin contenedor |
+
+Las otras doce jaulas ocupadas inicialmente seguían con sus ocupantes enjaulados tras ambos rescates. Las pruebas de regresión también introducen un invasor en la misma jaula justo antes de accionar la palanca y comprueban el veto ante mecanismos enlazados a otros edificios.

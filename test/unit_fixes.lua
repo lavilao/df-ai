@@ -2072,6 +2072,37 @@ do
     check(pl:cage_status(cage)=='unsafe','mixed cage vetoes rescue')
     cage.general_refs={}
     check(pl:cage_status(cage)=='empty','empty cage finishes rescue')
+    local old_item,old_items,old_buildings=df_mock.item,dfhack_mock.items,dfhack_mock.buildings
+    local lever={id=30,jobs={},linked_mechanisms={},getType=function() return df_mock.building_type.Trap end,
+        getSubtype=function() return df_mock.trap_type.Lever end,
+        getBuildStage=function() return 1 end,getMaxBuildStage=function() return 1 end}
+    local built={id=314,x1=3,y1=4,z=5,getType=function() return df_mock.building_type.Cage end,
+        getBuildStage=lever.getBuildStage,getMaxBuildStage=lever.getMaxBuildStage}
+    cage.getType=function() return df_mock.item_type.CAGE end
+    cage.general_refs={ref(true,false)}
+    df_mock.item={find=function() return cage end}
+    dfhack_mock.items={getHolderBuilding=function(i) if i==cage then return built end return i.target end}
+    local released,pulls,links=false,0,0
+    dfhack_mock.buildings={deconstruct=function(b) released=b==built end}
+    pl._find_building=function(_,id) if id==30 then return lever elseif id==314 then return built end end
+    pl.pull_lever=function() pulls=pulls+1 return true,'pull' end
+    pl.link_lever=function(_,f,target) links=links+1 return false,'link' end
+    local t={room={type='releasecage',include=function() return true end},building_id=314,item_id=1,
+        furniture={type='lever',bld_id=30}}
+    check(not pl:rescue_caged(t) and links==1 and pulls==0,'secure citizen cage before requesting link')
+    lever.linked_mechanisms={{target=built},{target={}}}
+    check(not pl:rescue_caged(t) and pulls==0,'foreign mechanism vetoes release')
+    lever.linked_mechanisms[2]=nil
+    cage.general_refs[2]=ref(false,true)
+    check(pl:rescue_caged(t) and pulls==0 and not released,'late hostile occupant vetoes linked lever')
+    cage.general_refs[2]=nil
+    lever.jobs={{}}
+    check(not pl:rescue_caged(t) and pulls==0,'busy lever never gets a duplicate pull')
+    lever.jobs={}
+    check(not pl:rescue_caged(t) and pulls==1 and not released,'pull only a dedicated linked lever')
+    cage.general_refs={}
+    check(pl:rescue_caged(t) and pulls==1 and released,'only an empty owned cage is dismantled')
+    df_mock.item,dfhack_mock.items,dfhack_mock.buildings=old_item,old_items,old_buildings
     dfhack_mock.units = old_units
 
     local Stocks = dfhack_mock.run_script_with_env(nil,'df-ai/stocks',{module=true})
