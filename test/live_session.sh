@@ -13,7 +13,7 @@
 
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
-DF_DIR="${DF_DIR:-$(cd "$HERE/../.." && pwd)/df_53_16_linux}"
+DF_DIR="${DF_DIR:-$(cd "$HERE/../.." && pwd)/df_53_18_linux}"
 SAVE="${1:-region1}"
 DURATION="${2:-90}"
 LOG=/tmp/df-ai-live.log

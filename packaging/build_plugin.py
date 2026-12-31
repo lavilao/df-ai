@@ -28,7 +28,7 @@ def main():
     expected = config['version'] + '-0-g' + config['source_commit'][:8]
     if description != expected:
         raise SystemExit(f'DFHack release tag missing or incorrect, expected {expected}')
-    patch = ROOT / 'test/live_logs/autolabor-53.16-r3.patch'
+    patch = ROOT / config['patch']
     subprocess.run(['git', 'apply', '--check', str(patch)], cwd=source, check=True)
     subprocess.run(['git', 'apply', str(patch)], cwd=source, check=True)
     subprocess.run([

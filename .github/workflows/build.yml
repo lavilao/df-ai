@@ -60,7 +60,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: DFHack/dfhack
-          ref: 0bf381cc1615656acf756e6e67573fffca715125
+          ref: ba18683bd981e223209a18a34cb615552d24b56a
           path: build/dfhack-source
           fetch-depth: 0
           submodules: recursive

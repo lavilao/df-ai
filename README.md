@@ -4,13 +4,13 @@ Watch Dwarf Fortress play itself. df-ai automates fortress planning, constructio
 production, population management, trade and embark through DFHack's Lua API.
 
 **Lua is the main version of the project.** Development takes place on `main`,
-targeting **Dwarf Fortress 53.16 and DFHack 53.16-r3**.
+targeting **Dwarf Fortress 53.18 and DFHack 53.18-r1**.
 
 ## Install
 
 Download a complete package from [Releases](https://github.com/lavilao/df-ai/releases/latest).
 Choose Linux or Windows, 64-bit, and extract its contents into your Dwarf Fortress
-53.16 directory with the game closed. The package includes DFHack, Lua scripts,
+53.18 directory with the game closed. The package includes DFHack, Lua scripts,
 blueprints and the compiled autolabor correction. The game is supplied separately.
 No local compilation is required.
 
@@ -57,7 +57,8 @@ GitHub Actions also compiles the patched dependency, assembles complete packages
 and checks their contents and hashes. A version tag publishes the verified assets.
 
 The [three-year survival report](test/live_logs/supervivencia-3-anos.md) records
-the tested Linux Classic run and its recovery limitations. Windows packages are
+the historical DF 53.16 Linux Classic run and its recovery limitations; it does
+not establish prolonged survival on 53.18. Windows packages are
 compiled and checked in CI. An equivalent prolonged Windows game test is pending.
 
 ## Historical versions

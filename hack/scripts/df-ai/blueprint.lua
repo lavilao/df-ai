@@ -241,7 +241,7 @@ local function key(x, y, z) return x .. ',' .. y .. ',' .. z end
 
 local SEARCH_ROOTS = {
     'df-ai-blueprints/',          -- release package
-    'df-53.16-r3/df-ai-blueprints/', -- some unzip layouts
+    'df-ai-53.18-r1/df-ai-blueprints/', -- some unzip layouts
     '',                            -- repo checkout (plans/, rooms/)
 }
 

@@ -1,6 +1,6 @@
 -- ci_smoke.lua — standalone module-load smoke test for df-ai (Lua rewrite)
 --
--- Runs with PLAIN lua5.3 (the exact Lua version DFHack 53.16-r3 embeds).
+-- Runs with PLAIN lua5.3 (the exact Lua version DFHack 53.18-r1 embeds).
 -- No DF/DFHack installation required. It loads every df-ai module under a
 -- mocked DFHack API, which catches load-time runtime errors (nil indexing,
 -- missing globals, bad enum references, etc.) in addition to the syntax
@@ -77,8 +77,8 @@ dfhack_mock.printerr = function(...)
     io.stderr:write('[mockerr] ' .. table.concat(parts, ' ') .. '\n')
 end
 dfhack_mock.run_command = function() end
-dfhack_mock.getDFVersion = function() return 'v0.53.16' end
-dfhack_mock.getDFHackVersion = function() return '53.16-r3' end
+dfhack_mock.getDFVersion = function() return 'v0.53.18' end
+dfhack_mock.getDFHackVersion = function() return '53.18-r1' end
 
 -- onStateChange must be a REAL table: scripts assign into it at load time.
 dfhack_mock.onStateChange = {}

@@ -72,7 +72,7 @@ class PackageTests(unittest.TestCase):
         provenance = dict(dfhack_version=config['version'], source_commit=config['source_commit'],
                           dfhack_build=config['version'] + '-0-g' + config['source_commit'][:8],
                           upstream_fix=config['upstream_fix'], platform=platform,
-                          patch_sha256=bundle.sha256(bundle.ROOT / 'test/live_logs/autolabor-53.16-r3.patch'),
+                          patch_sha256=bundle.sha256(bundle.ROOT / config['patch']),
                           plugin_sha256=bundle.sha256(plugin), df_ai_commit='f' * 40,
                           build_url='https://example.test/synthetic-unit-test')
         (stage / 'autolabor-build.json').write_text(json.dumps(provenance))
@@ -91,12 +91,20 @@ class PackageTests(unittest.TestCase):
             manifest = bundle.verify_tree(unpacked)
             self.assertGreaterEqual(len(manifest['files']), 180)
             self.assertEqual(manifest['platform'], platform)
+            self.assertEqual(manifest['df_version'], config['df_version'])
             self.assertTrue(packages[0].with_name(packages[0].name + '.sha256').is_file())
+            manifest_path = unpacked / 'df-ai-docs/manifest.json'
+            manifest['df_version'] = '0.47.05'
+            manifest_path.write_text(json.dumps(manifest))
+            with self.assertRaisesRegex(ValueError, 'version does not match'):
+                bundle.verify_tree(unpacked)
+            manifest['df_version'] = config['df_version']
+            manifest_path.write_text(json.dumps(manifest))
             if platform == 'Windows-64bit':
                 # Git on Windows can check out patch files with CRLF. The
                 # provenance hashes their exact bytes and content must also
                 # match the source when verified from a Linux checkout.
-                native_patch = unpacked / 'df-ai-docs/autolabor-53.16-r3.patch'
+                native_patch = unpacked / 'df-ai-docs' / Path(config['patch']).name
                 text = native_patch.read_text(encoding='utf-8')
                 native_patch.write_bytes(text.replace('\n', '\r\n').encode('utf-8'))
                 info = unpacked / 'df-ai-docs/autolabor-build.json'
@@ -167,7 +175,7 @@ class PackageTests(unittest.TestCase):
         self.assertFalse(list(bundle.ROOT.glob('*.cpp')))
         self.assertFalse(list(bundle.ROOT.glob('*.h')))
         self.assertFalse((bundle.ROOT / 'CMakeLists.txt').exists())
-        self.assertTrue((bundle.ROOT / 'test/live_logs/autolabor-53.16-r3.patch').is_file())
+        self.assertTrue((bundle.ROOT / bundle.CONFIG['patch']).is_file())
 
 
 if __name__ == '__main__':

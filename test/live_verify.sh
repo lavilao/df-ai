@@ -3,7 +3,7 @@
 # until the plan is installed and construction/dig jobs exist.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
-DF_DIR="${DF_DIR:-$HERE/../df_53_16_linux}"
+DF_DIR="${DF_DIR:-$HERE/../df_53_18_linux}"
 REPO="${REPO:-$HERE/..}"
 LOG=/tmp/df-ai-verify.log
 RUN=/tmp/df-ai-verify-stdout.log

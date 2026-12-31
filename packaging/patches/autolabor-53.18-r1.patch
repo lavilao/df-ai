@@ -1,0 +1,23 @@
+diff --git a/plugins/autolabor/joblabormapper.cpp b/plugins/autolabor/joblabormapper.cpp
+index 95942d2..29af2f8 100644
+--- a/plugins/autolabor/joblabormapper.cpp
++++ b/plugins/autolabor/joblabormapper.cpp
+@@ -536,6 +536,8 @@ public:
+     df::unit_labor get_labor(df::job* j)
+     {
+         df::building* bld = get_building_from_job(j);
++        if (!bld)
++            return df::unit_labor::NONE;
+         if (bld->getType() == df::building_type::Workshop)
+         {
+             df::workshop_type type = ((df::building_workshopst*)(bld))->type;
+@@ -547,6 +549,9 @@ public:
+                 // made at a craftsdwarf's workshop
+                 if (j->job_type == df::job_type::ConstructBlocks)
+                     return df::unit_labor::STONECUTTER;
++                // A running job can have no remaining reagent filters.
++                if (j->job_items.elements.empty() || !j->job_items.elements[0])
++                    return df::unit_labor::NONE;
+                 df::item_type jobitem = j->job_items.elements[0]->item_type;
+                 switch (jobitem)
+                 {

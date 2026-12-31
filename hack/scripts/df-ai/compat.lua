@@ -11,9 +11,9 @@ Componente interno de df-ai. Se inicia con el bot mediante enable df-ai.
 Consulta las versiones instaladas con df-ai version.
 ]====]
 --@module = true
--- compat.lua — API compatibility layer for DF 53.16 / DFHack 53.16-r3
--- Centralizes every enum rename / structural change between DF 0.47.05 and
--- 53.16 so modules keep one canonical source of truth.
+-- compat.lua — API compatibility layer for DF 53.18 / DFHack 53.18-r1
+-- Centralizes enum renames and structural changes introduced by the 53.16
+-- port and retained in 53.18 so modules keep one canonical source of truth.
 
 local compat = {}
 

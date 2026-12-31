@@ -69,7 +69,8 @@ def verify_tree(root):
     if set(manifest['files']) != actual:
         raise ValueError('Package file list does not match manifest')
     if (manifest['release'] != CONFIG['release']
-            or manifest['dfhack_version'] != CONFIG['version']):
+            or manifest['dfhack_version'] != CONFIG['version']
+            or manifest['df_version'] != CONFIG['df_version']):
         raise ValueError('Package version does not match release configuration')
     for name, digest in manifest['files'].items():
         safe_path(name)
@@ -80,8 +81,8 @@ def verify_tree(root):
     check_binary(root / spec['plugin'], platform)
     check_binary(root / spec['core'], platform)
     provenance = json.loads((root / 'df-ai-docs/autolabor-build.json').read_text())
-    packaged_patch = root / 'df-ai-docs/autolabor-53.16-r3.patch'
-    source_patch = ROOT / 'test/live_logs/autolabor-53.16-r3.patch'
+    packaged_patch = root / 'df-ai-docs' / Path(CONFIG['patch']).name
+    source_patch = ROOT / CONFIG['patch']
     if (provenance['plugin_sha256'] != sha256(root / spec['plugin'])
             or provenance['source_commit'] != CONFIG['source_commit']
             or provenance['patch_sha256'] != sha256(packaged_patch)
@@ -143,12 +144,12 @@ def bundle(platform, archive, stage, output):
                 '(https://github.com/lavilao/df-ai/blob/main/test/live_logs/supervivencia-3-anos.md)')
             path.write_text(text, encoding='utf-8')
         shutil.copy2(ROOT / 'docs/AUTOLABOR.md', docs / 'AUTOLABOR.md')
-        shutil.copy2(ROOT / 'test/live_logs/autolabor-53.16-r3.patch', docs)
+        shutil.copy2(ROOT / CONFIG['patch'], docs)
         shutil.copy2(stage / 'autolabor-build.json', docs)
         files = {p.relative_to(root).as_posix(): sha256(p)
                  for p in sorted(root.rglob('*')) if p.is_file()}
         manifest = {'release': CONFIG['release'], 'platform': platform,
-                    'dfhack_version': CONFIG['version'],
+                    'dfhack_version': CONFIG['version'], 'df_version': CONFIG['df_version'],
                     'official_archive_sha256': spec['sha256'],
                     'df_ai_commit': provenance['df_ai_commit'], 'files': files}
         (docs / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')

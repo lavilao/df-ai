@@ -1,3 +1,14 @@
+# 53.18-r1.1
+
+- Upgrade the supported game to Dwarf Fortress 53.18 and bundle DFHack
+  53.18-r1, the stable releases published on December 17, 2026.
+- Pin the new DFHack source commit and verified Linux/Windows archive hashes.
+  Rebuild autolabor with the crash correction still missing from this release.
+- Select the active patch from the packaging configuration and record the
+  required game version in each package manifest. Reject mismatched versions.
+- Update version reporting, blueprint lookup paths, live test defaults and
+  installation instructions. Preserve the 53.16 survival records as history.
+
 # r3.13
 
 - Promote the Lua implementation to the default `main` branch. Preserve historical

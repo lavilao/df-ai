@@ -1,0 +1,52 @@
+{
+  "archive": "df-ai-53.18-r1.1-Linux-64bit.tar.gz",
+  "game": "53.18",
+  "dfhack": "53.18-r1",
+  "source_commit": "ba18683bd981e223209a18a34cb615552d24b56a",
+  "save": "isolated copy of the final three-year survival save",
+  "graphics_fps": 5,
+  "persisted_rooms": 398,
+  "checks": [
+    "DF 53.18 and DFHack 53.18-r1 start from the complete package",
+    "Locally compiled autolabor loads into official DFHack core",
+    "Existing 53.16 fortress save loads in 53.18",
+    "Lua bot modules and autolabor are enabled on the live fortress",
+    "AI and autolabor run for at least three in-game days after reload",
+    "No Lua traceback, unresolved symbol or native crash in captured logs"
+  ],
+  "start": [
+    8,
+    16808
+  ],
+  "end": [
+    8,
+    21134
+  ],
+  "success": true,
+  "tested_at_utc": "2026-12-31T20:42:00.321804+00:00",
+  "df_ai_base_commit": "f02afd87a072ab83d6b57d3bf2311ff1bde2a265",
+  "df_ai_worktree": "Uncommitted upgrade changes on the recorded base commit",
+  "release": "53.18-r1.1",
+  "dfhack_release_published_at": "2026-12-17T20:10:25Z",
+  "official_archive_sha256": {
+    "Linux-64bit": "f318698ddd0867b2a5d49e65482569f904d5c2db20513da643fca967feef2065",
+    "Windows-64bit": "8197508be6d953d569d46a4b67edc468d2f68b8858315136dcf9a4312b20a113"
+  },
+  "game_archive_sha256": "30cdc492f82486e718ef13d8e2fc51a272cb69fc1807f62cf8df3d8f1ba0e33c",
+  "autolabor_patch_sha256": "c8254d9f69dccd84faf471dac8891986e001344684acd3686928e18ca342fdb5",
+  "package_sha256": "89f37069e6d80b06a48646e1c16c52c9223226c3b44dd8e8cec70b058fb4149e",
+  "simulation_ticks_advanced": 4326,
+  "other_validation": [
+    "Eight Lua regression suites and Lua syntax checks passed",
+    "167 blueprint and schema JSON files validated",
+    "Eight packaging tests passed, including synthetic Linux and Windows round trips, patch provenance, tamper detection and game-version mismatch rejection",
+    "Linux native plugin compiled against the pinned source with the configured patch",
+    "Complete Linux package extracted and verified with 1929 files; ldd -r found no unresolved dependencies"
+  ],
+  "limitations": [
+    "Local Linux build with GCC 13.3; CI uses Ubuntu 22.04 / GCC 11",
+    "Windows native compilation and live Windows gameplay were not run in this session",
+    "This is a short migration smoke test, not a prolonged survival trial",
+    "The original 53.16 game installation and saves were left intact"
+  ]
+}

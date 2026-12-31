@@ -1140,7 +1140,7 @@ local function print_status()
 end
 
 local function print_version()
-    print('df-ai Lua rewrite for DF 53.16 (DFHack 53.16-r3) — build r3.13')
+    print('df-ai Lua rewrite for DF 53.18 (DFHack 53.18-r1) — build r1.1')
     print('Based on BenLubar/df-ai')
 end
 
@@ -1183,10 +1183,10 @@ end
 local function validate_blueprints()
     local dirs = {
         { 'plans', { 'df-ai-blueprints/plans/',
-            'df-ai-53.16-r3/df-ai-blueprints/plans/',
+            'df-ai-53.18-r1/df-ai-blueprints/plans/',
             'df-ai-blueprints/rooms/plans/' } },
         { 'templates', { 'df-ai-blueprints/templates/',
-            'df-ai-53.16-r3/df-ai-blueprints/templates/',
+            'df-ai-53.18-r1/df-ai-blueprints/templates/',
             'df-ai-blueprints/rooms/templates/' } },
     }
     local ok_all = true

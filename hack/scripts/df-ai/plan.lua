@@ -178,7 +178,7 @@ function Plan:load_plan_config()
     self.plan_config = nil
     for _, path in ipairs({
         'df-ai-blueprints/plans/generic01.json',
-        'df-ai-53.16-r3/df-ai-blueprints/plans/generic01.json',
+        'df-ai-53.18-r1/df-ai-blueprints/plans/generic01.json',
         'plans/generic01.json',
     }) do
         local ok_p, p = pcall(json.decode_file, path)
@@ -315,7 +315,7 @@ function Plan:load_blueprint()
     -- release layout, nested-zip layout, repo checkout layout
     for _, path in ipairs({
         'df-ai-blueprints/plans/generic01.json',
-        'df-ai-53.16-r3/df-ai-blueprints/plans/generic01.json',
+        'df-ai-53.18-r1/df-ai-blueprints/plans/generic01.json',
         'plans/generic01.json',
     }) do
         local ok_p, p = pcall(json.decode_file, path)
@@ -349,14 +349,14 @@ function Plan:load_blueprint()
         -- Three supported layouts, tried in order:
         --   1. Release package: df-ai-blueprints/templates/<base>/
         --   2. Release zip extracted without merging the top folder:
-        --      df-ai-53.16-r3/df-ai-blueprints/templates/<base>/
+        --      df-ai-53.18-r1/df-ai-blueprints/templates/<base>/
         --   3. Repo checkout:    df-ai-blueprints/rooms/templates/<base>/
         -- NOTE: dfhack.filesystem.listdir on a missing dir does NOT error —
         -- it returns nil. Always type-check the result.
         local loaded_any = false
         for _, dir in ipairs({
             'df-ai-blueprints/templates/' .. base .. '/',
-            'df-ai-53.16-r3/df-ai-blueprints/templates/' .. base .. '/',
+            'df-ai-53.18-r1/df-ai-blueprints/templates/' .. base .. '/',
             'df-ai-blueprints/rooms/templates/' .. base .. '/',
         }) do
             local ok_list, result = pcall(dfhack.filesystem.listdir, dir)

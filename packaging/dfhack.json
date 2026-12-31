@@ -1,18 +1,20 @@
 {
-  "version": "53.16-r3",
-  "source_commit": "0bf381cc1615656acf756e6e67573fffca715125",
+  "version": "53.18-r1",
+  "df_version": "53.18",
+  "source_commit": "ba18683bd981e223209a18a34cb615552d24b56a",
   "upstream_fix": "96eedd893a149d56a3f6e5ba94b7de0300327309",
-  "release": "53.16-r3.13",
+  "release": "53.18-r1.1",
+  "patch": "packaging/patches/autolabor-53.18-r1.patch",
   "platforms": {
     "Linux-64bit": {
-      "archive": "dfhack-53.16-r3-Linux-64bit.tar.bz2",
-      "sha256": "5a7a2ba3aea93d7ff4f8c1b284e60140ca7db108e1884f0b046eb957a2d1e0fd",
+      "archive": "dfhack-53.18-r1-Linux-64bit.tar.bz2",
+      "sha256": "f318698ddd0867b2a5d49e65482569f904d5c2db20513da643fca967feef2065",
       "plugin": "hack/plugins/autolabor.plug.so",
       "core": "hack/libdfhack.so"
     },
     "Windows-64bit": {
-      "archive": "dfhack-53.16-r3-Windows-64bit.zip",
-      "sha256": "8f391b5512bf42f887bb6cb7d55c8a4f1633f81a006dc7cfe9abde1e141886c3",
+      "archive": "dfhack-53.18-r1-Windows-64bit.zip",
+      "sha256": "8197508be6d953d569d46a4b67edc468d2f68b8858315136dcf9a4312b20a113",
       "plugin": "hack/plugins/autolabor.plug.dll",
       "core": "hack/dfhack.dll"
     }

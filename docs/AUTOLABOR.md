@@ -13,17 +13,20 @@ DFHack se conserva como archivo de diferencias.
 
 ## Versiones y procedencia
 
-- Base compatible con Dwarf Fortress 53.16 y DFHack 53.16-r3.
+- Base compatible con Dwarf Fortress 53.18 y DFHack 53.18-r1.
 - Código fuente de DFHack fijado al commit
-  `0bf381cc1615656acf756e6e67573fffca715125`.
-- Parche en `test/live_logs/autolabor-53.16-r3.patch`.
+  `ba18683bd981e223209a18a34cb615552d24b56a`.
+- Parche activo en `packaging/patches/autolabor-53.18-r1.patch`, seleccionado
+  por `packaging/dfhack.json`. Se conserva el parche original de 53.16 como
+  evidencia histórica en `test/live_logs/autolabor-53.16-r3.patch`.
 - Traza original en `test/live_logs/autolabor-53.16-r3-crash.txt`.
 - Corrección equivalente incorporada al desarrollo de DFHack el 19 de diciembre
   de 2026 en el commit `96eedd893a149d56a3f6e5ba94b7de0300327309`.
-  La versión estable 53.18-r1, publicada el 17 de diciembre de 2026, la precede.
+  La versión estable 53.18-r1, publicada el 17 de diciembre de 2026, la precede
+  y todavía necesita el parche.
 
 El paquete incorpora el plugin compilado en GitHub Actions para Linux x86-64
-o Windows x86-64. El resto de DFHack procede del archivo oficial 53.16-r3, cuyo
+o Windows x86-64. El resto de DFHack procede del archivo oficial 53.18-r1, cuyo
 SHA-256 se verifica antes del empaquetado. Se conservan las licencias originales.
 Esta distribución modificada la publica df-ai.
 
@@ -35,7 +38,7 @@ El parche también se distribuye en `df-ai-docs/`.
 ## Uso y actualizaciones
 
 No hay que compilar localmente. Extrae el paquete completo correspondiente al
-sistema operativo sobre Dwarf Fortress 53.16 con el juego cerrado y acepta
+sistema operativo sobre Dwarf Fortress 53.18 con el juego cerrado y acepta
 reemplazar los archivos de DFHack, incluido autolabor. Haz una copia previa
 de tus guardados y de cualquier plugin personalizado.
 
@@ -59,6 +62,6 @@ Cada ejecución en `main` produce ambos paquetes en sus artefactos. Los tags
 que coinciden con la versión de `packaging/dfhack.json` publican los paquetes
 y `SHA256SUMS` después de pasar todas las comprobaciones.
 
-La prueba prolongada documentada usó Linux Classic y requirió una recuperación
+La prueba prolongada documentada usó DF 53.16 Linux Classic y requirió una recuperación
 tras un cierre anterior. La compilación y la validación del archivo de Windows
 no equivalen a una prueba prolongada dentro del juego en Windows.
