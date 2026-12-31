@@ -144,3 +144,9 @@ Las camas cuentan edificios terminados. En los controles del verano, otoño e in
 El registro llega al tick 218400 del año 6, con 505 muestras diarias para 504 días completos. El único ciudadano nuevo desde el primer aniversario apareció en el tick 42000 del año 6. El registro del juego confirma un nacimiento. Al terminar el segundo verano había 22 habitantes, 29 alimentos, 49 comidas, 137 bebidas y 42 camas. Había 25 tareas generales y 354 de mobiliario, con 373 bloqueadas en total. No se registraron bajas.
 
 En el tick 161261 del año 6 una interrupción externa dejó abierto el menú de opciones. Se cerró para reanudar la simulación sin cambiar órdenes, recursos ni el reloj del juego. Las muestras diarias se mantienen a intervalos de 1200 ticks. Este tramo incluye esa intervención de interfaz.
+
+## Acceso a la mina (#8)
+
+En el tick 254022 del año 6, el planificador consideraba excavada la entrada del puesto de avanzada en (99,17,174). La trampilla 13 ocupaba un arbusto en (104,18,174). Debajo quedaba una pared oculta con una orden de escalera. La comprobación anterior solo detectaba suelo intacto. La corrección exige una escalera descendente o de doble sentido antes de dar la excavación por terminada y antes de construir una trampilla pendiente. Las trampillas ya instaladas se conservan.
+
+En una partida aparte en el mismo sitio se designó a mano una escalera en el arbusto de (104,18,174). En el tick 18355 del año 5 ya existía el trabajo 39 y la designación había desaparecido. En el tick 20400 la casilla era SoilStairD. Con los módulos corregidos se comprobó que esa escalera permitía completar la sala. En (101,18,174), otra prueba aislada del planificador bloqueó la trampilla cuando aún había un arbusto. La sala siguió pendiente mientras existía el trabajo 224 de excavación. La prueba cubre la entrada y no verifica el recorrido hasta el fondo de la mina.

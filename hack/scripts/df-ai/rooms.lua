@@ -587,16 +587,20 @@ end
 function room:missing_down_stair()
     for _, f in ipairs(self.layout) do
         local p = f.pos
-        if p and not f.ignore and f.dig == df.tile_dig_designation.DownStair
-            and tile_shape(p.x, p.y, p.z) == TTS.FLOOR then
-            return true
+        if p and not f.ignore and f.dig == df.tile_dig_designation.DownStair then
+            -- DF clears the designation when a miner accepts the job. A hatch
+            -- placed on a shrub at that point can seal the whole mine shaft.
+            local shape = tile_shape(p.x, p.y, p.z)
+            if not shape or (shape ~= TTS.STAIR_DOWN and shape ~= TTS.STAIR_UPDOWN) then
+                return true
+            end
         end
     end
     return false
 end
 
 function room:is_dug()
-    if self:missing_down_stair() then return false, 'down stair still floor' end
+    if self:missing_down_stair() then return false, 'waiting for down stair' end
     local reason = nil
     local holes = {}
     -- C++ room::is_dug first loop: every non-ignored furniture tile must

@@ -257,6 +257,20 @@ do
     check(not f:is_dug(), 'intact floor still needs a down stair')
     set_tile(70, 70, 10, S.STAIR_DOWN, MAT.STONE)
     check(f:is_dug(), 'completed down stair permits construction')
+    set_tile(70, 70, 10, S.STAIR_UPDOWN)
+    check(f:is_dug(), 'through stair also connects the level below')
+    for _,shape in ipairs{S.SHRUB, S.SAPLING, S.PEBBLES, S.STAIR_UP, S.OPEN_SPACE} do
+        set_tile(70, 70, 10, shape)
+        check(not f:is_dug(), 'down stair must exist before hatch placement, shape ' .. shape)
+    end
+    set_tile(70, 70, 10, S.SHRUB)
+    check(f:dig()==1 and not f:is_dug(), 'designation on shrub is not a finished stair')
+    get_block(70,70,10).designation[6][6].dig = DIG.No
+    df.global.world.jobs.list[1] = {job_type=11,pos={x=70,y=70,z=10}}
+    check(f:dig()==0 and not f:is_dug(), 'miner in transit keeps the hatch waiting')
+    df.global.world.jobs.list[1] = nil
+    f.layout[1].ignore=true
+    check(f:is_dug(), 'ignored layout item does not block a surface room')
 end
 
 -- ============================================================

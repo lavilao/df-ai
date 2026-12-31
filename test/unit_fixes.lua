@@ -2094,6 +2094,15 @@ do
     end
 end
 
+do
+    local Plan = dfhack_mock.run_script_with_env(nil,'df-ai/plan',{module=true})
+    local planner = Plan.new({})
+    local shaft = {type='outpost',missing_down_stair=function() return true end}
+    local hatch = {type='hatch',dig=df_mock.tile_dig_designation.DownStair,bld_id=-1}
+    check(not planner:try_furnish(shaft,hatch) and hatch._wait_reason=='waiting for excavation',
+        'pending hatch task cannot cover an unexcavated shaft after reload')
+end
+
 print('--- Bedroom completion ---')
 do
     local Plan = dfhack_mock.run_script_with_env(nil,'df-ai/plan',{module=true})

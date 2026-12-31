@@ -2377,6 +2377,12 @@ function Plan:try_furnish(r, f)
     if f.ignore then return true end
     if r.type == 'pond' and r.temporary and f.type == 'hatch' and r.workshop_room and r.workshop_room.bld_id < 0 then return false end
     if f.gave_up then return true end
+    -- A pending furniture task can outlive its dig task across a reload.
+    if f.type == 'hatch' and f.dig == df.tile_dig_designation.DownStair
+        and r:missing_down_stair() then
+        f._wait_reason = 'waiting for excavation'
+        return false
+    end
 
     local pos = f.pos
     if not pos then
