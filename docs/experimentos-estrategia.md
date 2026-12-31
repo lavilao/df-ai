@@ -1,0 +1,20 @@
+# Cómo evaluar la apertura de la fortaleza
+
+Probaría primero los dormitorios. En la [primavera comparada](../test/live_logs/comparacion-cpp-lua.md), C++ llegó a siete camas el día 43 del año. Lua llegó a cinco el día 63 y seguía con cinco al empezar el verano. En cambio, la partida larga de Lua ya tenía siete al terminar la primavera. Conviene medir cuánto cambia el resultado de un desembarco a otro.
+
+## Qué medir
+
+Para cada día, sumar las camas que faltan para tener una por habitante. Un día con siete ciudadanos y cinco camas aporta dos al total. En las 67 muestras comunes de los días 18 a 84 se acumularon 108 en C++ y 298 en Lua. La cifra mide capacidad instalada. Varios ciudadanos pueden usar una misma cama en horarios distintos y una cama construida puede ser inaccesible. Para decidir si mejoró el alojamiento, medir también los días que pasa cada adulto sin un dormitorio accesible y con el propietario correcto. El [observador](../test/live_survival.lua) ya registra las asignaciones en las filas `housing`. Falta registrar la accesibilidad y las fechas por ciudadano.
+
+## Experimentos por orden de prioridad
+
+1. **Resolver reservas atascadas.** En la partida comparada, dos de los siete fundadores seguían esperando la excavación en el tick 106066. [getbedroom](../hack/scripts/df-ai/plan.lua) conserva la reserva y acepta la primera habitación libre que haya salido de la fase de planificación, aunque todavía se esté excavando. Probar primero las que ya tienen cama y acceso. Si una reserva lleva diez días sin avances, buscar una alternativa lista y soltar la reserva anterior solo al confirmar el cambio. Conservar las zonas ya asignadas. Medir también la espera tras cada oleada migratoria.
+2. **Defender la entrada por etapas.** En el tick 276000 del año 6 de la [partida larga](../test/live_logs/pruebas-53.16.md), 302 de 358 tareas de mobiliario eran trampas de jaula. Ese plano carecía de taller de mecánica, un problema corregido en f1cc223. En la partida comparada sí hubo taller, pero se registraron 26 cancelaciones por falta de jaula vacía hasta el tick 143400. Probar una primera línea en la entrada. Abrir otro tramo cuando haya jaulas vacías y mecanismos libres, descontando los ya comprometidos y respetando los rescates. Medir días hasta la primera línea cargada, huecos libres de paso para invasores y cancelaciones por trampa cargada.
+3. **Abrir la mina nivel a nivel.** La [prueba de la trampilla](../test/live_logs/pruebas-53.16.md) identificó una entrada que impedía bajar. Una vez instalada la corrección de 98fd4a9, comparar la excavación actual con una que solo abra el siguiente tramo al confirmar la conexión anterior. Si se atascan varias salas que dependen del mismo acceso, revisar primero ese acceso. Medir el tiempo hasta obtener la primera piedra utilizable y los reintentos por nivel conectado.
+4. **Aprovechar los talleres duplicados.** En [run_workshops](../hack/scripts/df-ai/stocks.lua) solo se conserva un taller libre por tipo para asignación directa en cada ciclo. Probar dos carpinterías que atiendan productos distintos, por ejemplo camas y barriles, cuando haya madera y trabajadores disponibles. Descontar los trabajos y las órdenes del gestor antes de asignar más. Comprobar si baja la espera de una cama sin retrasar la reposición de bebida.
+
+## Criterio de decisión
+
+Usar copias de los mismos guardados iniciales en DF 53.16, con idénticos planos, población y equipo. Ejecutar primero la versión publicada con las correcciones de dormitorios, mecánica y escalera. Cambiar una sola decisión por prueba. Comparar al menos cinco sitios hasta el primer invierno, con una medición por sitio y variante. Publicar la mediana y el peor caso, junto con bajas, días sin comida o bebida y defensas operativas. Repetir tres años con las variantes prometedoras.
+
+Una mejora de cuatro veces en alojamiento significaría reducir a una cuarta parte los días acumulados sin dormitorio por adulto, sin empeorar la supervivencia ni la cobertura defensiva. Las dos partidas en versiones distintas del juego solo permiten plantear hipótesis.
