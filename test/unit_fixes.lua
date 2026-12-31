@@ -74,6 +74,15 @@ local function dfvec(items)
     local store = {}
     for i, v in ipairs(items) do store[i - 1] = v end
     local proxy = {}
+    function proxy:insert(at, value)
+        assert(at == '#')
+        store[n], n = value, n+1
+    end
+    function proxy:erase(i)
+        assert(i>=0 and i<n)
+        for j=i,n-1 do store[j]=store[j+1] end
+        n=n-1
+    end
     setmetatable(proxy, {
         __index = function(_, k)
             if type(k) == 'number' then return store[k] end
@@ -2315,6 +2324,51 @@ do
         and #p.rooms == 1 and p.fort_entrance == p.rooms[1],
         'successful retry clears degraded state and preserves rooms')
     p.update = old_update
+end
+
+do
+    local AI = dfhack_mock.run_script_with_env(nil,'df-ai',{module=true})
+    local P = dfhack_mock.run_script_with_env(nil,'df-ai/population',{module=true})
+    local ai = AI:new()
+    ai.population = P.new(ai)
+    local function kill()
+        return {units=dfvec({}),histfigs=dfvec({}),delete=function(o) o.deleted=true end}
+    end
+    df_mock.squad_order_kill_listst = {new=kill,is_instance=function(_,o) return o.units~=nil end}
+    local player=kill()
+    player.units:insert('#',99)
+    local squads={{id=1,positions=dfvec({{occupant=-1}}),orders=dfvec({})},
+        {id=2,positions=dfvec({{occupant=22}}),orders=dfvec({player})}}
+    df_mock.squad={find=function(id) return squads[id] end}
+    df_mock.historical_entity={find=function() return {squads=dfvec({1,2})} end}
+    local alerts={list=dfvec({{id=0},{id=8,burrows=dfvec({1})},{id=9}}),civ_alert_idx=0}
+    df_mock.global.plotinfo={alerts=alerts}
+    df_mock.creature_raw={find=function() return {flags={}} end}
+    dfhack_mock.units={isAlive=function() return true end,isOwnCiv=function() return false end,
+        isDanger=function() return true end,isVisible=function(u) return u.visible end}
+    dfhack_mock.maps.getTileFlags=function(p) return {hidden=p.hidden} end
+    local a={id=10,flags1={},pos={},visible=true,hist_figure_id=-1}
+    local b={id=11,flags1={},pos={},visible=true,hist_figure_id=101}
+    df_mock.global.world={units={active=dfvec({a,b})}}
+    ai:tag_enemies()
+    ai:tag_enemies()
+    local orders=squads[2].orders
+    local own=orders[1]
+    check(alerts.civ_alert_idx==1 and #squads[1].orders==0 and #orders==2 and #own.units==2,
+        'defense sends civilians to safety and assigns visible threats once to staffed squads')
+    a.flags1.caged=true
+    ai:tag_enemies()
+    check(alerts.civ_alert_idx==1 and #own.units==1 and own.units[0]==11 and own.histfigs[0]==101,
+        'captured threat cleared without dropping another target or its historical figure')
+    b.pos.hidden=true
+    ai:tag_enemies()
+    check(alerts.civ_alert_idx==0 and #orders==1 and orders[0]==player and #player.units==1 and own.deleted,
+        'all clear releases civilians and removes only the defense order')
+    b.pos.hidden=false
+    ai:tag_enemies()
+    alerts.civ_alert_idx=2
+    ai:clear_defense({})
+    check(alerts.civ_alert_idx==2 and #orders==1, 'shutdown respects a manual change of alert')
 end
 
 print(failures == 0 and '=== ALL UNIT TESTS PASS ==='

@@ -426,7 +426,8 @@ function AI:civilian_alert(active)
         return
     end
     if alerts.civ_alert_idx ~= 0 then return end
-    if #alerts.list > 1 and #alerts.list[1].burrows > 0 then
+    local name = 'df-ai refuge'
+    if #alerts.list > 1 and #alerts.list[1].burrows > 0 and alerts.list[1].name ~= name then
         self.alert_id = alerts.list[1].id
         alerts.civ_alert_idx = 1
         return
@@ -445,9 +446,19 @@ function AI:civilian_alert(active)
         end
     end
     if #tiles == 0 then return end
-    local name = 'df-ai refuge'
     local refuge = dfhack.burrows.findByName(name)
-    if not refuge then
+    if refuge then
+        -- A matching name alone is not enough to claim a player's burrow.
+        local managed = false
+        for _,alert in ipairs(alerts.list) do
+            if alert.name == name and #alert.burrows == 1 and alert.burrows[0] == refuge.id then
+                managed = true break
+            end
+        end
+        if not managed then return end
+        -- A previous evacuation may have included rooms now flooded or sealed.
+        dfhack.burrows.clearTiles(refuge)
+    else
         local burrows = info.burrows
         refuge = df.burrow:new()
         refuge.id,refuge.name = burrows.next_id,name

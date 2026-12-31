@@ -42,3 +42,19 @@ La activación entre ambas pruebas conservó las 271 salas y las 25 órdenes. El
 La parcela 1 (66–68,38–40,173) llegó a fase 3/3. El juego confirmó MUSHROOM_HELMET_PLUMP para las cuatro estaciones en el tick 126327. En primavera se observó la secuencia de siembra, cosecha y resiembra en 66,38,173 (26550, 57950 y 59650). En verano, tras el cambio de estación del tick 100800, se cosechó en 66,40,173 en 114950 y se volvió a sembrar allí en 115350. En el tick 130800 quedaban 35 semillas libres. El recuento de semillas es global.
 
 En la parcela de roca de 58,54,169, el primer riego dejó barro en una de las nueve casillas. El máximo observado fue 1/7 de profundidad dentro y 0/7 en el perímetro al inspeccionarla en el tick 126327. La cobertura completa de barro sigue pendiente de verificación.
+
+## Simulacro de alerta (#21)
+
+En una copia de prueba con 15 habitantes, tres de ellos militares, se activó el refugio de df-ai y se midieron las posiciones de los civiles con dfhack.burrows.isAssignedTile. La superficie estaba en z=174. El recuento de tareas incluye comer y beber.
+
+| Tick del año 5 | Alerta | Civiles en el refugio | Civiles con tarea |
+| --- | --- | --- | --- |
+| 354681 | Antes de activarla | 2/12 | 4 |
+| 354883 | Activa | 8/12 | 1 |
+| 355087 | Activa | 10/12 | 0 |
+| 356842 | Desactivada | 8/12 | 0 |
+| 357164 | Desactivada | 4/12 | 6 |
+
+En 355087 los doce estaban bajo tierra. El número dentro de las casillas del refugio varió mientras atravesaban los pasillos. Tras desactivar la alerta, el ciudadano 132 volvió a ConstructDoor, el 286 a PrepareRawFish y el 315 a Fish.
+
+La prueba militar usó una unidad silvestre visible como objetivo de simulacro. En el tick 354681 se verificó que la escuadra 0 recibió una sola orden con el objetivo 401 y que la retirada dejó cero órdenes en el mismo tick, antes de cualquier ataque. La detección de invasores, las amenazas simultáneas, las órdenes del jugador y los cambios manuales de alerta se prueban con dobles en unit_fixes.lua. No se simuló una invasión completa en la partida.

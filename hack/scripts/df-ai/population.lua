@@ -779,78 +779,65 @@ function Population:dismiss_unit(unit)
     return false
 end
 
--- kill-order bookkeeping (C++ squad_order_changes + the
--- MilitarySquadAttackExclusive screen driver — replaced by direct
--- squad_order_kill_listst management, no UI needed)
+local function squad_size(squad)
+    local n = 0
+    for _,pos in ipairs(squad.positions) do
+        if pos.occupant >= 0 then n = n + 1 end
+    end
+    return n
+end
+
+-- Only modify the kill list we inserted. A player may replace the order
+-- or add a separate one with the same target while the alarm is active.
 function Population:military_squad_attack_unit(squad, unit, reason)
-    if dfhack.units.isOwnCiv(unit) then
-        return false
-    end
-    -- already ordered to kill this unit?
-    for _, order in ipairs(squad.orders or {}) do
+    if dfhack.units.isOwnCiv(unit) or squad_size(squad) == 0 then return false end
+    self.defense_lists = self.defense_lists or {}
+    local kill
+    for _,order in ipairs(squad.orders) do
         if df.squad_order_kill_listst:is_instance(order) then
-            for _, uid in ipairs(order.units) do
-                if uid == unit.id then return false end
+            for _,id in ipairs(order.units) do
+                if id == unit.id then return false end
             end
+            if self.defense_lists[squad.id] == order then kill = order end
         end
     end
-    local ok, err = pcall(function()
-        -- one consolidated kill list per squad (like the UI)
-        local kill_order
-        for _, order in ipairs(squad.orders) do
-            if df.squad_order_kill_listst:is_instance(order) then
-                kill_order = order
-                break
-            end
-        end
-        if not kill_order then
-            kill_order = df.squad_order_kill_listst:new()
-            kill_order.year = df.global.cur_year
-            kill_order.year_tick = df.global.cur_year_tick
-            squad.orders:insert('#', kill_order)
-        end
-        kill_order.units:insert('#', unit.id)
-        local hf = unit.hist_figure_id
-        if hf and hf >= 0 then
-            kill_order.histfigs:insert('#', hf)
-        end
-    end)
-    if ok then
-        self:_log_military('squad ' .. squad.id .. ' ordered to kill unit '
-            .. unit.id .. ' (' .. tostring(reason) .. ')')
-        return true
+    if not kill then
+        kill = df.squad_order_kill_listst:new()
+        kill.year,kill.year_tick = df.global.cur_year,df.global.cur_year_tick
+        squad.orders:insert('#',kill)
+        self.defense_lists[squad.id] = kill
     end
-    dfhack.printerr('[df-ai] kill order failed: ' .. tostring(err))
-    return false
+    kill.units:insert('#',unit.id)
+    kill.histfigs:insert('#',unit.hist_figure_id or -1)
+    self:_log_military('squad ' .. squad.id .. ' ordered to kill unit '
+        .. unit.id .. ' (' .. tostring(reason) .. ')')
+    return true
 end
 
 function Population:military_cancel_attack_order(squad, unit, reason)
-    local changed = false
-    local ok, err = pcall(function()
-        for li = #squad.orders - 1, 0, -1 do
-            local order = squad.orders[li]
-            if df.squad_order_kill_listst:is_instance(order) then
-                for ui = #order.units - 1, 0, -1 do
-                    if order.units[ui] == unit.id then
-                        order.units:erase(ui)
-                        if #order.histfigs > ui then
-                            order.histfigs:erase(ui)
-                        end
-                        changed = true
+    local owned = self.defense_lists and self.defense_lists[squad.id]
+    if not owned then return false end
+    for index,order in ipairs(squad.orders) do
+        if order == owned and df.squad_order_kill_listst:is_instance(order) then
+            for i,id in ipairs(order.units) do
+                if id == unit.id then
+                    order.units:erase(i)
+                    if i < #order.histfigs then order.histfigs:erase(i) end
+                    if #order.units == 0 then
+                        self.defense_lists[squad.id] = nil
+                        squad.orders:erase(index)
+                        order:delete()
                     end
-                end
-                -- drop empty kill orders entirely
-                if #order.units == 0 then
-                    squad.orders:erase(li)
+                    self:_log_military('squad ' .. squad.id .. ' kill order for unit '
+                        .. unit.id .. ' cancelled (' .. tostring(reason) .. ')')
+                    return true
                 end
             end
+            return false
         end
-    end)
-    if ok and changed then
-        self:_log_military('squad ' .. squad.id .. ' kill order for unit '
-            .. unit.id .. ' cancelled (' .. tostring(reason) .. ')')
     end
-    return changed
+    self.defense_lists[squad.id] = nil
+    return false
 end
 
 -- C++ military_random_squad_attack_unit — the squad with the fewest
@@ -861,26 +848,17 @@ function Population:military_random_squad_attack_unit(unit, reason, orders)
     if not ent then return false end
     local best, best_score
     for _, sq in ipairs(fort_squads(ent)) do
-        local score = 0
-        local killing_this = false
-        local total_targets = 0
-        pcall(function()
-            for _, pos in ipairs(sq.positions or {}) do
-                if pos.occupant ~= -1 then score = score + 1 end
-            end
-            score = score - #sq.orders
-            for _, order in ipairs(sq.orders) do
-                if df.squad_order_kill_listst:is_instance(order) then
-                    total_targets = total_targets + #order.units
-                    for _, uid in ipairs(order.units) do
-                        if uid == unit.id then killing_this = true end
-                    end
+        local size = squad_size(sq)
+        local score = size - #sq.orders
+        for _,order in ipairs(sq.orders) do
+            if df.squad_order_kill_listst:is_instance(order) then
+                score = score - 10000 * #order.units
+                for _,uid in ipairs(order.units) do
+                    if uid == unit.id and size > 0 then return false end
                 end
             end
-        end)
-        if killing_this then return false end
-        score = score - 10000 * total_targets
-        if not best or score > best_score then
+        end
+        if size > 0 and (not best or score > best_score) then
             best, best_score = sq, score
         end
     end
