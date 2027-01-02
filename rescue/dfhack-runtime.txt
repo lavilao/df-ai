@@ -1,0 +1,2 @@
+Apply this patch to https://github.com/DFHack/dfhack.git at commit 0bf381cc1615656acf756e6e67573fffca715125
+Original directory: /workspaces/df-ai-runtime/dfhack-source
