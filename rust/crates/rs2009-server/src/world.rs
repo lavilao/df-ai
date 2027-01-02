@@ -9238,9 +9238,13 @@ mod tests {
         world.attach_session("looter", tx);
         let man = world
             .npcs
-            .iter()
+            .iter_mut()
             .find(|n| n.npc_id == 1 && n.alive())
             .unwrap();
+        // This checks death loot, not who wins a random duel. Keep the corpse
+        // tile fixed and deliver one known lethal hit through the real queue.
+        man.wander_cooldown = 10;
+        man.hp = 1;
         let idx = man.index;
         let pos = man.position;
         world.players.get_mut("looter").unwrap().position = Position {
@@ -9248,29 +9252,60 @@ mod tests {
             y: pos.y + 1,
             plane: 0,
         };
-        assert!(world.attack_npc("looter", idx));
-        let mut died = false;
-        for _ in 0..200 {
-            world.step_tick();
-            if !world.npcs.iter().any(|n| n.index == idx && n.alive()) {
-                died = true;
-                break;
-            }
-        }
-        assert!(died, "the Man should die eventually");
+        while rx.try_recv().is_ok() {}
+        world.spell_hits.push(magic::PendingHit {
+            caster: "looter".into(),
+            caster_uid: world.players["looter"].uid,
+            target: idx,
+            generation: world.npc_generation(idx),
+            spell: *rs2009_protocol::magic::SPELLS
+                .iter()
+                .find(|s| s.name == "Wind Strike")
+                .unwrap(),
+            damage: 1,
+            at: world.tick_count + 1,
+        });
+        assert!(!world
+            .ground_items
+            .iter()
+            .any(|i| i.item_id == ITEM_BONES && i.position == pos));
+        world.step_tick();
+        assert!(!world.npcs.iter().any(|n| n.index == idx && n.alive()));
         // bones always drop on the corpse tile
         assert!(world
             .ground_items
             .iter()
             .any(|i| i.item_id == ITEM_BONES && i.position == pos));
-        // and a spawn frame reached the session
-        let mut saw_spawn = false;
+        // The session receives these bones, not an unrelated spawn frame.
+        let expected = packets::GroundItemView {
+            x: pos.x,
+            y: pos.y,
+            plane: pos.plane,
+            item_id: ITEM_BONES,
+            amount: 1,
+        };
+        let mut bone_spawns = 0;
         while let Ok(frame) = rx.try_recv() {
-            if frame[0] == packets::OPCODE_GROUND_ITEM_SPAWN {
-                saw_spawn = true;
+            if frame[0] == packets::OPCODE_GROUND_ITEM_SPAWN
+                && packets::decode_ground_item_spawn(&frame[1..]).unwrap() == expected
+            {
+                bone_spawns += 1;
             }
         }
-        assert!(saw_spawn, "sessions must hear about the drop");
+        assert_eq!(
+            bone_spawns, 1,
+            "sessions receive the bone drop exactly once"
+        );
+        world.step_tick();
+        while let Ok(frame) = rx.try_recv() {
+            if frame[0] == packets::OPCODE_GROUND_ITEM_SPAWN {
+                assert_ne!(
+                    packets::decode_ground_item_spawn(&frame[1..]).unwrap(),
+                    expected,
+                    "a later tick cannot replay death loot"
+                );
+            }
+        }
     }
 
     #[test]
