@@ -29,3 +29,9 @@ a passing full workspace rerun.
 
 Detailed outputs are retained in `validation/loot-fixture-before-2027-01-02.log.gz`
 and `validation/loot-fixture-after-2027-01-02.log.gz`.
+
+A subsequent complete server-library run on commit `a3a6f7236d96510667e27f4aaa995a2ead042db4`
+passed: **651 passed, 0 failed, 5 ignored**, in 329.92 seconds. This covers the
+server library, including the revised regression; it does not rerun the other
+workspace crates. The same locked rescue build settings were used. Full output:
+`validation/loot-fixture-server-2027-01-02.log.gz`.
