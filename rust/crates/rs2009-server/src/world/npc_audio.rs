@@ -237,6 +237,57 @@ impl WorldState {
         self.emit_npc_frame(action.x, action.y, action.plane, &action.frame());
     }
 
+    /// Original Entity.sendChat -> NPCFlags530.ForceChat. Only an explicit
+    /// request emits speech; ordinary snapshots never replay it.
+    pub fn npc_force_chat(&mut self, index: u16, text: &str) -> bool {
+        let Some(npc) = self.npcs.iter().find(|n| n.index == index && n.alive()) else {
+            return false;
+        };
+        let speech = packets::NpcSpeech {
+            index,
+            npc_id: npc.npc_id,
+            generation: self.npc_generation(index),
+            x: npc.position.x,
+            y: npc.position.y,
+            plane: npc.position.plane,
+            text: text.into(),
+        };
+        if !speech.valid() {
+            return false;
+        }
+        // UpdateMasks.register replaces the previous context for the same flag.
+        self.npc_speech.insert(index, speech);
+        true
+    }
+
+    pub(crate) fn prepare_npc_speech(&mut self) {
+        for (_, mut speech) in std::mem::take(&mut self.npc_speech) {
+            let Some(npc) = self
+                .npcs
+                .iter()
+                .find(|n| n.index == speech.index && n.npc_id == speech.npc_id && n.alive())
+            else {
+                continue;
+            };
+            if self.npc_generation(speech.index) != speech.generation {
+                continue;
+            }
+            speech.x = npc.position.x;
+            speech.y = npc.position.y;
+            speech.plane = npc.position.plane;
+            let frame = speech.frame();
+            for name in &self.rt4_sessions {
+                if self.players.get(name).is_some_and(|p| {
+                    p.position.plane == speech.plane
+                        && p.position.x.abs_diff(speech.x) <= 15
+                        && p.position.y.abs_diff(speech.y) <= 15
+                }) {
+                    self.send_to(name, &frame);
+                }
+            }
+        }
+    }
+
     fn emit_npc_frame(&self, x: u16, y: u16, plane: u8, frame: &[u8]) {
         for (name, tx) in &self.sessions {
             if self.players.get(name).is_some_and(|p| {

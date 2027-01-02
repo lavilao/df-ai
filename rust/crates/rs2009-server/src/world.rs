@@ -971,6 +971,7 @@ pub struct WorldState {
     /// Invalidates launched hits when an NPC dies, respawns, or is removed.
     npc_generations: HashMap<u16, u64>,
     npc_impacts: npc_audio::Impacts,
+    npc_speech: std::collections::BTreeMap<u16, packets::NpcSpeech>,
     social: social::Channels,
     competitions: Vec<competition::Match>,
     rt4_sessions: std::collections::HashSet<String>,
@@ -1049,6 +1050,7 @@ impl WorldState {
             spell_hits: Vec::new(),
             npc_generations: HashMap::new(),
             npc_impacts: Default::default(),
+            npc_speech: Default::default(),
             social: Default::default(),
             competitions: Vec::new(),
             rt4_sessions: Default::default(),
@@ -1444,6 +1446,7 @@ impl WorldState {
         self.tick_prayers();
         self.tick_quest_ground_items();
         self.prepare_npc_impacts();
+        self.prepare_npc_speech();
         self.stream_players();
         self.stream_resources();
     }

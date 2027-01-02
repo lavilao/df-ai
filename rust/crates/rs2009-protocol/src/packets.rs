@@ -885,6 +885,58 @@ impl NpcHit {
     }
 }
 
+/// Internal world-to-RT4-session notification, never a revision-530 opcode.
+pub const OPCODE_NPC_SPEECH: u8 = 144;
+
+/// An explicit forced-chat request bound to one NPC life and source location.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NpcSpeech {
+    pub index: u16,
+    pub npc_id: u16,
+    pub generation: u64,
+    pub x: u16,
+    pub y: u16,
+    pub plane: u8,
+    pub text: String,
+}
+impl NpcSpeech {
+    pub fn valid(&self) -> bool {
+        self.index < 32767
+            && self.npc_id < 16384
+            && self.plane <= 3
+            && self.text.chars().count() <= 80
+            && !self.text.chars().any(char::is_control)
+    }
+
+    pub fn frame(&self) -> Vec<u8> {
+        let mut b = vec![OPCODE_NPC_SPEECH];
+        b.extend(self.index.to_be_bytes());
+        b.extend(self.npc_id.to_be_bytes());
+        b.extend(self.generation.to_be_bytes());
+        b.extend(self.x.to_be_bytes());
+        b.extend(self.y.to_be_bytes());
+        b.push(self.plane);
+        b.extend(self.text.as_bytes());
+        b
+    }
+
+    pub fn decode(b: &[u8]) -> Option<Self> {
+        if !(17..=337).contains(&b.len()) {
+            return None;
+        }
+        let speech = Self {
+            index: u16::from_be_bytes(b[0..2].try_into().ok()?),
+            npc_id: u16::from_be_bytes(b[2..4].try_into().ok()?),
+            generation: u64::from_be_bytes(b[4..12].try_into().ok()?),
+            x: u16::from_be_bytes(b[12..14].try_into().ok()?),
+            y: u16::from_be_bytes(b[14..16].try_into().ok()?),
+            plane: b[16],
+            text: std::str::from_utf8(&b[17..]).ok()?.into(),
+        };
+        speech.valid().then_some(speech)
+    }
+}
+
 /// Explicit native NPC action packet.
 pub const OPCODE_NPC_SEQUENCE: u8 = 133;
 
@@ -2240,4 +2292,40 @@ mod digsite_view_tests {
             assert!(DigsiteView::decode(p).is_none());
         }
     }
+}
+
+#[test]
+fn npc_speech_internal_notification_rejects_malformed_payloads() {
+    let speech = NpcSpeech {
+        index: 7,
+        npc_id: 1,
+        generation: u64::MAX,
+        x: 3220,
+        y: 3221,
+        plane: 3,
+        text: "Hi€".into(),
+    };
+    let frame = speech.frame();
+    assert_eq!(frame[0], OPCODE_NPC_SPEECH);
+    assert_eq!(NpcSpeech::decode(&frame[1..]), Some(speech.clone()));
+    for len in 0..17 {
+        assert!(NpcSpeech::decode(&frame[1..1 + len]).is_none());
+    }
+    for (offset, value) in [(16, 4), (17, 0), (17, 255), (0, 255), (2, 255)] {
+        let mut bad = frame[1..].to_vec();
+        bad[offset] = value;
+        assert!(NpcSpeech::decode(&bad).is_none());
+    }
+    for text in ["a".repeat(81), "bad\nchat".into(), "bad\0chat".into()] {
+        let bad = NpcSpeech {
+            text,
+            ..speech.clone()
+        };
+        assert!(NpcSpeech::decode(&bad.frame()[1..]).is_none());
+    }
+    let maximum = NpcSpeech {
+        text: "😀".repeat(80),
+        ..speech
+    };
+    assert_eq!(NpcSpeech::decode(&maximum.frame()[1..]), Some(maximum));
 }

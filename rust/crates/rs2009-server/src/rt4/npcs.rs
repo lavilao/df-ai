@@ -267,6 +267,55 @@ impl Sync {
         Ok(())
     }
 
+    pub(super) fn speech(
+        &mut self,
+        w: &WorldState,
+        tile: Tile,
+        speech: &packets::NpcSpeech,
+        out: &mut Vec<u8>,
+    ) -> Result<(), NetError> {
+        if !speech.valid()
+            || speech.plane != tile.plane
+            || speech.x.abs_diff(tile.x) > 15
+            || speech.y.abs_diff(tile.y) > 15
+            || w.npc_generation(speech.index) != speech.generation
+            || !w.npcs.iter().any(|n| {
+                n.index == speech.index
+                    && n.npc_id == speech.npc_id
+                    && n.alive()
+                    && n.position.plane == tile.plane
+                    && n.position.x.abs_diff(tile.x) <= 15
+                    && n.position.y.abs_diff(tile.y) <= 15
+            })
+        {
+            return Ok(());
+        }
+        // Other actors' death notifications may still be queued behind speech.
+        let actors = self.actors(w, tile, Instant::now(), true)?;
+        let Some(&actor) = actors.iter().find(|n| {
+            n.view.index == speech.index
+                && n.view.npc_id == speech.npc_id
+                && n.generation == speech.generation
+        }) else {
+            return Ok(());
+        };
+        for frame in self.wire.encode(
+            tile,
+            &actors,
+            Some((
+                actor,
+                Mask {
+                    speech: Some(&speech.text),
+                    ..Default::default()
+                },
+            )),
+        )? {
+            send(out, 32, &frame)?;
+        }
+        self.prune_unseen();
+        Ok(())
+    }
+
     pub(super) fn event(
         &mut self,
         w: &WorldState,
