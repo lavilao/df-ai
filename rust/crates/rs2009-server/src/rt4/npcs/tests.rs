@@ -727,3 +727,207 @@ fn world_backlog_retains_dead_actor_across_snapshots_until_final_hit_and_death()
     }
     assert!(hit_seen && death_seen);
 }
+
+fn speech_event(action: packets::NpcSequence, text: &str) -> packets::NpcSpeech {
+    packets::NpcSpeech {
+        index: action.index,
+        npc_id: action.npc_id,
+        generation: action.generation,
+        x: action.x,
+        y: action.y,
+        plane: action.plane,
+        text: text.into(),
+    }
+}
+
+#[test]
+fn forced_chat_world_channel_delivers_original_bytes_once_and_preserves_action() {
+    let (mut w, mut sync, action, now) = fixture();
+    let (tx, mut rx) = mpsc::unbounded_channel();
+    w.attach_rt4("listener", tx);
+    while rx.try_recv().is_ok() {}
+    let mut long = seq(5, 1);
+    long.frame_lengths = vec![5000, 5000];
+    sync.event_with_definition(&w, tile(action), action, Some(long), now, &mut Vec::new())
+        .unwrap();
+    assert!(w.npc_force_chat(action.index, "replaced within this tick"));
+    assert!(w.npc_force_chat(action.index, "Hello there!"));
+    assert!(
+        rx.try_recv().is_err(),
+        "registered masks wait for world preparation"
+    );
+    w.step_tick();
+    let events: Vec<_> = std::iter::from_fn(|| rx.try_recv().ok())
+        .filter(|frame| frame[0] == packets::OPCODE_NPC_SPEECH)
+        .collect();
+    assert_eq!(
+        events.len(),
+        1,
+        "last registered context wins within a tick"
+    );
+    let speech = packets::NpcSpeech::decode(&events[0][1..]).unwrap();
+    assert_eq!(speech, speech_event(action, "Hello there!"));
+    let mut out = Vec::new();
+    sync.speech(&w, tile(action), &speech, &mut out).unwrap();
+    let original = include_str!("../../../../rs2009-protocol/tests/fixtures/npc530-reference.hex")
+        .lines()
+        .find_map(|s| s.strip_prefix("speech-retained "))
+        .unwrap();
+    let original: Vec<_> = original
+        .as_bytes()
+        .chunks_exact(2)
+        .map(|b| u8::from_str_radix(std::str::from_utf8(b).unwrap(), 16).unwrap())
+        .collect();
+    assert_eq!(decoded(&out), [original]);
+    assert_eq!(sync.playing[&action.index].id, action.sequence);
+    out.clear();
+    sync.snapshot(&w, tile(action), &mut out).unwrap();
+    assert_eq!(
+        decoded(&out),
+        [vec![1, 0]],
+        "snapshot does not replay speech"
+    );
+    w.step_tick();
+    assert!(!std::iter::from_fn(|| rx.try_recv().ok()).any(|f| f[0] == packets::OPCODE_NPC_SPEECH));
+}
+
+#[test]
+fn forced_chat_rejects_stale_dead_morphed_departed_and_invalid_events() {
+    let (mut w, mut sync, action, _) = fixture();
+    let speech = speech_event(action, "Hello there!");
+    for bad in [
+        packets::NpcSpeech {
+            generation: 9,
+            ..speech.clone()
+        },
+        packets::NpcSpeech {
+            npc_id: 2,
+            ..speech.clone()
+        },
+        packets::NpcSpeech {
+            index: 32767,
+            ..speech.clone()
+        },
+        packets::NpcSpeech {
+            plane: action.plane ^ 1,
+            ..speech.clone()
+        },
+        packets::NpcSpeech {
+            x: action.x + 16,
+            ..speech.clone()
+        },
+        packets::NpcSpeech {
+            text: "bad\nafter".into(),
+            ..speech.clone()
+        },
+        packets::NpcSpeech {
+            text: "a".repeat(81),
+            ..speech.clone()
+        },
+    ] {
+        let mut out = Vec::new();
+        sync.speech(&w, tile(action), &bad, &mut out).unwrap();
+        assert!(out.is_empty());
+    }
+    let mut out = Vec::new();
+    w.npcs[0].position.x += 16;
+    sync.speech(&w, tile(action), &speech, &mut out).unwrap();
+    assert!(out.is_empty());
+    w.npcs[0].position.x -= 16;
+    poison_kill(&mut w);
+    sync.speech(&w, tile(action), &speech, &mut out).unwrap();
+    assert!(out.is_empty());
+    w.npcs[0].hp = 100;
+    w.npcs[0].respawn_at = None;
+    sync.speech(&w, tile(action), &speech, &mut out).unwrap();
+    assert!(out.is_empty());
+    let speech = packets::NpcSpeech {
+        generation: w.npc_generation(action.index),
+        ..speech
+    };
+    w.npcs[0].npc_id = 2;
+    sync.speech(&w, tile(action), &speech, &mut out).unwrap();
+    assert!(out.is_empty());
+    w.npcs.clear();
+    sync.speech(&w, tile(action), &speech, &mut out).unwrap();
+    assert!(out.is_empty());
+}
+
+#[test]
+fn forced_chat_can_arrive_with_a_new_actor_and_reaches_only_nearby_rt4_sessions() {
+    let (mut w, _, action, _) = fixture();
+    let mut sync = Sync::default();
+    let (tx, mut rx) = mpsc::unbounded_channel();
+    w.attach_rt4("listener", tx.clone());
+    while rx.try_recv().is_ok() {}
+    for invalid in ["bad\nafter", "bad\0after", &"x".repeat(81)] {
+        assert!(!w.npc_force_chat(action.index, invalid));
+    }
+    assert!(!w.npc_force_chat(32767, "missing"));
+    for (x, plane, native, expected) in [
+        (action.x + 15, action.plane, false, true),
+        (action.x + 16, action.plane, false, false),
+        (action.x, action.plane ^ 1, false, false),
+        (action.x, action.plane, true, false),
+        (action.x, action.plane, false, true),
+    ] {
+        if native {
+            w.attach_session("listener", tx.clone());
+        } else {
+            w.attach_rt4("listener", tx.clone());
+        }
+        while rx.try_recv().is_ok() {}
+        let player = w.players.get_mut("listener").unwrap();
+        player.position.x = x;
+        player.position.plane = plane;
+        assert!(w.npc_force_chat(action.index, "Hi€"));
+        w.prepare_npc_speech();
+        let event = rx.try_recv().ok();
+        assert_eq!(event.is_some(), expected);
+        if x == action.x && expected {
+            let event = event.unwrap();
+            let speech = packets::NpcSpeech::decode(&event[1..]).unwrap();
+            let mut out = Vec::new();
+            sync.speech(&w, tile(action), &speech, &mut out).unwrap();
+            let frame = decoded(&out).remove(0);
+            let npcs = scene::npcs(tile(action), &[], &frame).unwrap();
+            assert_eq!(npcs.len(), 1);
+            assert_eq!(npcs[0].index, action.index);
+            assert!(frame.ends_with(&[0x20, b'H', b'i', 0x80, 0]));
+        }
+    }
+    assert!(w.npc_force_chat(action.index, "old life"));
+    poison_kill(&mut w);
+    w.prepare_npc_speech();
+    assert!(!std::iter::from_fn(|| rx.try_recv().ok()).any(|f| f[0] == packets::OPCODE_NPC_SPEECH));
+}
+
+#[test]
+fn forced_chat_does_not_retire_another_actors_pending_death() {
+    let (mut w, mut sync, action, now) = fixture();
+    let mut second = w.npcs[0].clone();
+    second.index += 1;
+    let index = second.index;
+    w.npcs.push(second);
+    sync.snapshot_at(&w, tile(action), now, &mut Vec::new())
+        .unwrap();
+    w.npcs[1].hp = 1;
+    w.npcs[1].poison_severity = 20;
+    w.npcs[1].poison_ticks = 1;
+    w.step_tick();
+    assert!(!w.npcs[1].alive());
+    let speech = speech_event(action, "Hello there!");
+    sync.speech(&w, tile(action), &speech, &mut Vec::new())
+        .unwrap();
+    assert_eq!(sync.wire.get(index).unwrap().generation, 0);
+    let death = packets::NpcSequence {
+        index,
+        death: true,
+        ..action
+    };
+    let mut out = Vec::new();
+    sync.event_with_definition(&w, tile(action), death, Some(seq(10, 1)), now, &mut out)
+        .unwrap();
+    assert!(!out.is_empty());
+    assert!(sync.playing[&index].death);
+}

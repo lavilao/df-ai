@@ -6,4 +6,4 @@ actual="$(mktemp)"
 trap 'rm -f -- "$actual"' EXIT
 java "$root/tests/Npc530Reference.java" > "$actual"
 cmp "$actual" "$root/crates/rs2009-protocol/tests/fixtures/npc530-reference.hex"
-echo '11 revision-530 NPC reference fixtures matched'
+echo '16 revision-530 NPC reference fixtures matched'

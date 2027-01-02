@@ -35,6 +35,14 @@ public final class Npc530Reference {
         if (combined) { for (byte c : new byte[]{'H','i',(byte)0x80}) b.p1(c); b.p1(0); }
         return b.bytes();
     }
+    // NPCFlags530.ForceChat -> IoBuffer.putString: bytes, then NUL.
+    static byte[] speech(String text) {
+        Buffer b = new Buffer();
+        b.p1(0x20);
+        for (byte c : text.getBytes(java.nio.charset.StandardCharsets.US_ASCII)) b.p1(c);
+        b.p1(0);
+        return b.bytes();
+    }
     static byte[] packet(List<Npc> old, List<Npc> next, int target, byte[] mask) {
         Buffer b = new Buffer();
         ByteArrayOutputStream masks = new ByteArrayOutputStream();
@@ -103,6 +111,11 @@ public final class Npc530Reference {
         Npc n = new Npc(7,1,3220,3221);
         var one = List.of(n); var none = List.<Npc>of();
         var attack = mask(422,2,false);
+        emit("speech-arrival",none,one,7,speech("Hello there!"));
+        emit("speech-retained",one,one,7,speech("Hello there!"));
+        emit("speech-walk",one,List.of(new Npc(7,1,3221,3221)),7,speech("Hello there!"));
+        emit("speech-empty",one,one,7,speech(""));
+        emit("speech-max",one,one,7,speech("a".repeat(80)));
         emit("arrival",none,one,7,attack);
         emit("retained",one,one,7,attack);
         emit("cancel",one,one,7,mask(65535,255,false));

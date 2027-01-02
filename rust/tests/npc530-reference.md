@@ -11,7 +11,7 @@ This slice uses only text Java/Kotlin sources from 2009scape commit
 
 Npc530Reference.java is a minimal independent Java codec harness. Run
 ./tests/npc530-reference.sh from rust/ to regenerate its output in a temporary
-file and compare all eleven committed hex fixtures. Rust protocol tests compare
+file and compare all sixteen committed hex fixtures. Rust protocol tests compare
 actual encoded packets directly with those same Java-produced fixtures. The
 fixtures include retained/added action masks, delay/cancellation, both hit
 transforms, forced chat ordering, walking/running, removal, replacement, and
@@ -33,9 +33,15 @@ Dead, retired, out-of-view, respawned and mismatched lives reject stale events.
 The adapter's priority cursor uses the same original action rules as the native
 client; it does not derive actions or damage from HP percentages.
 
-Remaining issue #105 work includes explicit runtime NPC hit/forced-chat events
-(the bounded writers are present but the runtime currently supplies neither),
-other NPC masks (facing, spot animation, type swaps, sequence layers), and any
+Runtime NPC hits and RT4 forced-chat delivery are now connected to explicit
+world events. Forced chat uses Entity.sendChat / UpdateMasks.register semantics:
+the last request per actor in a world tick replaces the earlier context, and
+preparation consumes it once. The internal world notification uses opcode 144;
+it is sent only to RT4 sessions and is never a revision-530 wire opcode.
+NPC masks still use opcode 32 with forced-chat flag 0x20 and NUL-terminated
+text. The client owns its original 100-cycle overhead lifetime.
+
+Remaining issue #105 work includes other NPC masks (facing, spot animation, type swaps, sequence layers), and any
 broader issue acceptance criteria. This slice has synthetic-cache lifecycle
 regressions and Java codec parity fixtures, but no graphical original-client
 playthrough. It does not establish full issue #105 acceptance.

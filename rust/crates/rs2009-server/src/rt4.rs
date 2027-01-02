@@ -214,6 +214,10 @@ pub async fn serve(
                             if let Some(hit) = packets::NpcHit::decode(&frame[1..]) {
                                 state.npcs.hit(&*world.read().await, state.scene.tile, hit, &mut out)?;
                             }
+                        } else if frame.first() == Some(&packets::OPCODE_NPC_SPEECH) {
+                            if let Some(speech) = packets::NpcSpeech::decode(&frame[1..]) {
+                                state.npcs.speech(&*world.read().await, state.scene.tile, &speech, &mut out)?;
+                            }
                         } else if frame.first() == Some(&packets::OPCODE_NPC_SEQUENCE) {
                             if let Some(action) = packets::NpcSequence::decode(&frame[1..]) {
                                 state.npcs.event(&*world.read().await, state.scene.tile, cache.as_deref(), action, &mut out)?;

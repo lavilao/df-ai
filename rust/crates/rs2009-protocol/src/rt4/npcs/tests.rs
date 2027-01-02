@@ -239,3 +239,57 @@ fn snapshots_do_not_replay_actions_and_lists_stay_bounded() {
         assert_eq!(bounded.previous, old);
     }
 }
+
+#[test]
+fn forced_chat_matches_independent_original_source_fixtures() {
+    let n = actor();
+    let maximum = "a".repeat(80);
+    for (name, text) in [
+        ("speech-retained", "Hello there!"),
+        ("speech-empty", ""),
+        ("speech-max", maximum.as_str()),
+    ] {
+        let bytes = observed(n)
+            .encode(
+                tile(),
+                &[n],
+                Some((
+                    n,
+                    Mask {
+                        speech: Some(text),
+                        ..Default::default()
+                    },
+                )),
+            )
+            .unwrap()
+            .remove(0);
+        assert_eq!(bytes, fixture(name));
+        let update = masks::read_npc(&mut PacketReader::new(&bytes[4..])).unwrap();
+        assert_eq!(update.speech.as_deref(), Some(text));
+        assert!(update.animation.is_none());
+        assert!(update.primary.is_none());
+    }
+    let mask = Mask {
+        speech: Some("Hello there!"),
+        ..Default::default()
+    };
+    assert_eq!(
+        Npcs::default()
+            .encode(tile(), &[n], Some((n, mask)))
+            .unwrap(),
+        [fixture("speech-arrival")]
+    );
+    let moved = Actor {
+        view: NpcView {
+            x: n.view.x + 1,
+            ..n.view
+        },
+        ..n
+    };
+    assert_eq!(
+        observed(n)
+            .encode(tile(), &[moved], Some((moved, mask)))
+            .unwrap(),
+        [fixture("speech-walk")]
+    );
+}
