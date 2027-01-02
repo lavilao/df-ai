@@ -817,9 +817,7 @@ fn forced_chat_rejects_stale_dead_morphed_departed_and_invalid_events() {
             ..speech.clone()
         },
         packets::NpcSpeech {
-            text: "bad
-after"
-                .into(),
+            text: "bad\nafter".into(),
             ..speech.clone()
         },
         packets::NpcSpeech {
@@ -836,16 +834,17 @@ after"
     sync.speech(&w, tile(action), &speech, &mut out).unwrap();
     assert!(out.is_empty());
     w.npcs[0].position.x -= 16;
-    w.npcs[0].hp = 0;
-    w.npcs[0].respawn_at = Some(99);
+    poison_kill(&mut w);
     sync.speech(&w, tile(action), &speech, &mut out).unwrap();
     assert!(out.is_empty());
     w.npcs[0].hp = 100;
     w.npcs[0].respawn_at = None;
-    w.npc_generations.insert(action.index, 1);
     sync.speech(&w, tile(action), &speech, &mut out).unwrap();
     assert!(out.is_empty());
-    w.npc_generations.remove(&action.index);
+    let speech = packets::NpcSpeech {
+        generation: w.npc_generation(action.index),
+        ..speech
+    };
     w.npcs[0].npc_id = 2;
     sync.speech(&w, tile(action), &speech, &mut out).unwrap();
     assert!(out.is_empty());
@@ -859,14 +858,9 @@ fn forced_chat_can_arrive_with_a_new_actor_and_reaches_only_nearby_rt4_sessions(
     let (mut w, _, action, _) = fixture();
     let mut sync = Sync::default();
     let (tx, mut rx) = mpsc::unbounded_channel();
-    w.attach_rt4("listener", tx);
+    w.attach_rt4("listener", tx.clone());
     while rx.try_recv().is_ok() {}
-    for invalid in [
-        "bad
-after",
-        "bad\0after",
-        &"x".repeat(81),
-    ] {
+    for invalid in ["bad\nafter", "bad\0after", &"x".repeat(81)] {
         assert!(!w.npc_force_chat(action.index, invalid));
     }
     assert!(!w.npc_force_chat(32767, "missing"));
@@ -878,10 +872,11 @@ after",
         (action.x, action.plane, false, true),
     ] {
         if native {
-            w.rt4_sessions.remove("listener");
+            w.attach_session("listener", tx.clone());
         } else {
-            w.rt4_sessions.insert("listener".into());
+            w.attach_rt4("listener", tx.clone());
         }
+        while rx.try_recv().is_ok() {}
         let player = w.players.get_mut("listener").unwrap();
         player.position.x = x;
         player.position.plane = plane;
@@ -902,9 +897,9 @@ after",
         }
     }
     assert!(w.npc_force_chat(action.index, "old life"));
-    w.npc_generations.insert(action.index, 1);
+    poison_kill(&mut w);
     w.prepare_npc_speech();
-    assert!(rx.try_recv().is_err());
+    assert!(!std::iter::from_fn(|| rx.try_recv().ok()).any(|f| f[0] == packets::OPCODE_NPC_SPEECH));
 }
 
 #[test]
@@ -916,9 +911,11 @@ fn forced_chat_does_not_retire_another_actors_pending_death() {
     w.npcs.push(second);
     sync.snapshot_at(&w, tile(action), now, &mut Vec::new())
         .unwrap();
-    w.npcs[1].hp = 0;
-    w.npcs[1].respawn_at = Some(99);
-    w.npc_generations.insert(index, 1);
+    w.npcs[1].hp = 1;
+    w.npcs[1].poison_severity = 20;
+    w.npcs[1].poison_ticks = 1;
+    w.step_tick();
+    assert!(!w.npcs[1].alive());
     let speech = speech_event(action, "Hello there!");
     sync.speech(&w, tile(action), &speech, &mut Vec::new())
         .unwrap();

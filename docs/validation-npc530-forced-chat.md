@@ -46,3 +46,23 @@ included in focused validation.
 This does not close issue #105. Facing, spot animation, type-swap masks,
 additional sequence layers, broader acceptance and a graphical original-client
 playthrough remain outside this slice.
+
+## Validation
+
+All Cargo commands ran with the shared flock, target directory, two build jobs,
+no incremental compilation, no dev/test debug info, and optimized bcrypt and
+blowfish settings recorded in integration-2027-01-02.md.
+
+* cargo test --manifest-path rust/Cargo.toml --locked -p rs2009-server --lib
+  rt4::npcs::tests: 16 passed, 0 failed. Includes four new forced-chat delivery
+  and lifecycle tests and all twelve existing action/hit/death regressions.
+* cargo test --manifest-path rust/Cargo.toml --locked -p rs2009-protocol --lib
+  npc: 21 passed, 0 failed, 1 existing cache-dependent test ignored. Includes
+  strict internal-notification validation and independent speech fixtures.
+* bash rust/tests/npc530-reference.sh: all 16 independent Java fixtures matched.
+* cargo fmt --manifest-path rust/Cargo.toml --all -- --check: passed.
+* git diff --check: passed.
+
+No full workspace run is claimed for this slice. No production content invokes
+npc_force_chat yet; the production API, preparation and delivery path are in
+place, and tests invoke that path through an actual RT4 session channel.
